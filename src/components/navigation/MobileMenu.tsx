@@ -76,6 +76,9 @@ export default function MobileMenu({ links }: { links: NavLink[] }) {
                 <Phone size={16} />
                 +1 234 567 890
               </a>
+              <Button href="/login" variant="outline-light" className="w-full">
+                Log In
+              </Button>
               <Button href="/plan-your-trip" variant="gold" className="w-full">
                 Plan Your Trip
               </Button>

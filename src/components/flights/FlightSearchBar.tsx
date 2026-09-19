@@ -5,6 +5,7 @@ import { FlightCabinClass, FlightQuery } from "@/types/flights";
 import { flightAirports, flightCabinClasses } from "@/data/flights";
 import { formatDateLabel, toIsoDate } from "@/lib/flights/format";
 import { cabinLabel, travellerSummary } from "@/lib/flights/query";
+import Spinner from "@/components/ui/Spinner";
 import { airportCity, airportCountry } from "@/lib/flights/airports";
 import { getIcon } from "@/lib/icons";
 
@@ -266,7 +267,7 @@ export default function FlightSearchBar({
             disabled={busy}
             className="flex h-full w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-flights-blue to-flights-violet px-7 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-95 disabled:opacity-70"
           >
-            <Search size={16} />
+            {busy ? <Spinner size={16} /> : <Search size={16} />}
             {busy ? "Searching" : "Search Flights"}
           </button>
         </div>

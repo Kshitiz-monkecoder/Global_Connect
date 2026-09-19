@@ -20,7 +20,13 @@ function parsePrice(price: string) {
   return Number(price.replace(/,/g, ""));
 }
 
-export default function TourResults({ packages }: { packages: TourPackage[] }) {
+export default function TourResults({
+  packages,
+  total,
+}: {
+  packages: TourPackage[];
+  total: number;
+}) {
   const [sort, setSort] = useState<SortId>("recommended");
 
   const sorted = useMemo(() => {
@@ -35,11 +41,16 @@ export default function TourResults({ packages }: { packages: TourPackage[] }) {
     return list;
   }, [sort, packages]);
 
+  const countLabel =
+    packages.length === total
+      ? `${total} Packages`
+      : `${packages.length} of ${total} Packages`;
+
   return (
     <div className="min-w-0 flex-1">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-sm">
         <p className="text-sm text-body">
-          Showing <span className="font-semibold text-ink">120+</span> Packages
+          Showing <span className="font-semibold text-ink">{countLabel}</span>
         </p>
 
         <label className="flex items-center gap-2 text-sm text-body">
@@ -64,17 +75,24 @@ export default function TourResults({ packages }: { packages: TourPackage[] }) {
         </label>
       </div>
 
-      <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-        {sorted.map((pkg) => (
-          <PackageCard
-            key={pkg.id}
-            pkg={pkg}
-            href={`/tours/${pkg.id}`}
-            badge={pkg.badge}
-            inclusions={pkg.inclusions}
-          />
-        ))}
-      </div>
+      {sorted.length > 0 ? (
+        <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          {sorted.map((pkg) => (
+            <PackageCard
+              key={pkg.id}
+              pkg={pkg}
+              href={`/tours/${pkg.id}`}
+              badge={pkg.badge}
+              inclusions={pkg.inclusions}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="mt-5 rounded-2xl border border-dashed border-line bg-white p-10 text-center text-sm text-body">
+          No packages match these filters. Try widening the budget or clearing a
+          filter.
+        </div>
+      )}
     </div>
   );
 }

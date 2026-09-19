@@ -39,16 +39,25 @@ export default function Navbar() {
 
       <NavLinks links={navLinks} />
 
-      <div className="hidden lg:flex items-center gap-5">
-        <a
-          href="tel:+1234567890"
-          className="flex items-center gap-2.5 text-sm font-medium text-white/90"
-        >
-          <span className="flex h-9 w-9 items-center justify-center rounded-full border border-brand-gold/70 text-brand-gold-light">
+      <div className="hidden items-center gap-4 lg:flex">
+        <div className="group relative">
+          <a
+            href="tel:+1234567890"
+            aria-label="Call us on +1 234 567 890"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-brand-gold/70 text-brand-gold-light transition-colors hover:bg-white/10"
+          >
             <Phone size={15} />
+          </a>
+          <span
+            role="tooltip"
+            className="pointer-events-none absolute left-1/2 top-full z-20 mt-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-white px-2.5 py-1.5 text-xs font-semibold text-ink opacity-0 shadow-lg ring-1 ring-black/5 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
+          >
+            +1 234 567 890
           </span>
-          +1 234 567 890
-        </a>
+        </div>
+        <Button href="/login" variant="outline-light" size="sm">
+          Log In
+        </Button>
         <Button href="/plan-your-trip" variant="gold" size="sm" icon={<ArrowRight size={15} />}>
           Plan Your Trip
         </Button>

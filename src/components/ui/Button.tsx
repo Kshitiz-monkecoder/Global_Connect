@@ -54,7 +54,7 @@ export default function Button(props: ButtonProps) {
     children,
   } = props;
 
-  const classes = `inline-flex items-center justify-center gap-2 ${shapeClasses[shape]} font-semibold tracking-wide transition-colors duration-200 ${variantClasses[variant]} ${sizeClasses[size]} ${className}`;
+  const classes = `inline-flex items-center justify-center whitespace-nowrap gap-2 ${shapeClasses[shape]} font-semibold tracking-wide transition-colors duration-200 ${variantClasses[variant]} ${sizeClasses[size]} ${className}`;
 
   if ("href" in props && props.href) {
     return (

@@ -14,10 +14,10 @@ import TourFaq from "@/components/tours/detail/TourFaq";
 import SimilarTours from "@/components/tours/detail/SimilarTours";
 import PackageTrustStrip from "@/components/sections/PackageTrustStrip";
 import {
+  allTourPackages,
   defaultTourDetail,
   packageTrustStrip,
   tourDetails,
-  tourPackages,
 } from "@/data/site";
 import type { TourDetail, TourPackage } from "@/types/travel";
 
@@ -41,7 +41,7 @@ function resolveTourDetail(pkg: TourPackage): TourDetail {
 }
 
 export function generateStaticParams() {
-  return tourPackages.map((pkg) => ({ id: pkg.id }));
+  return allTourPackages.map((pkg) => ({ id: pkg.id }));
 }
 
 export async function generateMetadata({
@@ -50,7 +50,7 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const pkg = tourPackages.find((item) => item.id === id);
+  const pkg = allTourPackages.find((item) => item.id === id);
   if (!pkg) {
     return { title: "Tour not found | Global Connect" };
   }
@@ -67,7 +67,7 @@ export default async function TourDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const pkg = tourPackages.find((item) => item.id === id);
+  const pkg = allTourPackages.find((item) => item.id === id);
 
   if (!pkg) {
     notFound();
@@ -98,7 +98,7 @@ export default async function TourDetailPage({
             <TourGallery images={detail.gallery} />
             <TourReviews detail={detail} />
             <TourFaq detail={detail} />
-            <SimilarTours packages={tourPackages} currentId={pkg.id} />
+            <SimilarTours packages={allTourPackages} currentId={pkg.id} />
             <PackageTrustStrip points={packageTrustStrip} />
           </div>
         </Container>

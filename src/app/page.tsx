@@ -4,6 +4,7 @@ import HomeSearchBar from "@/components/travel/HomeSearchBar";
 import TrustBar from "@/components/sections/TrustBar";
 import PopularDestinations from "@/components/sections/PopularDestinations";
 import TravelOffers from "@/components/sections/TravelOffers";
+import FaqSection from "@/components/sections/FaqSection";
 import ContactSection from "@/components/sections/ContactSection";
 import Footer from "@/components/layout/Footer";
 
@@ -24,6 +25,7 @@ export default function Home() {
 
         <PopularDestinations />
         <TravelOffers />
+        <FaqSection />
         <ContactSection />
       </main>
       <Footer />

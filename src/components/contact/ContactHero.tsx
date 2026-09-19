@@ -55,13 +55,13 @@ export default function ContactHero() {
             </ul>
           </div>
 
-          <div className="rounded-3xl border border-contact-line bg-white p-6 shadow-sm">
+          <div className="rounded-3xl border border-contact-line bg-white p-5 shadow-sm sm:p-6">
             <div className="relative aspect-[2/1] w-full">
               <Image
                 src="/images/world-map-dots.svg"
                 alt="Global Connect live assistance coverage around the world"
                 fill
-                sizes="(max-width: 1024px) 100vw, 620px"
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 620px"
                 className="object-contain"
               />
 
@@ -77,15 +77,16 @@ export default function ContactHero() {
                 return (
                   <span
                     key={region.id}
+                    aria-hidden="true"
                     style={{ left: `${region.x}%`, top: `${region.y}%` }}
                     className="absolute -translate-x-1/2 -translate-y-1/2"
                   >
                     <span
-                      className="block h-3 w-3 rounded-full ring-[3px] ring-white"
+                      className="block h-2.5 w-2.5 rounded-full ring-[3px] ring-white"
                       style={{ backgroundColor: status.dot }}
                     />
                     <span
-                      className={`absolute whitespace-nowrap rounded-md bg-white/95 px-2 py-1 text-xs font-semibold leading-none text-ink shadow-sm ring-1 ring-contact-line ${placement}`}
+                      className={`absolute hidden whitespace-nowrap rounded-md bg-white/95 px-2 py-1 text-[10px] font-semibold leading-none text-ink shadow-sm ring-1 ring-contact-line sm:block lg:text-xs ${placement}`}
                     >
                       {region.label}
                     </span>
@@ -93,6 +94,24 @@ export default function ContactHero() {
                 );
               })}
             </div>
+
+            <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-2.5 border-t border-contact-line pt-5 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
+              {liveRegions.map((region) => {
+                const status = region.live ? STATUS.live : STATUS.request;
+                return (
+                  <li
+                    key={region.id}
+                    className="flex min-w-0 items-center gap-2 text-xs text-body"
+                  >
+                    <span
+                      className="h-2 w-2 shrink-0 rounded-full"
+                      style={{ backgroundColor: status.dot }}
+                    />
+                    <span className="truncate">{region.label}</span>
+                  </li>
+                );
+              })}
+            </ul>
 
             <div className="mt-5 flex items-center justify-center gap-8 border-t border-contact-line pt-5 text-sm text-body">
               <span className="flex items-center gap-2">

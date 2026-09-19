@@ -32,7 +32,7 @@ export default function OfferCard({ offer }: { offer: TravelOffer }) {
             <span className="block text-[10px] text-body">T&amp;C applies</span>
           </div>
           <Link
-            href="/tours/theme/super-seller"
+            href="/tours"
             className="shrink-0 whitespace-nowrap rounded-lg bg-brand-dark px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-brand-dark-2"
           >
             View Details

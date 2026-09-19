@@ -13,6 +13,7 @@ import { airportCity } from "@/lib/flights/airports";
 import { formatDateLabel, timeToMinutes } from "@/lib/flights/format";
 import { flightQueryToParams } from "@/lib/flights/query";
 import FlightCard, { FlightBadgeTone } from "@/components/flights/FlightCard";
+import FlightCardSkeleton from "@/components/flights/FlightCardSkeleton";
 import FlightSearchBar from "@/components/flights/FlightSearchBar";
 import FlightFilters from "@/components/flights/FlightFilters";
 import FlightSortTabs from "@/components/flights/FlightSortTabs";
@@ -279,51 +280,62 @@ export default function FlightsExplorer({
             />
           </div>
 
-          <div
-            className={`mt-4 flex flex-col gap-3 transition-opacity ${
-              busy ? "pointer-events-none opacity-50" : ""
-            }`}
-          >
-            {pagedOffers.map((offer) => (
-              <FlightCard
-                key={offer.id}
-                offer={offer}
-                badge={badges.get(offer.id)}
-                selected={selectedId === offer.id}
-                onSelect={(selected) =>
-                  setSelectedId((current) =>
-                    current === selected.id ? null : selected.id,
-                  )
-                }
-              />
-            ))}
+          <div className="mt-4 flex flex-col gap-3" aria-busy={busy}>
+            {busy ? (
+              <>
+                <p role="status" aria-live="polite" className="sr-only">
+                  Searching for flights
+                </p>
+                {Array.from({ length: PAGE_SIZE }).map((_, index) => (
+                  <FlightCardSkeleton key={index} />
+                ))}
+              </>
+            ) : (
+              <>
+                {pagedOffers.map((offer) => (
+                  <FlightCard
+                    key={offer.id}
+                    offer={offer}
+                    badge={badges.get(offer.id)}
+                    selected={selectedId === offer.id}
+                    onSelect={(selected) =>
+                      setSelectedId((current) =>
+                        current === selected.id ? null : selected.id,
+                      )
+                    }
+                  />
+                ))}
 
-            {visible.length === 0 && (
-              <div className="rounded-2xl border border-line bg-white p-8 text-center shadow-sm">
-                <p className="text-sm font-semibold text-ink">
-                  No flights match your filters
-                </p>
-                <p className="mt-1 text-xs text-body">
-                  Try widening the price range or clearing the selected stops.
-                </p>
-                <button
-                  type="button"
-                  onClick={resetFilters}
-                  className="mt-4 rounded-xl bg-flights-blue px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-flights-blue-dark"
-                >
-                  Clear Filters
-                </button>
-              </div>
+                {visible.length === 0 && (
+                  <div className="rounded-2xl border border-line bg-white p-8 text-center shadow-sm">
+                    <p className="text-sm font-semibold text-ink">
+                      No flights match your filters
+                    </p>
+                    <p className="mt-1 text-xs text-body">
+                      Try widening the price range or clearing the selected stops.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={resetFilters}
+                      className="mt-4 rounded-xl bg-flights-blue px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-flights-blue-dark"
+                    >
+                      Clear Filters
+                    </button>
+                  </div>
+                )}
+              </>
             )}
           </div>
 
-          <FlightPagination
-            page={currentPage}
-            totalPages={totalPages}
-            totalItems={visible.length}
-            pageSize={PAGE_SIZE}
-            onPageChange={goToPage}
-          />
+          {!busy && (
+            <FlightPagination
+              page={currentPage}
+              totalPages={totalPages}
+              totalItems={visible.length}
+              pageSize={PAGE_SIZE}
+              onPageChange={goToPage}
+            />
+          )}
         </div>
 
         <div className="order-3 xl:order-none">

@@ -22,10 +22,6 @@ export default function PackageListingHero({
             Home
           </Link>
           <ChevronRight size={12} />
-          <Link href="/tours" className="hover:text-brand-dark">
-            Holiday Packages
-          </Link>
-          <ChevronRight size={12} />
           <span className="text-ink">{content.breadcrumbLabel}</span>
         </nav>
 

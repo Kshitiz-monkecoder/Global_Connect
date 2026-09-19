@@ -1,18 +1,35 @@
 "use client";
 
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import AuthField from "@/components/auth/AuthField";
 import SocialAuth from "@/components/auth/SocialAuth";
+import Spinner from "@/components/ui/Spinner";
 import { getIcon } from "@/lib/icons";
 
 const LogIn = getIcon("LogIn");
 const ArrowRight = getIcon("ArrowRight");
 const ShieldCheck = getIcon("ShieldCheck");
 
+/** No auth backend yet — simulate the round trip, then land on the homepage. */
+const DEMO_DELAY = 900;
+
 export default function LoginForm() {
+  const router = useRouter();
+  const [pending, setPending] = useState(false);
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (pending) return;
+    setPending(true);
+    window.setTimeout(() => router.push("/"), DEMO_DELAY);
+  };
+
   return (
     <form
-      onSubmit={(e) => e.preventDefault()}
+      onSubmit={handleSubmit}
+      aria-busy={pending}
       className="flex flex-col gap-[var(--auth-block-gap)]"
     >
       <div className="flex flex-col items-center gap-2.5 text-center">
@@ -66,10 +83,11 @@ export default function LoginForm() {
 
       <button
         type="submit"
-        className="flex items-center justify-center gap-2 rounded-xl bg-auth-forest px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-auth-forest-dark"
+        disabled={pending}
+        className="flex items-center justify-center gap-2 rounded-xl bg-auth-forest px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-auth-forest-dark disabled:cursor-not-allowed disabled:opacity-70"
       >
-        Log In
-        <ArrowRight size={16} />
+        {pending ? "Logging in" : "Log In"}
+        {pending ? <Spinner size={16} /> : <ArrowRight size={16} />}
       </button>
 
       <SocialAuth />

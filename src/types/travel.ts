@@ -32,7 +32,7 @@ export type LiveRegion = {
   /** marker position as a percentage of the map box */
   x: number;
   y: number;
-  /** where the label sits relative to the marker dot */
+  /** where the label pill sits relative to the marker dot */
   placement: "top" | "bottom" | "left" | "right";
 };
 
@@ -113,17 +113,50 @@ export type TourPackage = {
 
 export type TourFilterControl =
   | { kind: "search"; placeholder: string }
-  | { kind: "select"; value: string }
+  | { kind: "select"; value: string; options: string[] }
   | {
       kind: "checkboxes";
       options: { id: string; label: string; checked?: boolean }[];
     }
-  | { kind: "range"; min: string; max: string };
+  | {
+      kind: "range";
+      min: number;
+      max: number;
+      step: number;
+      value: number;
+      minLabel: string;
+      maxLabel: string;
+    };
 
 export type TourFilterGroup = {
   id: string;
   label: string;
   controls: TourFilterControl[];
+};
+
+export type PackageScope = "international" | "domestic";
+
+/** The attributes a holiday package is filtered by on the listing page. */
+export type TourPackageFacets = {
+  scope: PackageScope;
+  region: string;
+  themes: string[];
+  months: string[];
+  nights: number;
+  offers: string[];
+};
+
+export type PackageFilterState = {
+  search: string;
+  scope: string[];
+  region: string;
+  budgets: string[];
+  maxPrice: number;
+  duration: string;
+  month: string;
+  theme: string;
+  rating: string;
+  offers: string[];
 };
 
 export type TourTheme = {
@@ -152,12 +185,6 @@ export type Destination = {
   region: DestinationRegion;
   tourCount: number;
   image: string;
-};
-
-export type DestinationFilter = {
-  id: DestinationRegion | "all";
-  label: string;
-  icon: string; // lucide-react icon name
 };
 
 export type ExperienceType =
@@ -328,10 +355,15 @@ export type TourReview = {
   text: string;
 };
 
-export type TourFaq = {
+export type Faq = {
   id: string;
   question: string;
   answer: string;
+};
+
+export type UnderConstructionPage = {
+  title: string;
+  joke: string;
 };
 
 export type TourDetail = {
@@ -356,7 +388,7 @@ export type TourDetail = {
   gallery: string[];
   reviewSummary: { rating: number; reviewCount: string };
   reviews: TourReview[];
-  faqs: TourFaq[];
+  faqs: Faq[];
   needHelp: {
     title: string;
     subtitle: string;

@@ -1,31 +1,87 @@
 "use client";
 
-import { useState } from "react";
-import { TourFilterGroup } from "@/types/travel";
+import { PackageFilterState, TourFilterGroup } from "@/types/travel";
 import { getIcon } from "@/lib/icons";
 
 const Search = getIcon("Search");
 const ChevronDown = getIcon("ChevronDown");
 
-export default function FilterSidebar({ groups }: { groups: TourFilterGroup[] }) {
-  const [checked, setChecked] = useState<Record<string, boolean>>(() => {
-    const initial: Record<string, boolean> = {};
-    groups.forEach((group) =>
-      group.controls.forEach((control) => {
-        if (control.kind === "checkboxes") {
-          control.options.forEach((option) => {
-            initial[option.id] = Boolean(option.checked);
-          });
-        }
-      })
-    );
-    return initial;
-  });
+export default function FilterSidebar({
+  groups,
+  value,
+  onChange,
+  onClear,
+}: {
+  groups: TourFilterGroup[];
+  value: PackageFilterState;
+  onChange: (next: PackageFilterState) => void;
+  onClear: () => void;
+}) {
+  const patch = (next: Partial<PackageFilterState>) =>
+    onChange({ ...value, ...next });
+
+  const toggleList = (
+    key: "scope" | "budgets" | "offers",
+    id: string,
+    on: boolean
+  ) =>
+    patch({
+      [key]: on
+        ? [...value[key], id]
+        : value[key].filter((item) => item !== id),
+    } as Partial<PackageFilterState>);
+
+  const selectValue = (groupId: string) => {
+    switch (groupId) {
+      case "region":
+        return value.region;
+      case "duration":
+        return value.duration;
+      case "month":
+        return value.month;
+      case "theme":
+        return value.theme;
+      case "rating":
+        return value.rating;
+      default:
+        return "";
+    }
+  };
+
+  const setSelect = (groupId: string, next: string) => {
+    switch (groupId) {
+      case "region":
+        return patch({ region: next });
+      case "duration":
+        return patch({ duration: next });
+      case "month":
+        return patch({ month: next });
+      case "theme":
+        return patch({ theme: next });
+      case "rating":
+        return patch({ rating: next });
+    }
+  };
+
+  const isChecked = (groupId: string, id: string) => {
+    if (groupId === "destination") return value.scope.includes(id);
+    if (groupId === "budget") return value.budgets.includes(id);
+    if (groupId === "offer") return value.offers.includes(id);
+    return false;
+  };
+
+  const setChecked = (groupId: string, id: string, on: boolean) => {
+    if (groupId === "destination") return toggleList("scope", id, on);
+    if (groupId === "budget") return toggleList("budgets", id, on);
+    if (groupId === "offer") return toggleList("offers", id, on);
+  };
 
   return (
     <aside className="min-w-0">
       <div className="rounded-2xl border border-line bg-white p-5 shadow-sm">
-        <h2 className="font-display text-lg font-bold text-ink">Filter Packages</h2>
+        <h2 className="font-display text-lg font-bold text-ink">
+          Filter Packages
+        </h2>
 
         <div className="mt-3 flex flex-col divide-y divide-line">
           {groups.map((group) => (
@@ -45,6 +101,8 @@ export default function FilterSidebar({ groups }: { groups: TourFilterGroup[] })
                           type="text"
                           aria-label={control.placeholder}
                           placeholder={control.placeholder}
+                          value={value.search}
+                          onChange={(e) => patch({ search: e.target.value })}
                           className="w-full bg-transparent text-sm text-ink placeholder:text-body/70 focus:outline-none"
                         />
                       </span>
@@ -56,10 +114,15 @@ export default function FilterSidebar({ groups }: { groups: TourFilterGroup[] })
                       <span key="select" className="relative block">
                         <select
                           aria-label={group.label}
-                          defaultValue={control.value}
+                          value={selectValue(group.id)}
+                          onChange={(e) => setSelect(group.id, e.target.value)}
                           className="w-full appearance-none rounded-xl border border-line bg-white py-2.5 pl-3 pr-9 text-sm text-ink focus:outline-none"
                         >
-                          <option>{control.value}</option>
+                          {control.options.map((option) => (
+                            <option key={option} value={option}>
+                              {option}
+                            </option>
+                          ))}
                         </select>
                         <ChevronDown
                           size={15}
@@ -77,12 +140,13 @@ export default function FilterSidebar({ groups }: { groups: TourFilterGroup[] })
                             <label className="flex cursor-pointer items-center gap-2.5 text-sm text-body">
                               <input
                                 type="checkbox"
-                                checked={checked[option.id] ?? false}
+                                checked={isChecked(group.id, option.id)}
                                 onChange={(e) =>
-                                  setChecked((prev) => ({
-                                    ...prev,
-                                    [option.id]: e.target.checked,
-                                  }))
+                                  setChecked(
+                                    group.id,
+                                    option.id,
+                                    e.target.checked
+                                  )
                                 }
                                 className="h-4 w-4 shrink-0 accent-tours-purple"
                               />
@@ -98,15 +162,23 @@ export default function FilterSidebar({ groups }: { groups: TourFilterGroup[] })
                     <div key={`range-${index}`}>
                       <input
                         type="range"
-                        aria-label={`${group.label} range`}
-                        min={0}
-                        max={100}
-                        defaultValue={45}
+                        aria-label={`${group.label} maximum`}
+                        min={control.min}
+                        max={control.max}
+                        step={control.step}
+                        value={value.maxPrice}
+                        onChange={(e) =>
+                          patch({ maxPrice: Number(e.target.value) })
+                        }
                         className="w-full accent-tours-purple"
                       />
                       <div className="mt-1 flex items-center justify-between text-xs text-body">
-                        <span>{control.min}</span>
-                        <span>{control.max}</span>
+                        <span>{control.minLabel}</span>
+                        <span className="font-semibold text-ink">
+                          Up to &#8377;
+                          {value.maxPrice.toLocaleString("en-IN")}
+                        </span>
+                        <span>{control.maxLabel}</span>
                       </div>
                     </div>
                   );
@@ -118,7 +190,7 @@ export default function FilterSidebar({ groups }: { groups: TourFilterGroup[] })
 
         <button
           type="button"
-          onClick={() => setChecked({})}
+          onClick={onClear}
           className="mt-2 w-full rounded-xl border border-tours-purple/40 px-4 py-2.5 text-sm font-semibold text-tours-purple transition-colors hover:bg-tours-purple-soft"
         >
           Clear All Filters
