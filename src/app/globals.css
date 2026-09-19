@@ -1,0 +1,154 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #1c2b22;
+
+  /* Global Connect design tokens */
+  --color-brand-dark: #123322;
+  --color-brand-dark-2: #0d2619;
+  --color-brand-gold: #e8a63c;
+  --color-brand-gold-light: #f3c37a;
+  --color-brand-gold-dark: #c4871f;
+  --color-cream: #f8f6f1;
+  --color-cream-dark: #f1ede3;
+  --color-mist: #f4f4f2;
+  --color-ink: #16241c;
+  --color-body: #5c685f;
+  --color-line: #e5e1d6;
+
+  /* Auth (login / signup) design tokens */
+  --color-auth-ink: #0b1226;
+  --color-auth-muted: #7b8296;
+  --color-auth-faint: #a3a8b8;
+  --color-auth-line: #e3e6ec;
+  --color-auth-lime: #7cbb2a;
+  --color-auth-lime-soft: #e7f2e6;
+  --color-auth-forest: #306c27;
+  --color-auth-forest-dark: #27581f;
+
+  /* Contact (live assistance) design tokens */
+  --color-contact-green: #044b29;
+  --color-contact-green-dark: #03381f;
+  --color-contact-live: #007600;
+  --color-contact-tint: #f7faf8;
+  --color-contact-line: #e6eae7;
+
+  /* Tours listing design tokens */
+  --color-tours-purple: #673beb;
+  --color-tours-purple-dark: #5530c9;
+  --color-tours-purple-soft: #efeafe;
+
+  /* Flights search design tokens */
+  --color-flights-blue: #3b5bfd;
+  --color-flights-blue-dark: #2941cf;
+  --color-flights-blue-soft: #ecefff;
+  --color-flights-violet: #7048d8;
+  --color-flights-violet-dark: #5936b8;
+  --color-flights-violet-soft: #f2ecfd;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-brand-dark: var(--color-brand-dark);
+  --color-brand-dark-2: var(--color-brand-dark-2);
+  --color-brand-gold: var(--color-brand-gold);
+  --color-brand-gold-light: var(--color-brand-gold-light);
+  --color-brand-gold-dark: var(--color-brand-gold-dark);
+  --color-cream: var(--color-cream);
+  --color-cream-dark: var(--color-cream-dark);
+  --color-mist: var(--color-mist);
+  --color-ink: var(--color-ink);
+  --color-body: var(--color-body);
+  --color-line: var(--color-line);
+
+  --color-auth-ink: var(--color-auth-ink);
+  --color-auth-muted: var(--color-auth-muted);
+  --color-auth-faint: var(--color-auth-faint);
+  --color-auth-line: var(--color-auth-line);
+  --color-auth-lime: var(--color-auth-lime);
+  --color-auth-lime-soft: var(--color-auth-lime-soft);
+  --color-auth-forest: var(--color-auth-forest);
+  --color-auth-forest-dark: var(--color-auth-forest-dark);
+
+  --color-contact-green: var(--color-contact-green);
+  --color-contact-green-dark: var(--color-contact-green-dark);
+  --color-contact-live: var(--color-contact-live);
+  --color-contact-tint: var(--color-contact-tint);
+  --color-contact-line: var(--color-contact-line);
+
+  --color-tours-purple: var(--color-tours-purple);
+  --color-tours-purple-dark: var(--color-tours-purple-dark);
+  --color-tours-purple-soft: var(--color-tours-purple-soft);
+
+  --color-flights-blue: var(--color-flights-blue);
+  --color-flights-blue-dark: var(--color-flights-blue-dark);
+  --color-flights-blue-soft: var(--color-flights-blue-soft);
+  --color-flights-violet: var(--color-flights-violet);
+  --color-flights-violet-dark: var(--color-flights-violet-dark);
+  --color-flights-violet-soft: var(--color-flights-violet-soft);
+
+  --font-display: var(--font-jakarta);
+  --font-script: var(--font-script);
+  --font-sans: var(--font-poppins);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-poppins), Arial, Helvetica, sans-serif;
+}
+
+.container-page {
+  width: 100%;
+  max-width: 1360px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+@media (min-width: 1024px) {
+  .container-page {
+    padding-inline: 2.5rem;
+  }
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/*
+ * Vertical rhythm for the auth cards. Roomy by default (matching the design),
+ * tightening on shorter viewports so the card never forces a page scroll.
+ */
+.auth-rhythm {
+  --auth-shell-pad: 1.5rem;
+  --auth-card-pad: 1.75rem;
+  --auth-block-gap: 1rem;
+  --auth-field-gap: 0.875rem;
+}
+
+@media (max-height: 800px) {
+  .auth-rhythm {
+    --auth-shell-pad: 1.25rem;
+    --auth-card-pad: 1.5rem;
+    --auth-block-gap: 0.75rem;
+    --auth-field-gap: 0.625rem;
+  }
+}
+
+@media (max-height: 700px) {
+  .auth-rhythm {
+    --auth-shell-pad: 0.75rem;
+    --auth-card-pad: 1.25rem;
+    --auth-block-gap: 0.5rem;
+    --auth-field-gap: 0.5rem;
+  }
+}
+
+::selection {
+  background: var(--color-brand-gold);
+  color: var(--color-brand-dark);
+}
+

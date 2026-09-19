@@ -1,0 +1,117 @@
+import Link from "next/link";
+import Container from "@/components/layout/Container";
+import SocialLinks from "@/components/ui/SocialLinks";
+import { footerColumns, paymentMethods, siteConfig } from "@/data/site";
+
+export default function Footer() {
+  const [, topDestinations, popularTours] = footerColumns;
+  const year = new Date().getFullYear();
+
+  return (
+    <footer className="mt-auto bg-brand-dark text-white">
+      <Container className="py-12">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.1fr]">
+          <div>
+            <span className="flex items-center gap-2.5">
+              <svg width="30" height="26" viewBox="0 0 34 30" fill="none" aria-hidden="true">
+                <path d="M17 0L34 30H24.5L17 16.5L9.5 30H0L17 0Z" fill="currentColor" className="text-white" />
+                <path d="M17 9L26 26H21L17 18.5L13 26H8L17 9Z" fill="var(--color-brand-gold)" />
+              </svg>
+              <span className="flex flex-col leading-none">
+                <span className="whitespace-nowrap font-sans text-lg font-bold tracking-wide">
+                  GLOBAL CONNECT
+                </span>
+                <span className="mt-0.5 text-[9px] font-medium uppercase tracking-[0.25em] text-white/60">
+                  Explore Beyond Limits
+                </span>
+              </span>
+            </span>
+            <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/65">
+              Global Connect is a boutique travel company crafting world-class
+              holiday experiences across the globe, one handpicked journey at
+              a time.
+            </p>
+
+            <div className="mt-6">
+              <SocialLinks variant="dark" />
+            </div>
+          </div>
+
+          <div>
+            <h3 className="font-display text-sm font-semibold uppercase tracking-wide text-white/90">
+              {topDestinations.title}
+            </h3>
+            <ul className="mt-4 flex flex-col gap-2.5">
+              {topDestinations.links.map((link) => (
+                <li key={link.label}>
+                  <Link
+                    href={link.href}
+                    className="flex items-center gap-2 text-sm text-white/65 transition-colors hover:text-brand-gold-light"
+                  >
+                    <span className="text-brand-gold">&#9679;</span>
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="font-display text-sm font-semibold uppercase tracking-wide text-white/90">
+              {popularTours.title}
+            </h3>
+            <ul className="mt-4 flex flex-col gap-2.5">
+              {popularTours.links.map((link) => (
+                <li key={link.label}>
+                  <Link
+                    href={link.href}
+                    className="flex items-center gap-2 text-sm text-white/65 transition-colors hover:text-brand-gold-light"
+                  >
+                    <span className="text-brand-gold">&#9679;</span>
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="font-display text-sm font-semibold uppercase tracking-wide text-white/90">
+              We Accept
+            </h3>
+            <div className="mt-4 grid grid-cols-3 gap-2.5">
+              {paymentMethods.map((method) => (
+                <span
+                  key={method.name}
+                  style={{ backgroundColor: `${method.bg}` }}
+                  className="flex h-9 items-center justify-center rounded-md text-[11px] font-bold text-white shadow-sm"
+                >
+                  {method.name}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </Container>
+
+      <div className="border-t border-white/10">
+        <Container className="flex flex-col items-center justify-between gap-3 py-5 text-xs text-white/55 sm:flex-row">
+          <p>
+            &copy; {year} {siteConfig.name} Pvt. Ltd. All Rights Reserved.
+          </p>
+          <div className="flex items-center gap-5">
+            <Link href="/sitemap" className="hover:text-brand-gold-light">
+              Sitemap
+            </Link>
+            <Link href="/careers" className="hover:text-brand-gold-light">
+              Careers
+            </Link>
+            <Link href="/agent-login" className="hover:text-brand-gold-light">
+              Agent Login
+            </Link>
+          </div>
+        </Container>
+      </div>
+    </footer>
+  );
+}

@@ -1,0 +1,42 @@
+import type { Metadata } from "next";
+import { Plus_Jakarta_Sans, Poppins, Dancing_Script } from "next/font/google";
+import "./globals.css";
+
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
+});
+
+const poppins = Poppins({
+  variable: "--font-poppins",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+});
+
+const script = Dancing_Script({
+  variable: "--font-script",
+  subsets: ["latin"],
+  weight: ["600", "700"],
+});
+
+export const metadata: Metadata = {
+  title: "Global Connect | Explore Beyond Limits",
+  description:
+    "Handpicked journeys to the world's most breathtaking places. Discover tours, destinations and experiences with Global Connect.",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html
+      lang="en"
+      className={`${jakarta.variable} ${poppins.variable} ${script.variable} h-full antialiased`}
+    >
+      <body className="min-h-full flex flex-col bg-cream text-ink font-sans">
+        {children}
+      </body>
+    </html>
+  );
+}
