@@ -6,7 +6,7 @@ import LoginForm from "@/components/auth/LoginForm";
 export const metadata: Metadata = {
   title: "Log In | Global Connect",
   description:
-    "Log in to your Global Connect account to manage bookings, packages, flights and hotels.",
+    "Log in to your Global Connect account to manage bookings, packages and hotels.",
 };
 
 export default function LoginPage() {

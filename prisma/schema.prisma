@@ -1,0 +1,33 @@
+// Prisma is the typed data layer for app queries. The DDL it maps lives in
+// `supabase/schema.sql`, which you paste into the Supabase SQL editor — it also
+// covers the things Prisma can't express (RLS policies and the auth.users
+// trigger). Keep the two files in sync when you change a table.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  user
+  admin
+
+  @@map("user_role")
+}
+
+model Profile {
+  id        String   @id @db.Uuid
+  email     String?
+  fullName  String?  @map("full_name")
+  avatarUrl String?  @map("avatar_url")
+  provider  String?
+  role      UserRole @default(user)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("profiles")
+}

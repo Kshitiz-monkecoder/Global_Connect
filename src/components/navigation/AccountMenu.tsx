@@ -1,0 +1,116 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import Button from "@/components/ui/Button";
+import UserAvatar from "@/components/auth/UserAvatar";
+import RoleBadge from "@/components/auth/RoleBadge";
+import { useAuth } from "@/components/auth/AuthProvider";
+import { getFirstName } from "@/lib/auth/format";
+import { getIcon } from "@/lib/icons";
+
+const ChevronDown = getIcon("ChevronDown");
+const LogOut = getIcon("LogOut");
+const LayoutDashboard = getIcon("LayoutDashboard");
+
+export default function AccountMenu() {
+  const { user, profile, role, loading, signOut } = useAuth();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onClick = (event: MouseEvent) => {
+      if (ref.current && !ref.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onClick);
+    return () => document.removeEventListener("mousedown", onClick);
+  }, [open]);
+
+  // Avoid a "Log In" flash while the session is still being restored.
+  if (loading) {
+    return (
+      <span
+        aria-hidden="true"
+        className="h-9 w-9 animate-pulse rounded-full bg-white/20"
+      />
+    );
+  }
+
+  if (!user) {
+    return (
+      <Button href="/login" variant="outline-light" size="sm">
+        Log In
+      </Button>
+    );
+  }
+
+  const name =
+    profile?.full_name ?? user.user_metadata?.full_name ?? user.email ?? "Account";
+  const avatar = profile?.avatar_url ?? user.user_metadata?.avatar_url ?? null;
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        className="flex items-center gap-2 rounded-full border border-white/25 py-1 pl-1 pr-2.5 text-white transition-colors hover:bg-white/10"
+      >
+        <UserAvatar name={name} email={user.email} src={avatar} size={30} />
+        <span className="max-w-[7rem] truncate text-sm font-medium">
+          {getFirstName(name) || "Account"}
+        </span>
+        <ChevronDown size={15} className="text-white/70" />
+      </button>
+
+      {open && (
+        <div
+          role="menu"
+          className="absolute right-0 top-full z-50 mt-3 w-64 overflow-hidden rounded-2xl bg-white p-2 shadow-2xl ring-1 ring-black/5"
+        >
+          <div className="flex items-center gap-3 px-3 py-2.5">
+            <UserAvatar name={name} email={user.email} src={avatar} size={42} />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-ink">{name}</p>
+              <p className="truncate text-xs text-body">{user.email}</p>
+              <span className="mt-1 inline-block">
+                <RoleBadge role={role} />
+              </span>
+            </div>
+          </div>
+
+          <div className="my-1 h-px bg-line" />
+
+          {role === "admin" && (
+            <Link
+              href="/admin"
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-ink transition-colors hover:bg-cream"
+            >
+              <LayoutDashboard size={16} className="text-body" />
+              Admin dashboard
+            </Link>
+          )}
+
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              void signOut();
+            }}
+            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-ink transition-colors hover:bg-cream"
+          >
+            <LogOut size={16} className="text-body" />
+            Sign out
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

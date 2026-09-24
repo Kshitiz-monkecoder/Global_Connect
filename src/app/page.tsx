@@ -1,6 +1,5 @@
 import Container from "@/components/layout/Container";
 import Hero from "@/components/sections/Hero";
-import HomeSearchBar from "@/components/travel/HomeSearchBar";
 import TrustBar from "@/components/sections/TrustBar";
 import PopularDestinations from "@/components/sections/PopularDestinations";
 import TravelOffers from "@/components/sections/TravelOffers";
@@ -14,11 +13,8 @@ export default function Home() {
       <main className="flex-1">
         <Hero />
 
-        <section className="bg-cream pb-14">
-          <Container className="relative z-10 -mt-12">
-            <HomeSearchBar />
-          </Container>
-          <Container className="pt-14">
+        <section className="bg-cream py-14">
+          <Container>
             <TrustBar />
           </Container>
         </section>

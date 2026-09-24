@@ -34,7 +34,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </h1>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-white/70">
             Welcome to your travel management hub. Manage bookings, packages,
-            users, flights, hotels and much more &ndash; all from one place.
+            users, hotels and much more &ndash; all from one place.
           </p>
         </div>
 

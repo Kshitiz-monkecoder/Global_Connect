@@ -4,25 +4,76 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AuthField from "@/components/auth/AuthField";
+import SocialAuth from "@/components/auth/SocialAuth";
 import Spinner from "@/components/ui/Spinner";
+import { createClient } from "@/lib/supabase/client";
 import { getIcon } from "@/lib/icons";
 
 const UserPlus = getIcon("UserPlus");
 const ArrowRight = getIcon("ArrowRight");
 const ShieldCheck = getIcon("ShieldCheck");
 
-/** No auth backend yet — simulate the round trip, then land on the homepage. */
-const DEMO_DELAY = 900;
-
 export default function SignupForm() {
   const router = useRouter();
   const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (pending) return;
+
+    const formData = new FormData(event.currentTarget);
+    const fullName = String(formData.get("fullName") ?? "").trim();
+    const email = String(formData.get("email") ?? "").trim();
+    const password = String(formData.get("password") ?? "");
+    const confirmPassword = String(formData.get("confirmPassword") ?? "");
+
+    setError(null);
+    setMessage(null);
+
+    if (password !== confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+
     setPending(true);
-    window.setTimeout(() => router.push("/"), DEMO_DELAY);
+
+    try {
+      const supabase = createClient();
+      const { data, error: signUpError } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { full_name: fullName },
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+        },
+      });
+
+      if (signUpError) {
+        setError(signUpError.message);
+        setPending(false);
+        return;
+      }
+
+      // When email confirmation is enabled Supabase returns no session until
+      // the user clicks the link in their inbox.
+      if (data.session) {
+        router.push("/");
+        router.refresh();
+        return;
+      }
+
+      setMessage(
+        "Account created. Check your email to confirm your address, then log in."
+      );
+      setPending(false);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Unable to create your account."
+      );
+      setPending(false);
+    }
   };
 
   return (
@@ -44,13 +95,6 @@ export default function SignupForm() {
       </div>
 
       <div className="flex flex-col gap-[var(--auth-field-gap)]">
-        <AuthField
-          id="fullName"
-          label="Full Name"
-          icon="UserRound"
-          placeholder="Enter your full name"
-          autoComplete="name"
-        />
         <AuthField
           id="email"
           label="Email Address"
@@ -77,6 +121,15 @@ export default function SignupForm() {
         />
       </div>
 
+      {error && (
+        <p
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-600"
+        >
+          {error}
+        </p>
+      )}
+
       <button
         type="submit"
         disabled={pending}
@@ -85,6 +138,17 @@ export default function SignupForm() {
         {pending ? "Creating account" : "Sign Up"}
         {pending ? <Spinner size={16} /> : <ArrowRight size={16} />}
       </button>
+
+      <SocialAuth label="Sign up with Google" />
+
+      {message && (
+        <p
+          role="status"
+          className="rounded-xl border border-auth-lime bg-auth-lime-soft px-4 py-2.5 text-sm text-auth-forest"
+        >
+          {message}
+        </p>
+      )}
 
       <p className="text-center text-xs leading-relaxed text-auth-muted">
         By creating an account, you agree to our{" "}

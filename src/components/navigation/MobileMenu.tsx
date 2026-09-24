@@ -7,6 +7,9 @@ import { NavLink } from "@/types/travel";
 import { getIcon } from "@/lib/icons";
 import Button from "@/components/ui/Button";
 import { isActivePath } from "@/components/navigation/NavLinks";
+import UserAvatar from "@/components/auth/UserAvatar";
+import RoleBadge from "@/components/auth/RoleBadge";
+import { useAuth } from "@/components/auth/AuthProvider";
 
 const Menu = getIcon("Menu");
 const X = getIcon("X");
@@ -15,6 +18,10 @@ const Phone = getIcon("Phone");
 export default function MobileMenu({ links }: { links: NavLink[] }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const { user, profile, role, loading, signOut } = useAuth();
+  const name =
+    profile?.full_name ?? user?.user_metadata?.full_name ?? user?.email ?? "Account";
+  const avatar = profile?.avatar_url ?? user?.user_metadata?.avatar_url ?? null;
 
   return (
     <div className="xl:hidden">
@@ -76,9 +83,51 @@ export default function MobileMenu({ links }: { links: NavLink[] }) {
                 <Phone size={16} />
                 +1 234 567 890
               </a>
-              <Button href="/login" variant="outline-light" className="w-full">
-                Log In
-              </Button>
+
+              {!loading && user && (
+                <div className="flex items-center gap-3">
+                  <UserAvatar
+                    name={name}
+                    email={user.email}
+                    src={avatar}
+                    size={40}
+                  />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-white">
+                      {name}
+                    </p>
+                    <span className="mt-0.5 inline-block">
+                      <RoleBadge role={role} />
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {!loading && !user && (
+                <Button href="/login" variant="outline-light" className="w-full">
+                  Log In
+                </Button>
+              )}
+
+              {role === "admin" && (
+                <Button href="/admin" variant="gold" className="w-full">
+                  Admin dashboard
+                </Button>
+              )}
+
+              {user && (
+                <Button
+                  variant="outline-light"
+                  className="w-full"
+                  onClick={() => {
+                    setOpen(false);
+                    void signOut();
+                  }}
+                >
+                  Sign out
+                </Button>
+              )}
+
               <Button href="/plan-your-trip" variant="gold" className="w-full">
                 Plan Your Trip
               </Button>

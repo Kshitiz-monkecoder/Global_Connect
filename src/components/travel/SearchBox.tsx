@@ -5,7 +5,6 @@ import { getIcon } from "@/lib/icons";
 
 const Binoculars = getIcon("Binoculars");
 const Hotel = getIcon("Hotel");
-const Plane = getIcon("Plane");
 const Search = getIcon("Search");
 const Calendar = getIcon("Calendar");
 const ChevronDown = getIcon("ChevronDown");
@@ -14,7 +13,6 @@ const ArrowRight = getIcon("ArrowRight");
 const tabs = [
   { id: "tours", label: "Tours", icon: Binoculars },
   { id: "hotels", label: "Hotels", icon: Hotel },
-  { id: "flights", label: "Flights", icon: Plane },
 ] as const;
 
 type TabId = (typeof tabs)[number]["id"];
@@ -22,7 +20,6 @@ type TabId = (typeof tabs)[number]["id"];
 const submitLabel: Record<TabId, string> = {
   tours: "Search Tours",
   hotels: "Search Hotels",
-  flights: "Search Flights",
 };
 
 export default function SearchBox() {

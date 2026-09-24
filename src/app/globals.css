@@ -38,14 +38,6 @@
   --color-tours-purple: #673beb;
   --color-tours-purple-dark: #5530c9;
   --color-tours-purple-soft: #efeafe;
-
-  /* Flights search design tokens */
-  --color-flights-blue: #3b5bfd;
-  --color-flights-blue-dark: #2941cf;
-  --color-flights-blue-soft: #ecefff;
-  --color-flights-violet: #7048d8;
-  --color-flights-violet-dark: #5936b8;
-  --color-flights-violet-soft: #f2ecfd;
 }
 
 @theme inline {
@@ -82,13 +74,6 @@
   --color-tours-purple: var(--color-tours-purple);
   --color-tours-purple-dark: var(--color-tours-purple-dark);
   --color-tours-purple-soft: var(--color-tours-purple-soft);
-
-  --color-flights-blue: var(--color-flights-blue);
-  --color-flights-blue-dark: var(--color-flights-blue-dark);
-  --color-flights-blue-soft: var(--color-flights-blue-soft);
-  --color-flights-violet: var(--color-flights-violet);
-  --color-flights-violet-dark: var(--color-flights-violet-dark);
-  --color-flights-violet-soft: var(--color-flights-violet-soft);
 
   --font-display: var(--font-jakarta);
   --font-script: var(--font-script);

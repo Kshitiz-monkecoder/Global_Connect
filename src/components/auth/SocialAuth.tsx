@@ -1,26 +1,46 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Spinner from "@/components/ui/Spinner";
+import { createClient } from "@/lib/supabase/client";
 import { getIcon } from "@/lib/icons";
 
-const providers = [
-  { id: "google", label: "Continue with Google", icon: "Google" },
-  { id: "microsoft", label: "Continue with Microsoft", icon: "Microsoft" },
-];
+const Google = getIcon("Google");
 
-/** No auth backend yet — simulate the round trip, then land on the homepage. */
-const DEMO_DELAY = 900;
+interface SocialAuthProps {
+  label?: string;
+}
 
-export default function SocialAuth() {
-  const router = useRouter();
-  const [pendingId, setPendingId] = useState<string | null>(null);
+export default function SocialAuth({
+  label = "Sign in with Google",
+}: SocialAuthProps) {
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const connect = (id: string) => {
-    if (pendingId) return;
-    setPendingId(id);
-    window.setTimeout(() => router.push("/"), DEMO_DELAY);
+  const connect = async () => {
+    if (pending) return;
+    setError(null);
+    setPending(true);
+
+    try {
+      const supabase = createClient();
+      const { error: oauthError } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: `${window.location.origin}/auth/callback` },
+      });
+
+      if (oauthError) {
+        setError(oauthError.message);
+        setPending(false);
+      }
+      // On success the browser is redirected to Google, so there is nothing
+      // else to do here.
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Unable to continue with Google."
+      );
+      setPending(false);
+    }
   };
 
   return (
@@ -33,24 +53,21 @@ export default function SocialAuth() {
         <span className="h-px flex-1 bg-auth-line" />
       </div>
 
-      <div className="flex flex-col gap-2.5">
-        {providers.map((provider) => {
-          const Icon = getIcon(provider.icon);
-          const pending = pendingId === provider.id;
-          return (
-            <button
-              key={provider.id}
-              type="button"
-              onClick={() => connect(provider.id)}
-              disabled={pendingId !== null}
-              className="flex items-center justify-center gap-3 rounded-xl border border-auth-line bg-white px-4 py-2.5 text-sm font-medium text-auth-ink transition-colors hover:bg-auth-line/40 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {pending ? <Spinner size={18} /> : <Icon size={18} />}
-              {pending ? "Connecting" : provider.label}
-            </button>
-          );
-        })}
-      </div>
+      <button
+        type="button"
+        onClick={connect}
+        disabled={pending}
+        className="flex items-center justify-center gap-3 rounded-xl border border-auth-line bg-white px-4 py-2.5 text-sm font-medium text-auth-ink transition-colors hover:bg-auth-line/40 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        {pending ? <Spinner size={18} /> : <Google size={18} />}
+        {pending ? "Connecting" : label}
+      </button>
+
+      {error && (
+        <p className="text-center text-xs text-red-600" role="alert">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

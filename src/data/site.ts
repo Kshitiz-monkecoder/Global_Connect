@@ -45,7 +45,6 @@ export const navLinks: NavLink[] = [
   { label: "Home", href: "/" },
   { label: "Destinations", href: "/destinations" },
   { label: "Tours", href: "/tours" },
-  { label: "Flights", href: "/flights" },
   { label: "Experiences", href: "/experiences" },
   { label: "About Us", href: "/about" },
   { label: "Blog", href: "/blog" },
@@ -90,8 +89,7 @@ export const authFeatures: AuthFeature[] = [
   {
     id: "complete-control",
     title: "Complete Control",
-    description:
-      "Manage bookings, packages, flights, hotels and users seamlessly.",
+    description: "Manage bookings, packages, hotels and users seamlessly.",
     icon: "Briefcase",
     color: "text-[#4f9cf0]",
   },
@@ -137,13 +135,6 @@ export const liveRegions: LiveRegion[] = [
 ];
 
 export const helpTopics: HelpTopic[] = [
-  {
-    id: "flight-changes",
-    title: "Flight Changes & Cancellations",
-    icon: "Plane",
-    accent: "#0e7a3c",
-    soft: "#e6f4ea",
-  },
   {
     id: "hotel-booking",
     title: "Hotel Booking Support",
@@ -966,7 +957,6 @@ export const featuredDeals: FeaturedDeal[] = [
     price: "1,59,290",
     duration: "8 NIGHTS | 9 DAYS",
     amenities: [
-      { icon: "Plane", label: "Flight" },
       { icon: "Binoculars", label: "Sightseeing" },
       { icon: "Hotel", label: "Hotel" },
       { icon: "UtensilsCrossed", label: "Meals" },
@@ -984,7 +974,6 @@ export const featuredDeals: FeaturedDeal[] = [
     price: "2,18,450",
     duration: "7 NIGHTS | 8 DAYS",
     amenities: [
-      { icon: "Plane", label: "Flight" },
       { icon: "Hotel", label: "Hotel" },
       { icon: "UtensilsCrossed", label: "Meals" },
       { icon: "Binoculars", label: "Sightseeing" },
@@ -1000,7 +989,6 @@ export const featuredDeals: FeaturedDeal[] = [
     price: "98,750",
     duration: "5 NIGHTS | 6 DAYS",
     amenities: [
-      { icon: "Plane", label: "Flight" },
       { icon: "Hotel", label: "Hotel" },
       { icon: "Ship", label: "Cruise" },
       { icon: "UserRound", label: "Tour Guide" },
@@ -1016,7 +1004,6 @@ export const featuredDeals: FeaturedDeal[] = [
     price: "2,45,000",
     duration: "6 NIGHTS | 7 DAYS",
     amenities: [
-      { icon: "Plane", label: "Flight" },
       { icon: "Hotel", label: "Hotel" },
       { icon: "UtensilsCrossed", label: "Meals" },
       { icon: "Ship", label: "Cruise" },
@@ -1056,7 +1043,6 @@ export const footerColumns: FooterLinkGroup[] = [
       { label: "About Us", href: "/about" },
       { label: "Holiday Packages", href: "/tours" },
       { label: "Theme Tours", href: "/tours" },
-      { label: "Flights", href: "/flights" },
       { label: "Visas", href: "/visas" },
       { label: "Travel Guide", href: "/blog" },
       { label: "Blog", href: "/blog" },
@@ -1361,9 +1347,9 @@ export const generalFaqs: Faq[] = [
   },
   {
     id: "faq-inclusions",
-    question: "Are flights, visas and insurance included in the package price?",
+    question: "Are visas and insurance included in the package price?",
     answer:
-      "It depends on the itinerary, so every package page states exactly what is included and excluded. Flights, visa assistance and travel insurance can be added to almost any trip at an extra cost.",
+      "It depends on the itinerary, so every package page states exactly what is included and excluded. Visa assistance and travel insurance can be added to almost any trip at an extra cost.",
   },
   {
     id: "faq-customise",
@@ -1538,7 +1524,7 @@ const switzerlandTourDetail: TourDetail = {
       day: "Day 9",
       title: "Departure",
       description:
-        "Transfer to Zurich Airport for your return flight with beautiful memories.",
+        "Transfer to Zurich Airport for your return journey with beautiful memories.",
       image: tourImages.mistyLake,
     },
   ],

@@ -6,24 +6,45 @@ import { useRouter } from "next/navigation";
 import AuthField from "@/components/auth/AuthField";
 import SocialAuth from "@/components/auth/SocialAuth";
 import Spinner from "@/components/ui/Spinner";
+import { createClient } from "@/lib/supabase/client";
 import { getIcon } from "@/lib/icons";
 
 const LogIn = getIcon("LogIn");
 const ArrowRight = getIcon("ArrowRight");
 const ShieldCheck = getIcon("ShieldCheck");
 
-/** No auth backend yet — simulate the round trip, then land on the homepage. */
-const DEMO_DELAY = 900;
-
 export default function LoginForm() {
   const router = useRouter();
   const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (pending) return;
+
+    const formData = new FormData(event.currentTarget);
+    setError(null);
     setPending(true);
-    window.setTimeout(() => router.push("/"), DEMO_DELAY);
+
+    try {
+      const supabase = createClient();
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: String(formData.get("email") ?? "").trim(),
+        password: String(formData.get("password") ?? ""),
+      });
+
+      if (signInError) {
+        setError(signInError.message);
+        setPending(false);
+        return;
+      }
+
+      router.push("/");
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to log in.");
+      setPending(false);
+    }
   };
 
   return (
@@ -62,6 +83,15 @@ export default function LoginForm() {
           autoComplete="current-password"
         />
       </div>
+
+      {error && (
+        <p
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-600"
+        >
+          {error}
+        </p>
+      )}
 
       <div className="flex items-center justify-between gap-4">
         <label className="flex items-center gap-2 text-sm text-auth-ink">
