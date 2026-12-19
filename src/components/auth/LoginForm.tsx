@@ -10,6 +10,7 @@ import FormError from "@/components/feedback/FormError";
 import { useToast } from "@/components/feedback/ToastProvider";
 import { createClient } from "@/lib/supabase/client";
 import { resolvePostLoginPath } from "@/server/actions/auth";
+import { setDisplayCurrency } from "@/server/actions/currency";
 import { getFirstName } from "@/lib/auth/format";
 import { messages } from "@/lib/messages";
 import { getIcon } from "@/lib/icons";
@@ -73,6 +74,10 @@ export default function LoginForm() {
         return;
       }
 
+      if (resolved.data.preferredCurrency) {
+        await setDisplayCurrency(resolved.data.preferredCurrency);
+      }
+
       const meta = data.user?.user_metadata ?? {};
       const rawName =
         typeof meta.full_name === "string"
@@ -85,7 +90,7 @@ export default function LoginForm() {
       toastHandle.update(messages.auth.loginSuccess(firstName), {
         kind: "success",
       });
-      router.push(resolved.data);
+      router.push(resolved.data.path);
       router.refresh();
     } catch {
       const failure = messages.auth.loginFailure();

@@ -49,6 +49,14 @@ export interface BookingTravellerView {
   nationality: string | null;
 }
 
+export interface BookingReviewView {
+  id: string;
+  rating: number;
+  title: string | null;
+  body: string;
+  status: "PENDING" | "APPROVED" | "HIDDEN";
+}
+
 export interface BookingView {
   ref: string;
   status: "PENDING" | "CONFIRMED" | "COMPLETED" | "CANCELLED";
@@ -73,4 +81,25 @@ export interface BookingView {
     countryName: string;
   };
   travellers: BookingTravellerView[];
+  paymentCount: number;
+  review: BookingReviewView | null;
+}
+
+export interface AccountBookingView {
+  ref: string;
+  status: BookingView["status"];
+  paymentStatus: BookingView["paymentStatus"];
+  currency: Currency;
+  adults: number;
+  children: number;
+  totalAmount: number;
+  createdAt: string;
+  departureDate: string;
+  trip: {
+    slug: string;
+    title: string;
+    route: string;
+    heroImage: string;
+    countryName: string;
+  };
 }

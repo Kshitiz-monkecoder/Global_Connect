@@ -159,6 +159,7 @@ export function toTourDetail(
   const needHelp = extras.needHelp;
 
   return {
+    id: trip.id,
     slug: trip.slug,
     title: trip.title,
     route: trip.route,

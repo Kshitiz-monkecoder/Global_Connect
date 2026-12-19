@@ -1,15 +1,14 @@
 "use client";
 
-import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import Price from "@/components/currency/Price";
+import WishlistHeart from "@/components/account/WishlistHeart";
 import { formatDuration } from "@/lib/format";
 import { getIcon } from "@/lib/icons";
 import type { TripCardView } from "@/types/catalog";
 import type { PackageCardData, TourInclusion } from "@/types/travel";
 
-const Heart = getIcon("Heart");
 const Star = getIcon("Star");
 
 const BADGE_ACCENTS: Record<string, string> = {
@@ -20,7 +19,6 @@ const BADGE_ACCENTS: Record<string, string> = {
 };
 
 function TripPackageCard({ trip }: { trip: TripCardView }) {
-  const [saved, setSaved] = useState(false);
   const duration = formatDuration(trip.nights, trip.days);
   const original =
     trip.originalPrice !== null && trip.originalPrice > trip.price
@@ -54,19 +52,11 @@ function TripPackageCard({ trip }: { trip: TripCardView }) {
           </span>
         )}
 
-        <button
-          type="button"
-          aria-label={saved ? "Remove from wishlist" : "Add to wishlist"}
-          onClick={() => setSaved((value) => !value)}
-          className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-ink transition-colors hover:bg-white"
-        >
-          <Heart
-            size={15}
-            className={
-              saved ? "fill-brand-gold-dark text-brand-gold-dark" : "text-ink"
-            }
-          />
-        </button>
+        <WishlistHeart
+          tripId={trip.id}
+          className="absolute right-3 top-3"
+          iconSize={15}
+        />
 
         <span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-3 py-1 text-[11px] font-semibold text-ink shadow">
           {duration}
@@ -150,7 +140,10 @@ function LegacyPackageCard({
   badge?: { label: string; accent: string };
   inclusions?: TourInclusion[];
 }) {
-  const [saved, setSaved] = useState(false);
+  const isSavedTripId =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      pkg.id
+    );
 
   return (
     <div className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5 transition-shadow duration-200 hover:shadow-lg">
@@ -176,19 +169,13 @@ function LegacyPackageCard({
           </span>
         )}
 
-        <button
-          type="button"
-          aria-label={saved ? "Remove from wishlist" : "Add to wishlist"}
-          onClick={() => setSaved((v) => !v)}
-          className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-ink transition-colors hover:bg-white"
-        >
-          <Heart
-            size={15}
-            className={
-              saved ? "fill-brand-gold-dark text-brand-gold-dark" : "text-ink"
-            }
+        {isSavedTripId && (
+          <WishlistHeart
+            tripId={pkg.id}
+            className="absolute right-3 top-3"
+            iconSize={15}
           />
-        </button>
+        )}
 
         <span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-3 py-1 text-[11px] font-semibold text-ink shadow">
           {pkg.duration}

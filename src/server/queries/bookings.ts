@@ -49,6 +49,16 @@ export async function getBookingByRefForViewer(
           nationality: true,
         },
       },
+      review: {
+        select: {
+          id: true,
+          rating: true,
+          title: true,
+          body: true,
+          status: true,
+        },
+      },
+      _count: { select: { payments: true } },
     },
   });
 
@@ -86,5 +96,7 @@ export async function getBookingByRefForViewer(
       passportNumber: traveller.passportNumber,
       nationality: traveller.nationality,
     })),
+    paymentCount: booking._count.payments,
+    review: booking.review,
   };
 }

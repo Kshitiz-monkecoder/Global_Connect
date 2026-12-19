@@ -58,7 +58,7 @@ interface ThemeCountRow {
   image: string | null;
 }
 
-function toTripCardView(
+export function toTripCardView(
   row: TripCardRow,
   currency: Currency
 ): TripCardView | null {

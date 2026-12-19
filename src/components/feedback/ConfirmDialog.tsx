@@ -8,6 +8,7 @@ import {
   useId,
   useRef,
   useState,
+  type ReactNode,
 } from "react";
 import Button from "@/components/ui/Button";
 
@@ -20,8 +21,11 @@ export interface ConfirmDialogProps {
   confirmLabel?: string;
   cancelLabel?: string;
   tone?: ConfirmTone;
+  confirmDisabled?: boolean;
+  cancelDisabled?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
+  children?: ReactNode;
 }
 
 export interface ConfirmOptions {
@@ -50,8 +54,11 @@ export function ConfirmDialog({
   confirmLabel = "Confirm",
   cancelLabel = "Cancel",
   tone = "default",
+  confirmDisabled = false,
+  cancelDisabled = false,
   onConfirm,
   onCancel,
+  children,
 }: ConfirmDialogProps) {
   const titleId = useId();
   const descriptionId = useId();
@@ -143,10 +150,12 @@ export function ConfirmDialog({
             {description}
           </p>
         )}
+        {children && <div className="mt-4">{children}</div>}
         <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
           <Button
             variant="outline-dark"
             shape="rounded"
+            disabled={cancelDisabled}
             onClick={onCancel}
           >
             {cancelLabel}
@@ -154,6 +163,7 @@ export function ConfirmDialog({
           <Button
             variant={tone === "danger" ? "danger" : "dark"}
             shape="rounded"
+            disabled={confirmDisabled}
             onClick={onConfirm}
           >
             {confirmLabel}

@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Poppins, Dancing_Script } from "next/font/google";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { CurrencyProvider } from "@/components/currency/CurrencyProvider";
+import { WishlistProvider } from "@/components/account/WishlistProvider";
 import { ConfirmProvider } from "@/components/feedback/ConfirmDialog";
 import { ToastProvider } from "@/components/feedback/ToastProvider";
 import { getDisplayCurrency } from "@/lib/currency";
+import { getWishlistIdsForCurrentUser } from "@/server/queries/account";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -34,7 +36,10 @@ export const metadata: Metadata = {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const currency = await getDisplayCurrency();
+  const [currency, wishlistIds] = await Promise.all([
+    getDisplayCurrency(),
+    getWishlistIdsForCurrentUser(),
+  ]);
 
   return (
     <html
@@ -45,7 +50,9 @@ export default async function RootLayout({
         <CurrencyProvider initialCurrency={currency}>
           <AuthProvider>
             <ToastProvider>
-              <ConfirmProvider>{children}</ConfirmProvider>
+              <WishlistProvider initialIds={wishlistIds}>
+                <ConfirmProvider>{children}</ConfirmProvider>
+              </WishlistProvider>
             </ToastProvider>
           </AuthProvider>
         </CurrencyProvider>

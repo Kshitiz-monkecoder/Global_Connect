@@ -3,6 +3,7 @@ import Link from "next/link";
 import Container from "@/components/layout/Container";
 import TourFlag from "@/components/tours/detail/TourFlag";
 import GalleryLightboxButton from "@/components/tours/detail/GalleryLightboxButton";
+import WishlistHeart from "@/components/account/WishlistHeart";
 import type { TourDetail } from "@/types/travel";
 import { getIcon } from "@/lib/icons";
 
@@ -30,25 +31,31 @@ export default function TourHero({ detail }: { detail: TourDetail }) {
       <div className="absolute inset-0 bg-gradient-to-t from-[#08111f]/95 via-[#08111f]/60 to-[#08111f]/35" />
 
       <Container className="relative flex min-h-[440px] flex-col justify-between gap-8 py-6 sm:min-h-[520px] sm:py-8">
-        <nav className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-white/75">
-          {detail.breadcrumb.map((crumb, index) => (
-            <span key={`${crumb.label}-${index}`} className="flex items-center gap-1.5">
-              {crumb.href ? (
-                <Link
-                  href={crumb.href}
-                  className="transition-colors hover:text-white"
-                >
-                  {crumb.label}
-                </Link>
-              ) : (
-                <span className="text-white">{crumb.label}</span>
-              )}
-              {index < detail.breadcrumb.length - 1 && (
-                <ChevronRight size={12} className="text-white/50" />
-              )}
-            </span>
-          ))}
-        </nav>
+        <div className="flex items-start justify-between gap-4">
+          <nav className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-white/75">
+            {detail.breadcrumb.map((crumb, index) => (
+              <span
+                key={`${crumb.label}-${index}`}
+                className="flex items-center gap-1.5"
+              >
+                {crumb.href ? (
+                  <Link
+                    href={crumb.href}
+                    className="transition-colors hover:text-white"
+                  >
+                    {crumb.label}
+                  </Link>
+                ) : (
+                  <span className="text-white">{crumb.label}</span>
+                )}
+                {index < detail.breadcrumb.length - 1 && (
+                  <ChevronRight size={12} className="text-white/50" />
+                )}
+              </span>
+            ))}
+          </nav>
+          <WishlistHeart tripId={detail.id} variant="hero" iconSize={17} />
+        </div>
 
         <div>
           {detail.heroBadge && (

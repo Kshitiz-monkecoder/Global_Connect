@@ -336,3 +336,44 @@ Run `supabase/migrations/20261219000002_booking_idempotency.sql` in the Supabase
 - `Ask about this trip` and the `Notify me / Ask about dates` hook are left out until M8 as instructed.
 - Payments remain unpaid; M14 records the ledger. M7 will replace this temporary confirmation/account surface with the full account area.
 - `/book` and `/bookings` remain protected by the existing M2 proxy; the non-owner 404 is enforced inside the confirmation page query.
+
+## M7 — Client account: bookings, wishlist, profile, reviews
+
+**Status:** done
+
+### What changed
+
+- Added `src/app/account/layout.tsx` (`requireUser()`, Header/Footer, left tab nav Profile / My bookings / Wishlist via `AccountNav`) plus skeletons at `/account`, `/account/bookings`, `/account/wishlist`, and `/bookings/[ref]`.
+- `/account/bookings`: real DB list grouped into server-driven Upcoming / Completed / Cancelled tabs (links with counts), cards with image/title/date/travellers/reference/total/status chip/payment chip linking to `/bookings/[ref]`, `EmptyState` including exact `No bookings yet — explore India and Japan` + Explore trips button.
+- Cancel booking: `CancelBookingDialog` reuses `ConfirmDialog` (now supports children + disabled actions), required reason select (Change of plans / Found a better price / Health / Other + required text), server service `cancelBookingForUser` in a transaction releases seats (`greatest(0, seats_booked - n)`), sets `CANCELLED`, `cancelledReason`, `cancelledAt`, rejects non-owner, already-cancelled, non-cancellable or past departures; confirmation page shows Cancelled banner and `Our team will contact you about your refund.` when payments exist; action revalidates booking/account/admin/trip paths.
+- Wishlist: `WishlistProvider` in root layout seeded with current user's saved IDs from a server query, `WishlistHeart` with `useOptimistic`/`useTransition`, logged-out toast `Log in to save trips` with a **Log in** action link (ToastProvider supports optional actions); hearts wired in `PackageCard` trip cards and the trip hero; `/account/wishlist` grid + empty state; `toggleWishlist` server action toggles `wishlist_items` and revalidates.
+- Profile `/account`: shows provider photo/initials (`UserAvatar`) + role badge; edit name, phone (normalised IN/JP) and preferred currency (INR/JPY) via `updateProfile` server action (upserts profile, updates display cookie, revalidates layout); read-only email; change password form via Supabase `updateUser` (new + confirm, min 8, no current password needed); sign out of this device via `useSignOut`. Login (`LoginForm`) and OAuth callback now apply `profiles.preferred_currency` as the display currency cookie after sign-in.
+- Reviews: on COMPLETED booking detail page, `ReviewForm` (accessible 1–5 star radio input, optional title, 20–1000 char body with counter) submits `submitReview`; one review per booking; status PENDING; page shows `Awaiting approval` and renders the submitted review; owner-only + completed-only enforced in service; approved reviews remain served by M5's review query.
+- Integration tests for account services; added messages for account/booking-cancel/review; counter/toast helpers reused.
+
+### Files added
+
+- `src/app/account/layout.tsx`, `page.tsx`, `loading.tsx`, `bookings/page.tsx`, `bookings/loading.tsx`, `wishlist/page.tsx`, `wishlist/loading.tsx`
+- `src/app/bookings/[ref]/loading.tsx`
+- `src/components/account/AccountNav.tsx`, `AccountSkeleton.tsx`, `WishlistProvider.tsx`, `WishlistHeart.tsx`, `ProfileForm.tsx`, `PasswordForm.tsx`, `SignOutButton.tsx`
+- `src/components/booking/CancelBookingDialog.tsx`, `ReviewForm.tsx`
+- `src/lib/account/schemas.ts`
+- `src/server/services/account.ts`, `src/server/actions/account.ts`, `src/server/queries/account.ts`
+- `src/server/domain/__tests__/account.service.integration.test.ts`
+
+### SQL to run
+
+No new schema SQL (wishlist_items, reviews and profiles.preferred_currency came from M3). Run the M6 idempotency migration if not applied yet.
+
+### Verification
+
+- `npm run lint`, `npm run typecheck`, `npx next build` pass; routes `/account`, `/account/bookings`, `/account/wishlist` build.
+- Isolated seeded Postgres 17: integration suites **10/10 passed** (M6 5 + M7 5) — cancel releases seats 2→0, second cancel rejected with `This booking is already cancelled`, non-owner cancel rejected, payment-bearing cancel returns `hadPayments` + reason stored, review owner-only/completed-only/one-per-booking enforced and stored PENDING, wishlist toggle persists/removes row, profile update normalises phone and stores preferred currency, invalid phone rejected.
+- Headless Chrome logged-out checks: **7/7 passed** — home cards and trip hero render hearts, clicking shows `Log in to save trips` toast with Log in action link pointing back to current page (`/` / trip), `/account`, `/account/bookings`, `/account/wishlist` redirect to login with `next`.
+- Not exercised live (needs a real Supabase authenticated session in the isolated DB): populated account pages, wishlist heart across refresh while signed in, cancel dialog UI submit, review form UI submit, profile/password forms, login preferred-currency cookie. These compile and their server services are integration-tested.
+
+### Not done / notes
+
+- Admin bookings UI still uses M9/M13 demo data until those modules migrate it; cancel data is persisted and action revalidates `/admin/bookings` + `/admin` for when M13 lands.
+- `WishlistHeart` shows a filled heart for saved trips everywhere because state comes from the root provider; a full page reload re-reads saved IDs server-side in the root layout.
+- Cancel refund note appears when payments exist; payment ledger UI is M14.

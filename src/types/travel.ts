@@ -235,6 +235,7 @@ export type UnderConstructionPage = {
 };
 
 export type TourDetail = {
+  id: string;
   slug: string;
   title: string;
   route: string;

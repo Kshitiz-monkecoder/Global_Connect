@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { DISPLAY_CURRENCY_COOKIE } from "@/config/currency";
 import { createClient } from "@/lib/supabase/server";
 import { getAccountState } from "@/lib/auth/guards";
 import { resolvePostLoginDestination } from "@/lib/auth/safeNext";
@@ -49,7 +50,17 @@ export async function GET(request: Request) {
         rawNext
       );
       const base = trustedRedirectOrigin(request, origin);
-      return NextResponse.redirect(new URL(destination, base));
+      const response = NextResponse.redirect(new URL(destination, base));
+      const preferredCurrency =
+        state.user?.profile?.preferred_currency ?? null;
+      if (preferredCurrency) {
+        response.cookies.set(DISPLAY_CURRENCY_COOKIE, preferredCurrency, {
+          path: "/",
+          maxAge: 60 * 60 * 24 * 365,
+          sameSite: "lax",
+        });
+      }
+      return response;
     }
   }
 

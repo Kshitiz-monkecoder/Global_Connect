@@ -9,18 +9,27 @@ import {
   useRef,
   useState,
 } from "react";
+import Link from "next/link";
 import Spinner from "@/components/ui/Spinner";
 import { getIcon } from "@/lib/icons";
 
 export type ToastKind = "success" | "error" | "info" | "loading";
 
+export interface ToastAction {
+  label: string;
+  href?: string;
+  onClick?: () => void;
+}
+
 export interface ToastOptions {
   duration?: number;
+  action?: ToastAction;
 }
 
 export interface ToastUpdateOptions {
   kind?: ToastKind;
   duration?: number;
+  action?: ToastAction;
 }
 
 export interface ToastHandle {
@@ -43,6 +52,7 @@ interface ToastItemData {
   duration: number;
   revision: number;
   createdAt: number;
+  action?: ToastAction;
 }
 
 const MAX_TOASTS = 4;
@@ -174,6 +184,30 @@ function ToastCard({
       <p className="min-w-0 flex-1 break-words pt-1 text-sm font-medium text-ink">
         {toast.message}
       </p>
+      {toast.action &&
+        (toast.action.href ? (
+          <Link
+            href={toast.action.href}
+            onClick={() => {
+              toast.action?.onClick?.();
+              onDismiss(toast.id);
+            }}
+            className="shrink-0 self-center text-sm font-semibold text-brand-gold-dark hover:underline"
+          >
+            {toast.action.label}
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              toast.action?.onClick?.();
+              onDismiss(toast.id);
+            }}
+            className="shrink-0 self-center text-sm font-semibold text-brand-gold-dark hover:underline"
+          >
+            {toast.action.label}
+          </button>
+        ))}
       <button
         type="button"
         onClick={() => onDismiss(toast.id)}
@@ -205,6 +239,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           duration: options?.duration ?? durationFor(kind),
           revision: nextRevision(),
           createdAt: existing?.createdAt ?? Date.now(),
+          action: options?.action ?? existing?.action,
         };
 
         if (!existing) {
@@ -227,6 +262,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         duration: options?.duration ?? durationFor(kind),
         revision: nextRevision(),
         createdAt: Date.now(),
+        action: options?.action,
       };
       setToasts((prev) => [...prev, next].slice(-MAX_TOASTS));
       return makeHandle(id, updateToast, dismiss);

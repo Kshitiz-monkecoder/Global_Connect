@@ -7,14 +7,18 @@ import Footer from "@/components/layout/Footer";
 import Container from "@/components/layout/Container";
 import Price from "@/components/currency/Price";
 import PrintSummaryButton from "@/components/booking/PrintSummaryButton";
+import CancelBookingDialog from "@/components/booking/CancelBookingDialog";
+import ReviewForm from "@/components/booking/ReviewForm";
 import { getIcon } from "@/lib/icons";
 import { formatDate } from "@/lib/format";
+import { messages } from "@/lib/messages";
 import { getCurrentUser } from "@/lib/auth/guards";
 import { getBookingByRefForViewer } from "@/server/queries/bookings";
 import type { BookingView } from "@/types/booking";
 
 const Check = getIcon("Check");
 const Lock = getIcon("Lock");
+const Star = getIcon("Star");
 
 export const metadata: Metadata = {
   title: "Booking request received | Global Connect",
@@ -70,6 +74,18 @@ export default async function BookingConfirmationPage({
   const activeStep = stepIndexFor(booking.status);
   const totalTravellers = booking.adults + booking.children;
 
+  const now = new Date();
+  const todayUtc = Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth(),
+    now.getUTCDate()
+  );
+  const canCancel =
+    (booking.status === "PENDING" || booking.status === "CONFIRMED") &&
+    new Date(booking.departureDate).getTime() > todayUtc;
+  const hadPayments =
+    booking.paymentCount > 0 || booking.paymentStatus !== "UNPAID";
+
   return (
     <>
       <div className="print:hidden">
@@ -106,6 +122,11 @@ export default async function BookingConfirmationPage({
               {booking.status === "CANCELLED" ? (
                 <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
                   This booking has been cancelled.
+                  {hadPayments && (
+                    <span className="mt-1 block font-normal text-red-600">
+                      {messages.booking.refundNote()}
+                    </span>
+                  )}
                 </div>
               ) : (
                 <ol className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -245,6 +266,69 @@ export default async function BookingConfirmationPage({
                   )}
                 </section>
 
+                {booking.status === "COMPLETED" && (
+                  <section className="rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6">
+                    {booking.review ? (
+                      <>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <h2 className="font-display text-lg font-bold text-ink">
+                            Your review
+                          </h2>
+                          <span
+                            className={`rounded-full px-2.5 py-1 text-xs font-bold ${
+                              booking.review.status === "PENDING"
+                                ? "bg-amber-100 text-amber-800"
+                                : booking.review.status === "APPROVED"
+                                  ? "bg-emerald-100 text-emerald-700"
+                                  : "bg-line/50 text-body"
+                            }`}
+                          >
+                            {booking.review.status === "PENDING"
+                              ? "Awaiting approval"
+                              : booking.review.status === "APPROVED"
+                                ? "Published"
+                                : "Hidden"}
+                          </span>
+                        </div>
+                        <div className="mt-2 flex items-center gap-0.5">
+                          {Array.from({ length: 5 }).map((_, index) => (
+                            <Star
+                              key={index}
+                              size={16}
+                              className={
+                                index < booking.review!.rating
+                                  ? "fill-brand-gold text-brand-gold"
+                                  : "text-line"
+                              }
+                            />
+                          ))}
+                        </div>
+                        {booking.review.title && (
+                          <h3 className="mt-3 text-sm font-bold text-ink">
+                            {booking.review.title}
+                          </h3>
+                        )}
+                        <p className="mt-1.5 text-sm leading-relaxed text-body">
+                          {booking.review.body}
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <h2 className="font-display text-lg font-bold text-ink">
+                          Rate your trip
+                        </h2>
+                        <p className="mt-1 text-xs text-body">
+                          Tell other travellers about your experience. Reviews
+                          appear after our team approves them.
+                        </p>
+                        <div className="mt-4">
+                          <ReviewForm bookingRef={booking.ref} />
+                        </div>
+                      </>
+                    )}
+                  </section>
+                )}
+
                 <section className="rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6">
                   <h2 className="font-display text-lg font-bold text-ink">
                     What happens next
@@ -322,6 +406,12 @@ export default async function BookingConfirmationPage({
                 View my bookings
               </Link>
               <PrintSummaryButton />
+              {canCancel && (
+                <CancelBookingDialog
+                  bookingRef={booking.ref}
+                  hadPayments={hadPayments}
+                />
+              )}
               <Link
                 href="/contact"
                 className="inline-flex items-center justify-center rounded-full border border-brand-dark/30 px-6 py-3 text-sm font-semibold text-brand-dark transition-colors hover:bg-brand-dark/5"

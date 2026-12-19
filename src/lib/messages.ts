@@ -62,14 +62,28 @@ export const messages = {
     currencyUnavailable: () => "This trip isn't available in that currency",
     termsRequired: () => "Please agree to the Terms and Cancellation policy",
     checkForm: () => "Please check the highlighted fields.",
+    cancelAlready: () => "This booking is already cancelled",
+    cancelNotAllowed: () => "This booking can no longer be cancelled",
+    refundNote: () => "Our team will contact you about your refund.",
     cancelLoading: () => "Cancelling\u2026",
     cancelSuccess: (ref: string) => `Booking ${ref} cancelled`,
     cancelFailure: () => "Couldn't cancel this booking",
+  },
+  account: {
+    profileLoading: () => "Saving profile\u2026",
+    profileSuccess: () => "Profile updated",
+    passwordLoading: () => "Updating password\u2026",
+    passwordSuccess: () => "Password updated",
+    passwordFailure: () => "We couldn't update your password",
   },
   review: {
     loading: () => "Submitting review\u2026",
     success: () => "Thanks! Your review is awaiting approval",
     failure: () => "Couldn't submit review",
+    alreadyReviewed: () => "You've already reviewed this trip",
+    notCompleted: () =>
+      "You can review this trip after your departure is completed",
+    notAllowed: () => "You can't review this booking",
   },
   enquiry: {
     loading: () => "Sending your message\u2026",

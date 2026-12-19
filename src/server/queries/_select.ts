@@ -128,6 +128,8 @@ export const offerSelect = {
   },
 } satisfies Prisma.OfferSelect;
 
+export type TripCardRow = TripCard;
+
 export type CountryCard = Prisma.CountryGetPayload<{
   select: typeof countryCardSelect;
 }>;
