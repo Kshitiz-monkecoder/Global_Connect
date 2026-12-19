@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { getIcon } from "@/lib/icons";
+import { features } from "@/config/features";
 
 const Binoculars = getIcon("Binoculars");
 const Hotel = getIcon("Hotel");
@@ -10,12 +11,14 @@ const Calendar = getIcon("Calendar");
 const ChevronDown = getIcon("ChevronDown");
 const ArrowRight = getIcon("ArrowRight");
 
-const tabs = [
+const allTabs = [
   { id: "tours", label: "Tours", icon: Binoculars },
   { id: "hotels", label: "Hotels", icon: Hotel },
 ] as const;
 
-type TabId = (typeof tabs)[number]["id"];
+const tabs = allTabs.filter((tab) => tab.id !== "hotels" || features.hotels);
+
+type TabId = (typeof allTabs)[number]["id"];
 
 const submitLabel: Record<TabId, string> = {
   tours: "Search Tours",

@@ -1,4 +1,5 @@
 import { tourImages } from "@/data/tourImages";
+import { features } from "@/config/features";
 import type {
   AdminBooking,
   AdminEnquiry,
@@ -34,7 +35,7 @@ import type {
 } from "@/types/admin";
 
 /** Sidebar navigation — one entry per implemented admin page. */
-export const adminNav: AdminNavGroup[] = [
+const allAdminNav: AdminNavGroup[] = [
   {
     title: null,
     items: [{ label: "Dashboard", href: "/admin", icon: "LayoutDashboard" }],
@@ -57,6 +58,17 @@ export const adminNav: AdminNavGroup[] = [
     ],
   },
 ];
+
+export const adminNav: AdminNavGroup[] = allAdminNav
+  .map((group) => ({
+    ...group,
+    items: group.items.filter((item) => {
+      if (item.href === "/admin/hotels") return features.hotels;
+      if (item.href === "/admin/transfers") return features.transfers;
+      return true;
+    }),
+  }))
+  .filter((group) => group.items.length > 0);
 
 export const adminStats: AdminStat[] = [
   {

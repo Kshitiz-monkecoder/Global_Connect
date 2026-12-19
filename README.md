@@ -40,6 +40,7 @@ The pages offer two options: email + password, or "continue with Google".
    ```bash
    NEXT_PUBLIC_SUPABASE_URL=https://<project>.supabase.co
    NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-key>
+   NEXT_PUBLIC_SITE_URL=http://localhost:3000
    ```
 
 2. In the Supabase dashboard, **Authentication → Providers**, enable **Google**

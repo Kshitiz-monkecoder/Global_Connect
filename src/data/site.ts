@@ -30,6 +30,7 @@ import {
   WhyBookPoint,
 } from "@/types/travel";
 import { tourImages } from "@/data/tourImages";
+import { features } from "@/config/features";
 
 export const siteConfig = {
   name: "Global Connect",
@@ -41,7 +42,7 @@ export const siteConfig = {
   hours: "Mon - Sat | 9:30 AM - 6:30 PM",
 };
 
-export const navLinks: NavLink[] = [
+const allNavLinks: NavLink[] = [
   { label: "Home", href: "/" },
   { label: "Destinations", href: "/destinations" },
   { label: "Tours", href: "/tours" },
@@ -50,6 +51,10 @@ export const navLinks: NavLink[] = [
   { label: "Blog", href: "/blog" },
   { label: "Contact", href: "/contact" },
 ];
+
+export const navLinks: NavLink[] = allNavLinks.filter(
+  (link) => link.href !== "/experiences" || features.experiences
+);
 
 export const trustPoints: TrustPoint[] = [
   {

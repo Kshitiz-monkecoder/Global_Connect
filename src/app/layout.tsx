@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Poppins, Dancing_Script } from "next/font/google";
 import { AuthProvider } from "@/components/auth/AuthProvider";
+import { CurrencyProvider } from "@/components/currency/CurrencyProvider";
+import { getDisplayCurrency } from "@/lib/currency";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -27,16 +29,20 @@ export const metadata: Metadata = {
     "Handpicked journeys to the world's most breathtaking places. Discover tours, destinations and experiences with Global Connect.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const currency = await getDisplayCurrency();
+
   return (
     <html
       lang="en"
       className={`${jakarta.variable} ${poppins.variable} ${script.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-cream text-ink font-sans">
-        <AuthProvider>{children}</AuthProvider>
+        <CurrencyProvider initialCurrency={currency}>
+          <AuthProvider>{children}</AuthProvider>
+        </CurrencyProvider>
       </body>
     </html>
   );

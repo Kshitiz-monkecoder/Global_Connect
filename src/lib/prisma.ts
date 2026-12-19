@@ -1,4 +1,7 @@
 import { PrismaClient } from "@prisma/client";
+import { isDatabaseConfigured } from "@/lib/env";
+
+export { isDatabaseConfigured };
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
@@ -21,7 +24,3 @@ export function getPrisma(): PrismaClient {
   return client;
 }
 
-/** True when a database connection string is configured. */
-export function isDatabaseConfigured(): boolean {
-  return Boolean(process.env.DATABASE_URL);
-}

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { features } from "@/config/features";
 import Container from "@/components/layout/Container";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -26,6 +28,8 @@ export const metadata: Metadata = {
 };
 
 export default function ExperiencesPage() {
+  if (!features.experiences) notFound();
+
   const linkedDestinations = popularDestinations.slice(0, 6);
 
   return (

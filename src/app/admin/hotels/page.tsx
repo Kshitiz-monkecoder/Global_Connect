@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { features } from "@/config/features";
 import DonutChart from "@/components/admin/charts/DonutChart";
 import MultiLineChart from "@/components/admin/charts/MultiLineChart";
 import ExportButton from "@/components/admin/ExportButton";
@@ -21,6 +23,8 @@ const Plus = getIcon("Plus");
 const TrendingUp = getIcon("TrendingUp");
 
 export default function AdminHotelsPage() {
+  if (!features.hotels) notFound();
+
   const hotelTotal = hotelStatusSlices.reduce(
     (sum, slice) => sum + slice.value,
     0

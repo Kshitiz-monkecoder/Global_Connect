@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import AdminShell from "@/components/admin/AdminShell";
-import { getPrisma, isDatabaseConfigured } from "@/lib/prisma";
-import { createClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
+import SetupRequired from "@/components/feedback/SetupRequired";
+import { getMissingEnv } from "@/lib/env";
+import { requireAdmin } from "@/lib/auth/guards";
 
 export const metadata: Metadata = {
   title: "Admin Dashboard | Global Connect",
@@ -18,32 +17,18 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  if (!isSupabaseConfigured() || !isDatabaseConfigured()) redirect("/login");
+  const missing = getMissingEnv();
+  if (missing.length > 0) return <SetupRequired missing={missing} />;
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) redirect("/login");
-
-  const profile = await getPrisma().profile.findUnique({
-    where: { id: user.id },
-    select: { fullName: true, avatarUrl: true, role: true },
-  });
-
-  // Only admins may enter — everyone else goes back to the site.
-  if (profile?.role !== "admin") redirect("/");
-
-  const meta = user.user_metadata ?? {};
+  const user = await requireAdmin();
 
   return (
     <AdminShell
       user={{
-        fullName: profile?.fullName ?? meta.full_name ?? meta.name ?? user.email ?? "Admin",
+        fullName: user.fullName ?? user.email ?? "Admin",
         email: user.email ?? "",
-        avatarUrl: profile?.avatarUrl ?? meta.avatar_url ?? null,
-        role: "admin",
+        avatarUrl: user.avatarUrl,
+        role: user.role,
       }}
     >
       {children}

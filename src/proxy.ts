@@ -10,13 +10,20 @@ import { getSupabaseConfig } from "@/lib/supabase/env";
  */
 export async function proxy(request: NextRequest) {
   const { url, key } = getSupabaseConfig();
+  const currentPath = `${request.nextUrl.pathname}${request.nextUrl.search}`;
+
+  const next = () => {
+    const headers = new Headers(request.headers);
+    headers.set("x-pathname", currentPath);
+    return NextResponse.next({ request: { headers } });
+  };
 
   // Keep the app usable (signed-out) when Supabase isn't configured yet.
   if (!url || !key) {
-    return NextResponse.next({ request });
+    return next();
   }
 
-  let response = NextResponse.next({ request });
+  let response = next();
 
   const supabase = createServerClient(url, key, {
     cookies: {
@@ -27,7 +34,7 @@ export async function proxy(request: NextRequest) {
         cookiesToSet.forEach(({ name, value }) =>
           request.cookies.set(name, value)
         );
-        response = NextResponse.next({ request });
+        response = next();
         cookiesToSet.forEach(({ name, value, options }) =>
           response.cookies.set(name, value, options)
         );
