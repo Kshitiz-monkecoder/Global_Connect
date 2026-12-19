@@ -22,7 +22,9 @@ import {
   faqSelect,
   offerSelect,
   tripCardSelect,
+  tripDetailSelect,
 } from "@/server/queries/_select";
+import type { TripDetailRow } from "@/server/queries/_select";
 
 type TripCardRow = Prisma.TripGetPayload<{
   select: typeof tripCardSelect;
@@ -189,6 +191,59 @@ export async function getTopTrips(
     take: limit,
     select: { slug: true, title: true },
   });
+}
+
+export interface TripDetailResult {
+  trip: TripDetailRow;
+  similarTrips: TripCardView[];
+}
+
+export async function getTripBySlug(
+  slug: string,
+  options: {
+    currency?: Currency;
+    includeUnpublished?: boolean;
+    includeSimilar?: boolean;
+  } = {}
+): Promise<TripDetailResult | null> {
+  if (!isDatabaseConfigured()) return null;
+
+  const prisma = getPrisma();
+  const currency = options.currency ?? "INR";
+
+  const trip = await prisma.trip.findUnique({
+    where: { slug },
+    select: tripDetailSelect,
+  });
+
+  if (!trip) return null;
+  if (
+    !options.includeUnpublished &&
+    (trip.status !== "PUBLISHED" || !trip.country.isActive)
+  ) {
+    return null;
+  }
+
+  let similarTrips: TripCardView[] = [];
+  if (options.includeSimilar !== false) {
+    const rows = await prisma.trip.findMany({
+      where: {
+        status: "PUBLISHED",
+        country: { isActive: true, slug: trip.country.slug },
+        prices: { some: { currency } },
+        id: { not: trip.id },
+      },
+      orderBy: [{ featured: "desc" }, { sortOrder: "asc" }, { title: "asc" }],
+      take: 3,
+      select: tripCardSelect,
+    });
+
+    similarTrips = rows
+      .map((row) => toTripCardView(row, currency))
+      .filter((item): item is TripCardView => item !== null);
+  }
+
+  return { trip, similarTrips };
 }
 
 export async function getTrips(args: GetTripsArgs): Promise<TripListResult> {

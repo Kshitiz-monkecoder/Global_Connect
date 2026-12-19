@@ -1,10 +1,10 @@
-import Image from "next/image";
 import TourBookingCard from "@/components/tours/detail/TourBookingCard";
-import { TourDetail, TourPackage } from "@/types/travel";
+import type { TourDetail } from "@/types/travel";
 import { packageTrustStrip } from "@/data/site";
 import { getIcon } from "@/lib/icons";
 
 const Phone = getIcon("Phone");
+const Download = getIcon("Download");
 
 const whyBookAccents = [
   "text-emerald-600",
@@ -14,16 +14,25 @@ const whyBookAccents = [
   "text-sky-600",
 ];
 
-export default function TourSidebar({
-  detail,
-  pkg,
-}: {
-  detail: TourDetail;
-  pkg: TourPackage;
-}) {
+export default function TourSidebar({ detail }: { detail: TourDetail }) {
+  const { needHelp } = detail;
+  const phoneHref = needHelp.phone.replace(/[^0-9+]/g, "");
+
   return (
     <aside className="flex flex-col gap-5 lg:sticky lg:top-6">
-      <TourBookingCard detail={detail} pkg={pkg} />
+      <TourBookingCard detail={detail} />
+
+      {detail.brochureUrl && (
+        <a
+          href={detail.brochureUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center justify-center gap-2 rounded-2xl border border-line bg-white px-4 py-3 text-sm font-semibold text-ink shadow-sm transition-colors hover:bg-cream"
+        >
+          <Download size={16} className="text-tours-purple" />
+          Download Brochure
+        </a>
+      )}
 
       <div className="rounded-2xl border border-line bg-white p-5 shadow-sm">
         <h3 className="font-display text-base font-bold text-ink">
@@ -51,32 +60,23 @@ export default function TourSidebar({
 
       <div className="rounded-2xl border border-line bg-white p-5 shadow-sm">
         <h3 className="font-display text-base font-bold text-ink">
-          {detail.needHelp.title}
+          {needHelp.title}
         </h3>
-        <div className="mt-3 flex items-center gap-4">
-          <div className="min-w-0">
-            <p className="text-xs text-body">{detail.needHelp.subtitle}</p>
-            <a
-              href={`tel:${detail.needHelp.phone.replace(/[^0-9+]/g, "")}`}
-              className="mt-1.5 flex items-center gap-2 text-sm font-bold text-ink"
-            >
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
-                <Phone size={13} />
-              </span>
-              {detail.needHelp.phone}
-            </a>
-            <p className="mt-1.5 text-xs text-body">{detail.needHelp.hours}</p>
-          </div>
-          <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full ring-2 ring-tours-purple-soft">
-            <Image
-              src={detail.needHelp.image}
-              alt="Travel expert"
-              fill
-              sizes="64px"
-              className="object-cover"
-            />
-          </span>
-        </div>
+        <p className="mt-2 text-xs text-body">{needHelp.subtitle}</p>
+        {needHelp.phone && (
+          <a
+            href={`tel:${phoneHref}`}
+            className="mt-2 flex items-center gap-2 text-sm font-bold text-ink"
+          >
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+              <Phone size={13} />
+            </span>
+            {needHelp.phone}
+          </a>
+        )}
+        {needHelp.hours && (
+          <p className="mt-1.5 text-xs text-body">{needHelp.hours}</p>
+        )}
       </div>
     </aside>
   );

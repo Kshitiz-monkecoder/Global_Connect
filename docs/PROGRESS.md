@@ -260,3 +260,38 @@ No new schema SQL. Run `npm run db:seed:content` once more if you want the updat
 - `PackageCard` keeps a legacy branch for admin `PackagesBrowser` and `SimilarTours` until those modules replace demo data.
 - Pagination UI wasn't exercised with >12 rows (seed has 8 trips); logic uses `pageList()` and slices 12 per page.
 - Existing `packageTrustStrip` marketing copy (“Trusted by Millions / 20M+”) remains until M5/M17 per module instructions.
+
+## M5 — Trip detail from the database
+
+**Status:** done
+
+### What changed
+
+- Renamed `/tours/[id]` → `/tours/[slug]`; removed `generateStaticParams`, `resolveTourDetail`, `defaultTourDetail`, `tourDetails`, `switzerlandTourDetail` and the old static `tourPackages`/`superSellerPackages`/`allTourPackages` data. `grep -r Switzerland src` is now empty; admin demo strings were also adjusted.
+- Added `getTripBySlug(slug, { currency, includeUnpublished })` returning the trip + country + open departures + approved reviews + similar published trips (same country, max 3), plus the typed `toTourDetail(trip, extras)` mapper (`src/lib/tours/detail.ts`) converting DB JSON/shape into the existing detail view model. Price comes from the visitor's currency; facts derived from data (duration, country, best months, group departures count); breadcrumb Home › Destinations › Country › Trip; flag drawn from country code (IN/JP SVGs).
+- Reworked detail UI: real offer countdown keyed to `offerEndsAt` (hidden when absent/past, no reset loop); itinerary accordion with expand/collapse all and no image box for imageless days; gallery + hero lightbox via portal with Esc, ArrowLeft/Right, Tab trap and focus restore; sections hide when empty (gallery/itinerary/FAQ/highlights/exclusions/inclusions), reviews show `No reviews yet — be the first after your trip`; overview paragraphs; similar trips use DB cards with a real `/tours` link; sidebar shows real price (with child price/original/discount and `Switch to ¥/₹` link), read-only real departures with seats left, disabled `Booking opens soon` button, conditional brochure link, and real contact phone/hours from `contact` setting.
+- Metadata: title/description + Open Graph image from hero image + canonical using `NEXT_PUBLIC_SITE_URL`.
+- Admin draft preview gate: `?preview=1` accepted only for admin, shows yellow `Preview — not visible to the public` bar; proxy rewrites unknown/draft `/tours/[slug]` to a real 404 before streaming (preview requests pass through to the admin check).
+- Removed fabricated trust copy `Trusted by Millions / 20M+ happy customers` from `packageTrustStrip`, replaced with factual India & Japan coverage.
+
+### Files added / removed
+
+- Added `src/app/tours/[slug]/page.tsx`, `src/lib/tours/detail.ts`, `src/components/tours/detail/GalleryLightboxModal.tsx`, `GalleryLightboxButton.tsx`, `src/components/currency/SwitchCurrencyLink.tsx`.
+- Removed `src/app/tours/[id]/page.tsx` and unused `TourPackage` / `PackageItem` types.
+
+### SQL to run
+
+No new schema SQL. M3 migrations + `db:seed:content` are required.
+
+### Verification
+
+- `npm run lint`, `npm run typecheck`, `npx next build` pass.
+- Isolated seeded Postgres 17 + production Next server: **114/114 checks passed** — all 8 trip pages (own title/route/day/FAQ/gallery alts/facts/flag/breadcrumb/price), empty reviews copy, disabled `Booking opens soon`, real departures/seats, INR/JPY pricing + switch link, metadata/og/canonical, unknown slug 404, draft slug 404 (anon preview does not leak content), future countdown shows/past hides, brochure conditional, empty sections hidden.
+- Headless Chrome: **14/14 passed** — meaningful image alts, flag/h1/empty reviews, countdown ticks, View Gallery lightbox + arrow/Esc + focus return, itinerary day collapse/expand + collapse-all, `Switch to ¥ JPY` updates prices/cookie and persists reload.
+- A11y: manual checks cover image alts, dialog aria-modal/focus trap/focus restore, button labels/aria-expanded; Lighthouse CLI wasn't available in this environment, so the ≥90 score itself was not run.
+
+### Not done / notes
+
+- Admin `?preview=1` for a draft was verified to not leak to anonymous users; the positive admin-preview path requires a real authenticated admin session and was not exercised in the isolated DB test.
+- No seeded reviews exist, so the populated review carousel wasn't exercised; empty-state copy is verified.
+- M6 will replace the temporary disabled `Booking opens soon` card with the real booking flow.

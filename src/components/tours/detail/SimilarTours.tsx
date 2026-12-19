@@ -1,8 +1,9 @@
 "use client";
 
 import { useRef } from "react";
+import Link from "next/link";
 import PackageCard from "@/components/travel/PackageCard";
-import { TourPackage } from "@/types/travel";
+import type { TripCardView } from "@/types/catalog";
 import { getIcon } from "@/lib/icons";
 
 const ChevronLeft = getIcon("ChevronLeft");
@@ -11,14 +12,16 @@ const ChevronRight = getIcon("ChevronRight");
 const SCROLL_AMOUNT = 300;
 
 export default function SimilarTours({
-  packages,
-  currentId,
+  trips,
+  currentSlug,
 }: {
-  packages: TourPackage[];
-  currentId: string;
+  trips: TripCardView[];
+  currentSlug: string;
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
-  const others = packages.filter((pkg) => pkg.id !== currentId);
+  const others = trips.filter((trip) => trip.slug !== currentSlug);
+
+  if (others.length === 0) return null;
 
   const scroll = (direction: -1 | 1) =>
     trackRef.current?.scrollBy({
@@ -33,13 +36,13 @@ export default function SimilarTours({
           You May Also Like
         </h2>
         <div className="flex items-center gap-3">
-          <button
-            type="button"
+          <Link
+            href="/tours"
             className="hidden items-center gap-1 text-sm font-semibold text-tours-purple transition-colors hover:text-tours-purple-dark sm:flex"
           >
             View All Packages
             <ChevronRight size={14} />
-          </button>
+          </Link>
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -65,14 +68,9 @@ export default function SimilarTours({
         ref={trackRef}
         className="mt-5 flex gap-5 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        {others.map((pkg) => (
-          <div key={pkg.id} className="w-[240px] shrink-0 sm:w-[260px]">
-            <PackageCard
-              pkg={pkg}
-              href={`/tours/${pkg.id}`}
-              badge={pkg.badge}
-              inclusions={pkg.inclusions}
-            />
+        {others.map((trip) => (
+          <div key={trip.id} className="w-[240px] shrink-0 sm:w-[260px]">
+            <PackageCard trip={trip} />
           </div>
         ))}
       </div>

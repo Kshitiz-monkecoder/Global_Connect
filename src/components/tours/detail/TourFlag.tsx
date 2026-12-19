@@ -1,7 +1,3 @@
-/**
- * Windows/Chrome does not render regional-indicator flag emoji, so tour
- * flags are drawn as small inline SVGs keyed by ISO country code.
- */
 export default function TourFlag({
   code,
   label,
@@ -11,22 +7,49 @@ export default function TourFlag({
   label: string;
   size?: number;
 }) {
-  if (code !== "CH") {
-    return null;
+  const normalized = code.toUpperCase();
+
+  if (normalized === "IN") {
+    return (
+      <svg
+        width={size}
+        height={Math.round(size * 0.69)}
+        viewBox="0 0 32 22"
+        role="img"
+        aria-label={`${label} flag`}
+        className="shrink-0 rounded-[3px]"
+      >
+        <rect width="32" height="22" fill="#ffffff" />
+        <rect width="32" height="7.33" fill="#FF9933" />
+        <rect y="14.67" width="32" height="7.33" fill="#138808" />
+        <circle
+          cx="16"
+          cy="11"
+          r="3"
+          fill="none"
+          stroke="#000080"
+          strokeWidth="0.9"
+        />
+        <circle cx="16" cy="11" r="0.7" fill="#000080" />
+      </svg>
+    );
   }
 
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 32 32"
-      role="img"
-      aria-label={label}
-      className="shrink-0 rounded-[3px]"
-    >
-      <rect width="32" height="32" fill="#d52b1e" />
-      <rect x="13" y="6" width="6" height="20" fill="#ffffff" />
-      <rect x="6" y="13" width="20" height="6" fill="#ffffff" />
-    </svg>
-  );
+  if (normalized === "JP") {
+    return (
+      <svg
+        width={size}
+        height={Math.round(size * 0.69)}
+        viewBox="0 0 32 22"
+        role="img"
+        aria-label={`${label} flag`}
+        className="shrink-0 rounded-[3px]"
+      >
+        <rect width="32" height="22" fill="#ffffff" />
+        <circle cx="16" cy="11" r="5.8" fill="#BC002D" />
+      </svg>
+    );
+  }
+
+  return null;
 }

@@ -44,6 +44,15 @@ export const faqSelect = {
   isActive: true,
 } satisfies Prisma.FaqSelect;
 
+export const reviewSelect = {
+  id: true,
+  rating: true,
+  title: true,
+  body: true,
+  createdAt: true,
+  user: { select: { fullName: true, avatarUrl: true } },
+} satisfies Prisma.ReviewSelect;
+
 export const tripCardSelect = {
   id: true,
   slug: true,
@@ -84,6 +93,11 @@ export const tripDetailSelect = {
     orderBy: { startDate: "asc" },
     select: departureSelect,
   },
+  reviews: {
+    where: { status: "APPROVED" },
+    orderBy: { createdAt: "desc" },
+    select: reviewSelect,
+  },
 } satisfies Prisma.TripSelect;
 
 export const offerSelect = {
@@ -123,6 +137,7 @@ export type TripCard = Prisma.TripGetPayload<{
 export type TripDetail = Prisma.TripGetPayload<{
   select: typeof tripDetailSelect;
 }>;
+export type TripDetailRow = TripDetail;
 export type OfferRow = Prisma.OfferGetPayload<{
   select: typeof offerSelect;
 }>;

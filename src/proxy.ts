@@ -1,8 +1,30 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseConfig } from "@/lib/supabase/env";
+import { isDatabaseConfigured } from "@/lib/env";
+import { getPrisma } from "@/lib/prisma";
 
 const KNOWN_COUNTRY_SLUGS = new Set(["india", "japan"]);
+
+type TripVisibility = { exists: boolean; public: boolean };
+
+async function getTripVisibility(slug: string): Promise<TripVisibility> {
+  if (!isDatabaseConfigured()) return { exists: true, public: true };
+
+  try {
+    const trip = await getPrisma().trip.findUnique({
+      where: { slug },
+      select: { status: true, country: { select: { isActive: true } } },
+    });
+    if (!trip) return { exists: false, public: false };
+    return {
+      exists: true,
+      public: trip.status === "PUBLISHED" && trip.country.isActive,
+    };
+  } catch {
+    return { exists: true, public: true };
+  }
+}
 
 function isProtectedPath(pathname: string): boolean {
   if (pathname === "/admin" || pathname.startsWith("/admin/")) return true;
@@ -33,6 +55,27 @@ export async function proxy(request: NextRequest) {
       // keep the raw slug
     }
     if (!KNOWN_COUNTRY_SLUGS.has(slug)) {
+      return NextResponse.rewrite(new URL("/_not-found", request.url), {
+        status: 404,
+      });
+    }
+  }
+
+  const tourMatch = request.nextUrl.pathname.match(/^\/tours\/([^/]+)\/?$/);
+  if (tourMatch) {
+    let slug = tourMatch[1];
+    try {
+      slug = decodeURIComponent(slug);
+    } catch {
+      // keep the raw slug
+    }
+    const previewRequested = request.nextUrl.searchParams.get("preview") === "1";
+    const visibility = await getTripVisibility(slug);
+
+    if (
+      !visibility.exists ||
+      (!visibility.public && !previewRequested)
+    ) {
       return NextResponse.rewrite(new URL("/_not-found", request.url), {
         status: 404,
       });

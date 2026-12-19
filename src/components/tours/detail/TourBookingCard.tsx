@@ -1,160 +1,183 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { TourDetail, TourPackage } from "@/types/travel";
+import Price from "@/components/currency/Price";
+import SwitchCurrencyLink from "@/components/currency/SwitchCurrencyLink";
+import type { TourDetail } from "@/types/travel";
+import { formatDate, formatDuration } from "@/lib/format";
 import { getIcon } from "@/lib/icons";
 
 const Calendar = getIcon("Calendar");
-const ChevronDown = getIcon("ChevronDown");
-const Download = getIcon("Download");
-
-type Countdown = { hours: string; minutes: string; seconds: string };
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
-export default function TourBookingCard({
-  detail,
-  pkg,
-}: {
-  detail: TourDetail;
-  pkg: TourPackage;
-}) {
-  const [time, setTime] = useState<Countdown>(detail.offerCountdown);
+function formatCountdown(targetMs: number, now: number) {
+  const remaining = Math.max(0, targetMs - now);
+  const totalSeconds = Math.floor(remaining / 1000);
+  const days = Math.floor(totalSeconds / 86400);
+  const hours = Math.floor((totalSeconds % 86400) / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  return {
+    days: String(days),
+    hours: pad(hours),
+    minutes: pad(minutes),
+    seconds: pad(seconds),
+  };
+}
+
+export default function TourBookingCard({ detail }: { detail: TourDetail }) {
+  const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
-    const id = setInterval(() => {
-      setTime((current) => {
-        let hours = Number(current.hours);
-        let minutes = Number(current.minutes);
-        let seconds = Number(current.seconds);
-
-        seconds -= 1;
-        if (seconds < 0) {
-          seconds = 59;
-          minutes -= 1;
-        }
-        if (minutes < 0) {
-          minutes = 59;
-          hours -= 1;
-        }
-        if (hours < 0) {
-          hours = 23;
-          minutes = 59;
-          seconds = 59;
-        }
-
-        return {
-          hours: pad(hours),
-          minutes: pad(minutes),
-          seconds: pad(seconds),
-        };
-      });
-    }, 1000);
-
-    return () => clearInterval(id);
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
   }, []);
 
-  const units: { key: keyof Countdown; label: string }[] = [
-    { key: "hours", label: "HRS" },
-    { key: "minutes", label: "MINS" },
-    { key: "seconds", label: "SECS" },
-  ];
+  const targetMs = detail.offerEndsAt
+    ? new Date(detail.offerEndsAt).getTime()
+    : null;
+  const showOffer =
+    targetMs !== null && Number.isFinite(targetMs) && targetMs > now;
+
+  const price = detail.price;
+  const original =
+    price && price.original !== null && price.original > price.adult
+      ? price.original
+      : null;
+  const discountPercent =
+    price && original !== null
+      ? Math.round(((original - price.adult) / original) * 100)
+      : 0;
+
+  const countdown = targetMs !== null ? formatCountdown(targetMs, now) : null;
+  const units =
+    countdown && Number(countdown.days) > 0
+      ? ([
+          ["days", "DAYS"],
+          ["hours", "HRS"],
+          ["minutes", "MINS"],
+          ["seconds", "SECS"],
+        ] as const)
+      : ([
+          ["hours", "HRS"],
+          ["minutes", "MINS"],
+          ["seconds", "SECS"],
+        ] as const);
 
   return (
     <div className="rounded-2xl border border-line bg-white p-5 shadow-sm">
-      <div className="flex items-center justify-between gap-3 rounded-xl bg-tours-purple-soft px-4 py-3">
-        <span className="text-sm font-bold text-tours-purple">
-          {detail.offerLabel}
-        </span>
-        <span className="flex items-start gap-1.5">
-          {units.map((unit, index) => (
-            <span key={unit.key} className="flex items-start gap-1.5">
-              <span className="flex flex-col items-center">
-                <span className="text-base font-bold leading-none text-tours-purple">
-                  {time[unit.key]}
+      {showOffer && countdown && (
+        <div className="flex items-center justify-between gap-3 rounded-xl bg-tours-purple-soft px-4 py-3">
+          <span className="text-sm font-bold text-tours-purple">
+            Offer ends in
+          </span>
+          <span className="flex items-start gap-1.5">
+            {units.map(([key, label], index) => (
+              <span key={key} className="flex items-start gap-1.5">
+                <span className="flex flex-col items-center">
+                  <span className="text-base font-bold leading-none text-tours-purple">
+                    {countdown[key]}
+                  </span>
+                  <span className="mt-1 text-[8px] font-semibold tracking-wide text-tours-purple/80">
+                    {label}
+                  </span>
                 </span>
-                <span className="mt-1 text-[8px] font-semibold tracking-wide text-tours-purple/80">
-                  {unit.label}
-                </span>
+                {index < units.length - 1 && (
+                  <span className="text-base font-bold leading-none text-tours-purple/70">
+                    :
+                  </span>
+                )}
               </span>
-              {index < units.length - 1 && (
-                <span className="text-base font-bold leading-none text-tours-purple/70">
-                  :
+            ))}
+          </span>
+        </div>
+      )}
+
+      <div className={showOffer ? "mt-4" : ""}>
+        <h3 className="font-display text-lg font-bold text-ink">
+          {detail.heroTitle}
+        </h3>
+        <p className="mt-0.5 text-sm text-body">
+          {formatDuration(detail.nights, detail.days)}
+        </p>
+      </div>
+
+      {price ? (
+        <div className="mt-3">
+          <div className="flex flex-wrap items-baseline gap-2">
+            <Price
+              amount={price.adult}
+              currency={price.currency}
+              className="font-display text-2xl font-extrabold text-tours-purple"
+            />
+            <span className="text-sm text-body">/ adult</span>
+            {original !== null && (
+              <Price
+                amount={original}
+                currency={price.currency}
+                className="text-sm text-body line-through"
+              />
+            )}
+            {discountPercent > 0 && (
+              <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-600">
+                {discountPercent}% OFF
+              </span>
+            )}
+          </div>
+          <p className="mt-1 text-xs text-body">
+            Child{" "}
+            <Price amount={price.child} currency={price.currency} />
+          </p>
+          <SwitchCurrencyLink className="mt-1" />
+        </div>
+      ) : (
+        <p className="mt-3 text-sm text-body">Price not set for this currency.</p>
+      )}
+
+      <div className="mt-4">
+        <h4 className="flex items-center gap-2 text-sm font-semibold text-ink">
+          <Calendar size={15} className="text-tours-purple" />
+          Departures
+        </h4>
+        {detail.departures.length === 0 ? (
+          <p className="mt-2 text-xs text-body">No departures open right now.</p>
+        ) : (
+          <ul className="mt-2 flex flex-col gap-2">
+            {detail.departures.map((departure) => (
+              <li
+                key={departure.id}
+                className="flex items-center justify-between gap-3 rounded-xl border border-line px-3 py-2 text-sm"
+              >
+                <span className="font-medium text-ink">
+                  {formatDate(departure.startDate)}
                 </span>
-              )}
-            </span>
-          ))}
-        </span>
+                <span
+                  className={`text-xs font-semibold ${
+                    departure.seatsLeft === 0
+                      ? "text-red-500"
+                      : departure.seatsLeft <= 5
+                        ? "text-amber-600"
+                        : "text-body"
+                  }`}
+                >
+                  {departure.seatsLeft === 0
+                    ? "Sold out"
+                    : `${departure.seatsLeft} seats left`}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       <div className="mt-4">
-        <h3 className="font-display text-lg font-bold text-ink">{pkg.title}</h3>
-        <p className="mt-0.5 text-sm text-body">{pkg.duration}</p>
-      </div>
-
-      <div className="mt-3">
-        <div className="flex flex-wrap items-baseline gap-2">
-          <span className="font-display text-2xl font-extrabold text-tours-purple">
-            &#8377; {pkg.price}/-
-          </span>
-          <span className="text-sm text-body line-through">
-            &#8377; {pkg.originalPrice}
-          </span>
-          <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-600">
-            {pkg.discountPercent}% OFF
-          </span>
-        </div>
-        <p className="mt-1 text-xs text-body">{detail.perPersonLabel}</p>
-      </div>
-
-      <div className="mt-4 flex flex-col gap-3">
-        <label className="block">
-          <span className="text-sm font-semibold text-ink">
-            Select Travel Date
-          </span>
-          <span className="mt-1.5 flex items-center justify-between gap-2 rounded-xl border border-line px-3.5 py-2.5">
-            <input
-              type="text"
-              readOnly
-              value={detail.travelDates}
-              aria-label="Select Travel Date"
-              className="w-full bg-transparent text-sm text-ink focus:outline-none"
-            />
-            <Calendar size={16} className="shrink-0 text-body" />
-          </span>
-        </label>
-
-        <label className="block">
-          <span className="text-sm font-semibold text-ink">Travelers</span>
-          <span className="relative mt-1.5 block">
-            <select
-              aria-label="Travelers"
-              defaultValue={detail.travelers}
-              className="w-full appearance-none rounded-xl border border-line bg-white py-2.5 pl-3.5 pr-10 text-sm text-ink focus:outline-none"
-            >
-              <option>{detail.travelers}</option>
-            </select>
-            <ChevronDown
-              size={16}
-              className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-body"
-            />
-          </span>
-        </label>
-      </div>
-
-      <div className="mt-4 flex flex-col gap-2.5">
         <button
           type="button"
-          className="w-full rounded-xl bg-gradient-to-r from-tours-purple to-[#b23fc0] px-4 py-3 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-95"
+          disabled
+          className="w-full cursor-not-allowed rounded-xl bg-gradient-to-r from-tours-purple to-[#b23fc0] px-4 py-3 text-sm font-semibold text-white opacity-60 shadow-sm"
         >
-          Check Availability
-        </button>
-        <button
-          type="button"
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 py-3 text-sm font-semibold text-ink transition-colors hover:bg-cream"
-        >
-          <Download size={16} className="text-tours-purple" />
-          Download Brochure
+          Booking opens soon
         </button>
       </div>
     </div>

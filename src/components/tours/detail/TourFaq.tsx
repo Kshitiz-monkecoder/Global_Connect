@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { TourDetail } from "@/types/travel";
+import type { TourDetail } from "@/types/travel";
 import { getIcon } from "@/lib/icons";
 
 const Plus = getIcon("Plus");
@@ -9,6 +9,8 @@ const Minus = getIcon("Minus");
 
 export default function TourFaq({ detail }: { detail: TourDetail }) {
   const [openId, setOpenId] = useState<string | null>(null);
+
+  if (detail.faqs.length === 0) return null;
 
   return (
     <section>
@@ -27,6 +29,7 @@ export default function TourFaq({ detail }: { detail: TourDetail }) {
               <button
                 type="button"
                 aria-expanded={open}
+                aria-controls={`${faq.id}-panel`}
                 onClick={() => setOpenId(open ? null : faq.id)}
                 className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
               >
@@ -38,7 +41,10 @@ export default function TourFaq({ detail }: { detail: TourDetail }) {
                 </span>
               </button>
               {open && (
-                <p className="border-t border-line px-5 py-4 text-sm leading-relaxed text-body">
+                <p
+                  id={`${faq.id}-panel`}
+                  className="border-t border-line px-5 py-4 text-sm leading-relaxed text-body"
+                >
                   {faq.answer}
                 </p>
               )}

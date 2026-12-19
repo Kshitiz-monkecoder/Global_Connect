@@ -1,3 +1,5 @@
+import type { Currency } from "@/config/currency";
+
 export type NavLink = {
   label: string;
   href: string;
@@ -88,21 +90,6 @@ export type PackageCardData = {
   discountPercent: number;
 };
 
-export type TourPackage = {
-  id: string;
-  title: string;
-  route: string;
-  image: string;
-  duration: string;
-  rating: number;
-  reviewCount: string;
-  price: string;
-  originalPrice: string;
-  discountPercent: number;
-  badge: { label: string; accent: string };
-  inclusions: TourInclusion[];
-};
-
 export type TourTheme = {
   id: string;
   label: string;
@@ -167,20 +154,6 @@ export type PackageFeatureBadge = {
   accent: string;
 };
 
-export type PackageItem = {
-  id: string;
-  title: string;
-  route: string;
-  image: string;
-  duration: string;
-  rating: number;
-  reviewCount: string;
-  price: string;
-  originalPrice: string;
-  discountPercent: number;
-  categories: PackageFilterId[];
-};
-
 export type WhyBookPoint = {
   id: string;
   text: string;
@@ -222,7 +195,7 @@ export type TourDay = {
   title: string;
   description: string;
   overnight?: string;
-  image: string;
+  image?: string;
 };
 
 export type TourMedia = {
@@ -234,10 +207,20 @@ export type TourMedia = {
 export type TourReview = {
   id: string;
   name: string;
-  avatar: string;
+  avatar: string | null;
   rating: number;
   date: string;
+  title?: string | null;
   text: string;
+};
+
+export type TourDeparture = {
+  id: string;
+  startDate: string;
+  seatsTotal: number;
+  seatsBooked: number;
+  seatsLeft: number;
+  priceOverride: number | null;
 };
 
 export type Faq = {
@@ -252,10 +235,16 @@ export type UnderConstructionPage = {
 };
 
 export type TourDetail = {
-  heroBadge: string;
+  slug: string;
+  title: string;
+  route: string;
+  summary: string;
+  nights: number;
+  days: number;
+  heroImage: string;
+  heroBadge: string | null;
   heroTitle: string;
   flag: string;
-  bookedLabel: string;
   breadcrumb: TourCrumb[];
   facts: TourFact[];
   heroMedia: TourMedia[];
@@ -263,15 +252,12 @@ export type TourDetail = {
   about: string;
   highlights: TourHighlight[];
   itinerary: TourDay[];
-  offerLabel: string;
-  offerCountdown: { hours: string; minutes: string; seconds: string };
-  perPersonLabel: string;
-  travelDates: string;
-  travelers: string;
+  offerEndsAt: string | null;
+  brochureUrl: string | null;
   inclusions: string[];
   exclusions: string[];
   gallery: string[];
-  reviewSummary: { rating: number; reviewCount: string };
+  reviewSummary: { rating: number; reviewCount: number };
   reviews: TourReview[];
   faqs: Faq[];
   needHelp: {
@@ -279,6 +265,12 @@ export type TourDetail = {
     subtitle: string;
     phone: string;
     hours: string;
-    image: string;
   };
+  price: {
+    currency: Currency;
+    adult: number;
+    child: number;
+    original: number | null;
+  } | null;
+  departures: TourDeparture[];
 };
