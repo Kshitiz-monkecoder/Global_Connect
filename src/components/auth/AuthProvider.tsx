@@ -32,8 +32,10 @@ function profileFromUser(user: User): Profile {
     email: user.email ?? null,
     full_name: (meta.full_name as string) ?? (meta.name as string) ?? null,
     avatar_url: (meta.avatar_url as string) ?? null,
+    phone: (meta.phone as string) ?? null,
     provider: (user.app_metadata?.provider as string) ?? null,
     role: "user",
+    is_active: true,
   };
 }
 
@@ -59,11 +61,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const fallback = profileFromUser(current);
       const { data } = await supabase
         .from("profiles")
-        .select("id, email, full_name, avatar_url, provider, role")
+        .select(
+          "id, email, full_name, avatar_url, phone, provider, role, is_active"
+        )
         .eq("id", current.id)
         .maybeSingle();
 
-      if (active) setProfile((data as Profile | null) ?? fallback);
+      if (!active) return;
+
+      const profile = (data as Profile | null) ?? fallback;
+      if (profile.is_active === false) {
+        await supabase.auth.signOut();
+        if (active) {
+          setUser(null);
+          setProfile(null);
+        }
+        return;
+      }
+
+      setProfile(profile);
     };
 
     supabase.auth.getSession().then(({ data }) => {

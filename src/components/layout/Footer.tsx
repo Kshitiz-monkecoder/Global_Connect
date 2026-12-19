@@ -106,9 +106,6 @@ export default function Footer() {
             <Link href="/careers" className="hover:text-brand-gold-light">
               Careers
             </Link>
-            <Link href="/agent-login" className="hover:text-brand-gold-light">
-              Agent Login
-            </Link>
           </div>
         </Container>
       </div>

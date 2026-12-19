@@ -33,8 +33,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             <span className="text-auth-lime">Experiences.</span>
           </h1>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-white/70">
-            Welcome to your travel management hub. Manage bookings, packages,
-            users, hotels and much more &ndash; all from one place.
+            Welcome to your travel hub. Track your bookings, save favourite
+            trips and plan your next journey &ndash; all from one place.
           </p>
         </div>
 

@@ -63,12 +63,13 @@ if (!user) {
 
 await prisma.profile.upsert({
   where: { id: user.id },
-  update: { role: "admin" },
+  update: { role: "admin", isActive: true },
   create: {
     id: user.id,
     email: user.email ?? email,
     fullName,
     role: "admin",
+    isActive: true,
     provider: "email",
   },
 });

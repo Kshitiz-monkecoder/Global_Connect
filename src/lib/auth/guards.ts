@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { isDatabaseConfigured } from "@/lib/env";
 import { fail, ok, type ActionResult } from "@/lib/action";
+import { messages } from "@/lib/messages";
 
 export interface CurrentUser {
   id: string;
@@ -17,19 +18,24 @@ export interface CurrentUser {
   profile: Profile | null;
 }
 
+export interface AccountState {
+  user: CurrentUser | null;
+  disabled: boolean;
+}
+
 function asString(value: unknown): string | null {
   return typeof value === "string" && value.length > 0 ? value : null;
 }
 
-export async function getCurrentUser(): Promise<CurrentUser | null> {
-  if (!isSupabaseConfigured()) return null;
+export async function getAccountState(): Promise<AccountState> {
+  if (!isSupabaseConfigured()) return { user: null, disabled: false };
 
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) return null;
+  if (!user) return { user: null, disabled: false };
 
   const meta = user.user_metadata ?? {};
 
@@ -42,8 +48,10 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
         email: true,
         fullName: true,
         avatarUrl: true,
+        phone: true,
         provider: true,
         role: true,
+        isActive: true,
       },
     });
 
@@ -53,13 +61,15 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
         email: row.email,
         full_name: row.fullName,
         avatar_url: row.avatarUrl,
+        phone: row.phone,
         provider: row.provider,
         role: row.role === "admin" ? "admin" : "user",
+        is_active: row.isActive,
       };
     }
   }
 
-  return {
+  const currentUser: CurrentUser = {
     id: user.id,
     email: user.email ?? null,
     fullName:
@@ -71,6 +81,17 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     role: profile?.role ?? "user",
     profile,
   };
+
+  if (profile && profile.is_active === false) {
+    return { user: null, disabled: true };
+  }
+
+  return { user: currentUser, disabled: false };
+}
+
+export async function getCurrentUser(): Promise<CurrentUser | null> {
+  const state = await getAccountState();
+  return state.user;
 }
 
 async function currentPath(): Promise<string> {
@@ -84,12 +105,16 @@ async function currentPath(): Promise<string> {
 }
 
 export async function requireUser(nextPath?: string): Promise<CurrentUser> {
-  const user = await getCurrentUser();
-  if (!user) {
+  const state = await getAccountState();
+  if (!state.user) {
     const target = nextPath ?? (await currentPath());
-    redirect(`/login?next=${encodeURIComponent(target)}`);
+    const params = new URLSearchParams();
+    if (state.disabled) params.set("error", "disabled");
+    if (target && target !== "/") params.set("next", target);
+    const query = params.toString();
+    redirect(query ? `/login?${query}` : "/login");
   }
-  return user;
+  return state.user;
 }
 
 export async function requireAdmin(nextPath?: string): Promise<CurrentUser> {
@@ -101,16 +126,28 @@ export async function requireAdmin(nextPath?: string): Promise<CurrentUser> {
 }
 
 export async function assertUser(): Promise<ActionResult<CurrentUser>> {
-  const user = await getCurrentUser();
-  if (!user) return fail("You must be signed in to do that.");
-  return ok(user);
+  const state = await getAccountState();
+  if (!state.user) {
+    return fail(
+      state.disabled
+        ? messages.auth.accountDisabled()
+        : messages.common.authRequired()
+    );
+  }
+  return ok(state.user);
 }
 
 export async function assertAdmin(): Promise<ActionResult<CurrentUser>> {
-  const user = await getCurrentUser();
-  if (!user) return fail("You must be signed in to do that.");
-  if (user.role !== "admin") {
-    return fail("You don't have permission to do that.");
+  const state = await getAccountState();
+  if (!state.user) {
+    return fail(
+      state.disabled
+        ? messages.auth.accountDisabled()
+        : messages.common.authRequired()
+    );
   }
-  return ok(user);
+  if (state.user.role !== "admin") {
+    return fail(messages.common.adminRequired());
+  }
+  return ok(state.user);
 }

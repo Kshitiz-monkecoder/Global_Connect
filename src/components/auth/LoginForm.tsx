@@ -1,28 +1,42 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import AuthField from "@/components/auth/AuthField";
 import SocialAuth from "@/components/auth/SocialAuth";
 import ActionButton from "@/components/feedback/ActionButton";
 import FormError from "@/components/feedback/FormError";
 import { useToast } from "@/components/feedback/ToastProvider";
 import { createClient } from "@/lib/supabase/client";
+import { resolvePostLoginPath } from "@/server/actions/auth";
 import { getFirstName } from "@/lib/auth/format";
 import { messages } from "@/lib/messages";
 import { getIcon } from "@/lib/icons";
 
 const LogIn = getIcon("LogIn");
 const ArrowRight = getIcon("ArrowRight");
-const ShieldCheck = getIcon("ShieldCheck");
 
 export default function LoginForm() {
   const router = useRouter();
   const toast = useToast();
+  const searchParams = useSearchParams();
+  const rawNext = searchParams.get("next");
+  const errorParam = searchParams.get("error");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const submittingRef = useRef(false);
+  const disabledSignOutRef = useRef(false);
+
+  useEffect(() => {
+    if (errorParam !== "disabled" || disabledSignOutRef.current) return;
+    disabledSignOutRef.current = true;
+    const supabase = createClient();
+    void supabase.auth.signOut();
+  }, [errorParam]);
+
+  const displayedError =
+    error ?? (errorParam === "disabled" ? messages.auth.accountDisabled() : null);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -49,6 +63,16 @@ export default function LoginForm() {
         return;
       }
 
+      const resolved = await resolvePostLoginPath(rawNext);
+      if (!resolved.ok) {
+        if (resolved.error === messages.auth.accountDisabled()) {
+          await supabase.auth.signOut();
+        }
+        setError(resolved.error);
+        toastHandle.update(resolved.error, { kind: "error" });
+        return;
+      }
+
       const meta = data.user?.user_metadata ?? {};
       const rawName =
         typeof meta.full_name === "string"
@@ -61,7 +85,7 @@ export default function LoginForm() {
       toastHandle.update(messages.auth.loginSuccess(firstName), {
         kind: "success",
       });
-      router.push("/");
+      router.push(resolved.data);
       router.refresh();
     } catch {
       const failure = messages.auth.loginFailure();
@@ -87,7 +111,7 @@ export default function LoginForm() {
           Welcome back!
         </h2>
         <p className="text-sm text-auth-muted">
-          Login to access your admin dashboard
+          Log in to manage your trips and bookings
         </p>
       </div>
 
@@ -97,7 +121,7 @@ export default function LoginForm() {
           label="Email Address"
           icon="Mail"
           type="email"
-          placeholder="admin@example.com"
+          placeholder="you@example.com"
           autoComplete="email"
         />
         <AuthField
@@ -110,18 +134,9 @@ export default function LoginForm() {
         />
       </div>
 
-      <FormError message={error} />
+      <FormError message={displayedError} />
 
-      <div className="flex items-center justify-between gap-4">
-        <label className="flex items-center gap-2 text-sm text-auth-ink">
-          <input
-            type="checkbox"
-            name="remember"
-            defaultChecked
-            className="h-4 w-4 accent-auth-forest"
-          />
-          Remember me
-        </label>
+      <div className="flex items-center justify-end gap-4">
         <Link
           href="/forgot-password"
           className="text-sm font-medium text-auth-forest hover:underline"
@@ -143,11 +158,6 @@ export default function LoginForm() {
       </ActionButton>
 
       <SocialAuth />
-
-      <p className="flex items-center justify-center gap-2 text-xs text-auth-muted">
-        <ShieldCheck size={14} className="text-auth-forest" />
-        Secure access. Only authorized personnel.
-      </p>
     </form>
   );
 }

@@ -6,6 +6,8 @@ export interface Profile {
   email: string | null;
   full_name: string | null;
   avatar_url: string | null;
+  phone: string | null;
   provider: string | null;
   role: AppRole;
+  is_active: boolean;
 }

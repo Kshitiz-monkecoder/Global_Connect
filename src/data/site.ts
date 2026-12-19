@@ -86,22 +86,22 @@ export const trustPoints: TrustPoint[] = [
 export const authFeatures: AuthFeature[] = [
   {
     id: "real-time-insights",
-    title: "Real-time Insights",
-    description: "Get a complete overview of your business in real-time.",
+    title: "Track your bookings",
+    description: "See every trip you've booked, with live status updates.",
     icon: "ChartColumn",
     color: "text-[#7cbb2a]",
   },
   {
     id: "complete-control",
-    title: "Complete Control",
-    description: "Manage bookings, packages, hotels and users seamlessly.",
+    title: "Save favourite trips",
+    description: "Keep a wishlist of journeys you love for later.",
     icon: "Briefcase",
     color: "text-[#4f9cf0]",
   },
   {
     id: "secure-reliable",
-    title: "Secure & Reliable",
-    description: "Your data is protected with enterprise grade security.",
+    title: "Plan with confidence",
+    description: "Clear pricing, confirmed departures and real support when you need it.",
     icon: "ShieldCheck",
     color: "text-[#a06fe0]",
   },
@@ -1423,14 +1423,6 @@ export const underConstructionPages: Record<string, UnderConstructionPage> = {
   "/sitemap": {
     title: "Sitemap",
     joke: "The sitemap is still being mapped. Yes, we appreciate the irony of a travel company getting lost.",
-  },
-  "/agent-login": {
-    title: "Agent Login",
-    joke: "The agent portal is behind a locked door. We have the key. We have simply misplaced the door.",
-  },
-  "/forgot-password": {
-    title: "Reset Your Password",
-    joke: "Password recovery is on its way. In the meantime, the answer to your security question is almost certainly your first pet.",
   },
 };
 

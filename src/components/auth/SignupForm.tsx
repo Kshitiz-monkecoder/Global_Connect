@@ -6,15 +6,17 @@ import { useRouter } from "next/navigation";
 import AuthField from "@/components/auth/AuthField";
 import SocialAuth from "@/components/auth/SocialAuth";
 import ActionButton from "@/components/feedback/ActionButton";
+import FieldError from "@/components/feedback/FieldError";
 import FormError from "@/components/feedback/FormError";
 import { useToast } from "@/components/feedback/ToastProvider";
 import { createClient } from "@/lib/supabase/client";
+import { parseInput } from "@/lib/action";
+import { signupSchema } from "@/lib/auth/schemas";
 import { messages } from "@/lib/messages";
 import { getIcon } from "@/lib/icons";
 
 const UserPlus = getIcon("UserPlus");
 const ArrowRight = getIcon("ArrowRight");
-const ShieldCheck = getIcon("ShieldCheck");
 
 export default function SignupForm() {
   const router = useRouter();
@@ -22,6 +24,7 @@ export default function SignupForm() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const submittingRef = useRef(false);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -29,19 +32,25 @@ export default function SignupForm() {
     if (pending || submittingRef.current) return;
 
     const formData = new FormData(event.currentTarget);
-    const fullName = String(formData.get("fullName") ?? "").trim();
-    const email = String(formData.get("email") ?? "").trim();
-    const password = String(formData.get("password") ?? "");
-    const confirmPassword = String(formData.get("confirmPassword") ?? "");
+    const parsed = parseInput(signupSchema, {
+      fullName: String(formData.get("fullName") ?? "").trim(),
+      email: String(formData.get("email") ?? "").trim(),
+      phone: String(formData.get("phone") ?? "").trim(),
+      password: String(formData.get("password") ?? ""),
+      confirmPassword: String(formData.get("confirmPassword") ?? ""),
+      agreeTerms: formData.get("agreeTerms") === "on",
+    });
 
     setError(null);
     setMessage(null);
 
-    if (password !== confirmPassword) {
-      setError(messages.auth.passwordMismatch());
+    if (!parsed.success) {
+      setFieldErrors(parsed.fieldErrors);
       return;
     }
 
+    const { fullName, email, phone, password } = parsed.data;
+    setFieldErrors({});
     submittingRef.current = true;
     setPending(true);
     const toastHandle = toast.loading(messages.auth.signupLoading());
@@ -52,13 +61,28 @@ export default function SignupForm() {
         email,
         password,
         options: {
-          data: { full_name: fullName },
+          data: {
+            full_name: fullName,
+            phone: phone || undefined,
+          },
           emailRedirectTo: `${window.location.origin}/auth/callback`,
         },
       });
 
       if (signUpError) {
         const failure = messages.auth.signupFailure();
+        setError(failure);
+        toastHandle.update(failure, { kind: "error" });
+        return;
+      }
+
+      // Supabase returns an existing account with an empty identities list.
+      if (
+        data.user &&
+        Array.isArray(data.user.identities) &&
+        data.user.identities.length === 0
+      ) {
+        const failure = messages.auth.accountExists();
         setError(failure);
         toastHandle.update(failure, { kind: "error" });
         return;
@@ -110,6 +134,16 @@ export default function SignupForm() {
           type="email"
           placeholder="Enter your email"
           autoComplete="email"
+          error={fieldErrors.email}
+        />
+        <AuthField
+          id="phone"
+          label="Phone (optional)"
+          icon="Phone"
+          type="tel"
+          placeholder="+91 98765 43210"
+          autoComplete="tel"
+          error={fieldErrors.phone}
         />
         <AuthField
           id="password"
@@ -118,6 +152,8 @@ export default function SignupForm() {
           type="password"
           placeholder="Create a password"
           autoComplete="new-password"
+          hint={messages.auth.passwordHint()}
+          error={fieldErrors.password}
         />
         <AuthField
           id="confirmPassword"
@@ -126,7 +162,43 @@ export default function SignupForm() {
           type="password"
           placeholder="Confirm your password"
           autoComplete="new-password"
+          error={fieldErrors.confirmPassword}
         />
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <label
+          htmlFor="agreeTerms"
+          className="flex items-start gap-2.5 text-sm text-auth-ink"
+        >
+          <input
+            id="agreeTerms"
+            type="checkbox"
+            name="agreeTerms"
+            aria-invalid={fieldErrors.agreeTerms ? true : undefined}
+            aria-describedby={
+              fieldErrors.agreeTerms ? "agreeTerms-error" : undefined
+            }
+            className="mt-0.5 h-4 w-4 accent-auth-forest"
+          />
+          <span>
+            I agree to the{" "}
+            <Link
+              href="/terms"
+              className="font-medium text-auth-forest hover:underline"
+            >
+              Terms
+            </Link>{" "}
+            and{" "}
+            <Link
+              href="/privacy"
+              className="font-medium text-auth-forest hover:underline"
+            >
+              Privacy Policy
+            </Link>
+          </span>
+        </label>
+        <FieldError id="agreeTerms-error" message={fieldErrors.agreeTerms} />
       </div>
 
       <FormError message={error} />
@@ -153,28 +225,6 @@ export default function SignupForm() {
           {message}
         </p>
       )}
-
-      <p className="text-center text-xs leading-relaxed text-auth-muted">
-        By creating an account, you agree to our{" "}
-        <Link
-          href="/terms"
-          className="font-medium text-auth-forest hover:underline"
-        >
-          Terms of Service
-        </Link>{" "}
-        and{" "}
-        <Link
-          href="/privacy"
-          className="font-medium text-auth-forest hover:underline"
-        >
-          Privacy Policy
-        </Link>
-      </p>
-
-      <p className="flex items-center justify-center gap-2 text-xs text-auth-muted">
-        <ShieldCheck size={14} className="text-auth-forest" />
-        Secure access. Only authorized personnel.
-      </p>
     </form>
   );
 }

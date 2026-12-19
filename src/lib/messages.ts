@@ -21,6 +21,14 @@ export const messages = {
     socialLoading: () => "Connecting with Google\u2026",
     socialFailure: () => "We couldn't continue with Google",
     passwordMismatch: () => "Passwords don't match",
+    passwordHint: () => "Use at least 8 characters",
+    passwordTooShort: () => "Use at least 8 characters",
+    emailRequired: () => "Enter your email address",
+    invalidEmail: () => "Enter a valid email address",
+    accountExists: () =>
+      "An account with this email already exists. Log in instead.",
+    accountDisabled: () => "Your account is disabled. Contact support.",
+    termsRequired: () => "Please agree to the Terms and Privacy Policy",
   },
   wishlist: {
     saved: () => "Saved to wishlist",
@@ -92,5 +100,7 @@ export const messages = {
   common: {
     savedJustNow: () => "Saved just now",
     genericFailure: () => "Something went wrong. Please try again.",
+    authRequired: () => "You must be signed in to do that.",
+    adminRequired: () => "You don't have permission to do that.",
   },
 } as const;

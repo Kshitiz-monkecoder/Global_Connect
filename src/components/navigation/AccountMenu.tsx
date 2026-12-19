@@ -15,6 +15,9 @@ import { getIcon } from "@/lib/icons";
 const ChevronDown = getIcon("ChevronDown");
 const LogOut = getIcon("LogOut");
 const LayoutDashboard = getIcon("LayoutDashboard");
+const UserRound = getIcon("UserRound");
+const Calendar = getIcon("Calendar");
+const Heart = getIcon("Heart");
 
 export default function AccountMenu() {
   const { user, profile, role, loading } = useAuth();
@@ -89,6 +92,34 @@ export default function AccountMenu() {
 
           <div className="my-1 h-px bg-line" />
 
+          <Link
+            href="/account"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-ink transition-colors hover:bg-cream"
+          >
+            <UserRound size={16} className="text-body" />
+            Profile
+          </Link>
+          <Link
+            href="/account/bookings"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-ink transition-colors hover:bg-cream"
+          >
+            <Calendar size={16} className="text-body" />
+            My bookings
+          </Link>
+          <Link
+            href="/account/wishlist"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-ink transition-colors hover:bg-cream"
+          >
+            <Heart size={16} className="text-body" />
+            Wishlist
+          </Link>
+
           {role === "admin" && (
             <Link
               href="/admin"
@@ -100,6 +131,8 @@ export default function AccountMenu() {
               Admin dashboard
             </Link>
           )}
+
+          <div className="my-1 h-px bg-line" />
 
           <ActionButton
             type="button"

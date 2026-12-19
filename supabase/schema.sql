@@ -20,11 +20,16 @@ create table if not exists public.profiles (
   email       text,
   full_name   text,
   avatar_url  text,
+  phone       text,
   provider    text,
   role        public.user_role not null default 'user',
+  is_active   boolean not null default true,
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now()
 );
+
+alter table public.profiles add column if not exists phone text;
+alter table public.profiles add column if not exists is_active boolean not null default true;
 
 -- 3. Row Level Security -------------------------------------------------------
 alter table public.profiles enable row level security;
@@ -39,6 +44,27 @@ create policy "Profiles are editable by their owner"
   on public.profiles for update
   using (auth.uid() = id)
   with check (auth.uid() = id);
+
+-- Lock profile updates to safe columns: users must not be able to change their
+-- own role or active flag.
+revoke update on public.profiles from anon, authenticated;
+grant update (full_name, avatar_url, phone) on public.profiles to authenticated;
+
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.profiles
+    where id = auth.uid()
+      and role = 'admin'
+      and is_active
+  );
+$$;
 
 -- 4. Keep updated_at fresh ----------------------------------------------------
 create or replace function public.set_updated_at()
@@ -66,13 +92,14 @@ security definer
 set search_path = public
 as $$
 begin
-  insert into public.profiles (id, email, full_name, avatar_url, provider)
+  insert into public.profiles (id, email, full_name, avatar_url, provider, phone)
   values (
     new.id,
     new.email,
     coalesce(new.raw_user_meta_data ->> 'full_name', new.raw_user_meta_data ->> 'name'),
     new.raw_user_meta_data ->> 'avatar_url',
-    new.raw_app_meta_data ->> 'provider'
+    new.raw_app_meta_data ->> 'provider',
+    new.raw_user_meta_data ->> 'phone'
   )
   on conflict (id) do nothing;
   return new;
@@ -85,13 +112,14 @@ create trigger on_auth_user_created
   for each row execute function public.handle_new_user();
 
 -- 6. Backfill profiles for accounts created before this schema ---------------
-insert into public.profiles (id, email, full_name, avatar_url, provider)
+insert into public.profiles (id, email, full_name, avatar_url, provider, phone)
 select
   u.id,
   u.email,
   coalesce(u.raw_user_meta_data ->> 'full_name', u.raw_user_meta_data ->> 'name'),
   u.raw_user_meta_data ->> 'avatar_url',
-  u.raw_app_meta_data ->> 'provider'
+  u.raw_app_meta_data ->> 'provider',
+  u.raw_user_meta_data ->> 'phone'
 from auth.users u
 on conflict (id) do nothing;
 

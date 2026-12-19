@@ -7,7 +7,7 @@ const styles: Record<AppRole, string> = {
 
 const labels: Record<AppRole, string> = {
   admin: "Admin",
-  user: "User",
+  user: "Client",
 };
 
 export default function RoleBadge({ role }: { role: AppRole }) {

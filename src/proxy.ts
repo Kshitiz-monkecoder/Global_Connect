@@ -2,11 +2,19 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseConfig } from "@/lib/supabase/env";
 
+function isProtectedPath(pathname: string): boolean {
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) return true;
+  if (pathname === "/account" || pathname.startsWith("/account/")) return true;
+  if (pathname === "/bookings" || pathname.startsWith("/bookings/")) {
+    return true;
+  }
+  return pathname.endsWith("/book") || pathname.endsWith("/book/");
+}
+
 /**
  * Next.js 16 renamed the `middleware` convention to `proxy`. This refreshes
- * the Supabase auth session on every request so Server Components always see
- * an up-to-date user. It only performs the optimistic cookie refresh — real
- * authorization checks belong next to the data they protect.
+ * the Supabase auth session on every request and gates private routes.
+ * Role authorization still lives in the server guards next to the data.
  */
 export async function proxy(request: NextRequest) {
   const { url, key } = getSupabaseConfig();
@@ -42,7 +50,22 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user && isProtectedPath(request.nextUrl.pathname)) {
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = "/login";
+    loginUrl.search = "";
+    loginUrl.searchParams.set("next", currentPath);
+
+    const redirectResponse = NextResponse.redirect(loginUrl);
+    response.cookies.getAll().forEach((cookie) => {
+      redirectResponse.cookies.set(cookie);
+    });
+    return redirectResponse;
+  }
 
   return response;
 }
