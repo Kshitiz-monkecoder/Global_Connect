@@ -3,10 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Button from "@/components/ui/Button";
+import ActionButton from "@/components/feedback/ActionButton";
 import UserAvatar from "@/components/auth/UserAvatar";
 import RoleBadge from "@/components/auth/RoleBadge";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { useSignOut } from "@/lib/hooks/useSignOut";
 import { getFirstName } from "@/lib/auth/format";
+import { messages } from "@/lib/messages";
 import { getIcon } from "@/lib/icons";
 
 const ChevronDown = getIcon("ChevronDown");
@@ -14,7 +17,8 @@ const LogOut = getIcon("LogOut");
 const LayoutDashboard = getIcon("LayoutDashboard");
 
 export default function AccountMenu() {
-  const { user, profile, role, loading, signOut } = useAuth();
+  const { user, profile, role, loading } = useAuth();
+  const { signOut, pending: signingOut } = useSignOut();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -97,18 +101,23 @@ export default function AccountMenu() {
             </Link>
           )}
 
-          <button
+          <ActionButton
             type="button"
             role="menuitem"
+            variant="menu"
+            size="menu"
+            shape="rounded"
+            pending={signingOut}
+            pendingLabel={messages.auth.logoutLoading()}
+            icon={<LogOut size={16} className="text-body" />}
+            iconPosition="left"
             onClick={() => {
               setOpen(false);
               void signOut();
             }}
-            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-ink transition-colors hover:bg-cream"
           >
-            <LogOut size={16} className="text-body" />
             Sign out
-          </button>
+          </ActionButton>
         </div>
       )}
     </div>

@@ -60,3 +60,45 @@ Add `NEXT_PUBLIC_SITE_URL` to `.env.local` (e.g. `http://localhost:3000`). `/adm
 
 - No DB tables or schema changes (M3).
 - Did not modify the local `.env.local` file.
+
+## M1 — Feedback kit
+
+**Status:** done
+
+### What changed
+
+- Added `ToastProvider` / `useToast()` (`success`, `error`, `info`, `loading`; loading handles update/dismiss), stacked max 4, 4s auto-dismiss (errors 7s), hover pause, close button, `role="status"` / `role="alert"` + `aria-live`.
+- Added `ActionButton` (pending label + spinner, disables, single-flight click guard), `ConfirmDialog` + `ConfirmProvider` + `useConfirm()` (danger/default tones, focus trap, Esc, focus restore), `FormError`, `FieldError`, `EmptyState`, `InlineStatus`.
+- Added `useServerAction` (transition, loading→success/error toast, `fieldErrors` map, `router.refresh()` on success) and `useSignOut` (logout toast + pending).
+- Added `src/lib/messages.ts` typed message catalog for all flows in the module table.
+- Retrofitted `LoginForm`, `SignupForm`, `SocialAuth`, `AccountMenu`, `AdminShell` and `MobileMenu` sign-out to the kit.
+- Extended `Button` with auth/social/menu/danger variants, `iconPosition`, and DOM attribute forwarding; added `Info` icon.
+- Root layout mounts `ToastProvider` and `ConfirmProvider` inside `AuthProvider`.
+
+### Files added
+
+- `src/components/feedback/ToastProvider.tsx`
+- `src/components/feedback/ActionButton.tsx`
+- `src/components/feedback/ConfirmDialog.tsx`
+- `src/components/feedback/FormError.tsx`
+- `src/components/feedback/FieldError.tsx`
+- `src/components/feedback/EmptyState.tsx`
+- `src/components/feedback/InlineStatus.tsx`
+- `src/lib/hooks/useServerAction.ts`
+- `src/lib/hooks/useSignOut.ts`
+- `src/lib/messages.ts`
+
+### SQL to run
+
+None — no database changes in M1.
+
+### Verification
+
+- `npm run lint`, `npm run typecheck`, `npm run build` pass.
+- Headless Chrome probe (temporary route, removed): 22/22 passed — max 4 toasts, oldest dropped, aria roles/live, close buttons, 4s/7s auto-dismiss, hover pause, ActionButton double-click triggers once and unlocks, ConfirmDialog focus/Esc/trap/confirm/focus restore, sign-out success toast, toast viewport z-40 beneath mobile menu z-50.
+- Not verified live: real-credential login success toast and signup email flow (no test account/credentials available); implementation uses the message catalog and auth catch paths.
+
+### Not done
+
+- M2 auth hardening, redirects, reset password and role-aware login.
+- Live Supabase auth submissions were not exercised against a real test account.

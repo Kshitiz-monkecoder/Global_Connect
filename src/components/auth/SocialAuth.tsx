@@ -1,8 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import Spinner from "@/components/ui/Spinner";
+import { useRef, useState } from "react";
+import ActionButton from "@/components/feedback/ActionButton";
+import FormError from "@/components/feedback/FormError";
+import { useToast } from "@/components/feedback/ToastProvider";
 import { createClient } from "@/lib/supabase/client";
+import { messages } from "@/lib/messages";
 import { getIcon } from "@/lib/icons";
 
 const Google = getIcon("Google");
@@ -14,13 +17,18 @@ interface SocialAuthProps {
 export default function SocialAuth({
   label = "Sign in with Google",
 }: SocialAuthProps) {
+  const toast = useToast();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const pendingRef = useRef(false);
 
   const connect = async () => {
-    if (pending) return;
+    if (pending || pendingRef.current) return;
+
+    pendingRef.current = true;
     setError(null);
     setPending(true);
+    const toastHandle = toast.loading(messages.auth.socialLoading());
 
     try {
       const supabase = createClient();
@@ -30,15 +38,19 @@ export default function SocialAuth({
       });
 
       if (oauthError) {
-        setError(oauthError.message);
+        const failure = messages.auth.socialFailure();
+        setError(failure);
+        toastHandle.update(failure, { kind: "error" });
+        pendingRef.current = false;
         setPending(false);
       }
       // On success the browser is redirected to Google, so there is nothing
       // else to do here.
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Unable to continue with Google."
-      );
+    } catch {
+      const failure = messages.auth.socialFailure();
+      setError(failure);
+      toastHandle.update(failure, { kind: "error" });
+      pendingRef.current = false;
       setPending(false);
     }
   };
@@ -53,21 +65,22 @@ export default function SocialAuth({
         <span className="h-px flex-1 bg-auth-line" />
       </div>
 
-      <button
+      <ActionButton
         type="button"
-        onClick={connect}
-        disabled={pending}
-        className="flex items-center justify-center gap-3 rounded-xl border border-auth-line bg-white px-4 py-2.5 text-sm font-medium text-auth-ink transition-colors hover:bg-auth-line/40 disabled:cursor-not-allowed disabled:opacity-60"
+        onClick={() => void connect()}
+        pending={pending}
+        pendingLabel={messages.auth.socialLoading()}
+        variant="social"
+        size="social"
+        shape="rounded"
+        icon={<Google size={18} />}
+        iconPosition="left"
+        spinnerSize={18}
       >
-        {pending ? <Spinner size={18} /> : <Google size={18} />}
-        {pending ? "Connecting" : label}
-      </button>
+        {label}
+      </ActionButton>
 
-      {error && (
-        <p className="text-center text-xs text-red-600" role="alert">
-          {error}
-        </p>
-      )}
+      <FormError message={error} className="text-xs" />
     </div>
   );
 }

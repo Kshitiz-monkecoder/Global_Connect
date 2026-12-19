@@ -6,10 +6,13 @@ import { usePathname } from "next/navigation";
 import { NavLink } from "@/types/travel";
 import { getIcon } from "@/lib/icons";
 import Button from "@/components/ui/Button";
+import ActionButton from "@/components/feedback/ActionButton";
 import { isActivePath } from "@/components/navigation/NavLinks";
 import UserAvatar from "@/components/auth/UserAvatar";
 import RoleBadge from "@/components/auth/RoleBadge";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { useSignOut } from "@/lib/hooks/useSignOut";
+import { messages } from "@/lib/messages";
 
 const Menu = getIcon("Menu");
 const X = getIcon("X");
@@ -18,7 +21,8 @@ const Phone = getIcon("Phone");
 export default function MobileMenu({ links }: { links: NavLink[] }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  const { user, profile, role, loading, signOut } = useAuth();
+  const { user, profile, role, loading } = useAuth();
+  const { signOut, pending: signingOut } = useSignOut();
   const name =
     profile?.full_name ?? user?.user_metadata?.full_name ?? user?.email ?? "Account";
   const avatar = profile?.avatar_url ?? user?.user_metadata?.avatar_url ?? null;
@@ -116,16 +120,19 @@ export default function MobileMenu({ links }: { links: NavLink[] }) {
               )}
 
               {user && (
-                <Button
+                <ActionButton
+                  type="button"
                   variant="outline-light"
                   className="w-full"
+                  pending={signingOut}
+                  pendingLabel={messages.auth.logoutLoading()}
                   onClick={() => {
                     setOpen(false);
                     void signOut();
                   }}
                 >
                   Sign out
-                </Button>
+                </ActionButton>
               )}
 
               <Button href="/plan-your-trip" variant="gold" className="w-full">

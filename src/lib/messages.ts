@@ -1,0 +1,96 @@
+function capitalize(value: string): string {
+  return value.length > 0 ? value[0].toUpperCase() + value.slice(1) : value;
+}
+
+export const messages = {
+  auth: {
+    loginLoading: () => "Logging you in\u2026",
+    loginSuccess: (firstName: string) => `Welcome back, ${firstName}`,
+    loginFailure: () => "Incorrect email or password",
+    signupLoading: () => "Creating your account\u2026",
+    signupSuccess: () => "Account created \u2014 check your email to confirm",
+    signupFailure: () => "We couldn't create your account",
+    logoutLoading: () => "Signing out\u2026",
+    logoutSuccess: () => "You've been signed out",
+    forgotLoading: () => "Sending reset link\u2026",
+    forgotSuccess: (email: string) => `Reset link sent to ${email}`,
+    forgotFailure: () => "We couldn't send the link",
+    resetLoading: () => "Updating password\u2026",
+    resetSuccess: () => "Password updated \u2014 you're logged in",
+    resetFailure: () => "This reset link has expired",
+    socialLoading: () => "Connecting with Google\u2026",
+    socialFailure: () => "We couldn't continue with Google",
+    passwordMismatch: () => "Passwords don't match",
+  },
+  wishlist: {
+    saved: () => "Saved to wishlist",
+    removed: () => "Removed from wishlist",
+    loginRequired: () => "Log in to save trips",
+  },
+  availability: {
+    loading: () => "Checking availability\u2026",
+    success: (seats: number, date: string) =>
+      `${seats} seats left on ${date}`,
+    failure: () => "Sold out \u2014 pick another date",
+  },
+  booking: {
+    loading: () => "Sending your booking request\u2026",
+    success: (ref: string) => `Booking request sent \u2014 ref ${ref}`,
+    failure: () => "Seats just sold out, please pick another date",
+    cancelLoading: () => "Cancelling\u2026",
+    cancelSuccess: (ref: string) => `Booking ${ref} cancelled`,
+    cancelFailure: () => "Couldn't cancel this booking",
+  },
+  review: {
+    loading: () => "Submitting review\u2026",
+    success: () => "Thanks! Your review is awaiting approval",
+    failure: () => "Couldn't submit review",
+  },
+  enquiry: {
+    loading: () => "Sending your message\u2026",
+    success: () =>
+      "Message sent \u2014 we'll reply within one working day",
+    failure: () => "Couldn't send your message",
+  },
+  newsletter: {
+    loading: () => "Subscribing\u2026",
+    success: () => "You're subscribed",
+    failure: () => "Couldn't subscribe",
+  },
+  admin: {
+    loading: (entity: string) => `Saving ${entity}\u2026`,
+    saved: (entity: string) => `${capitalize(entity)} saved`,
+    created: (entity: string) => `${capitalize(entity)} created`,
+    deleted: (entity: string) => `${capitalize(entity)} deleted`,
+    published: (entity: string) => `${capitalize(entity)} published`,
+    movedToDrafts: (entity: string) =>
+      `${capitalize(entity)} moved to drafts`,
+    failure: (entity: string, reason: string) =>
+      `Couldn't save ${entity}: ${reason}`,
+    bookingLoading: () => "Updating booking\u2026",
+    bookingStatus: (ref: string, status: string) =>
+      `Booking ${ref} marked ${status}`,
+    bookingFailure: (reason: string) => `Not allowed: ${reason}`,
+    paymentLoading: () => "Recording payment\u2026",
+    paymentSuccess: (amount: string) =>
+      `Payment of ${amount} recorded`,
+    paymentFailure: () => "Couldn't record payment",
+  },
+  upload: {
+    loading: () => "Uploading image\u2026",
+    success: () => "Image uploaded",
+    failure: () => "Image must be JPG/PNG/WebP under 5 MB",
+  },
+  realtime: {
+    newBooking: (ref: string) => `New booking ${ref} just came in`,
+    bookingStatus: (ref: string, status: string) =>
+      `Your booking ${ref} is now ${status}`,
+  },
+  network: {
+    offline: () => "You appear to be offline",
+  },
+  common: {
+    savedJustNow: () => "Saved just now",
+    genericFailure: () => "Something went wrong. Please try again.",
+  },
+} as const;

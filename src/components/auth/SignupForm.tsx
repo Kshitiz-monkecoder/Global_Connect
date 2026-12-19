@@ -1,12 +1,15 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AuthField from "@/components/auth/AuthField";
 import SocialAuth from "@/components/auth/SocialAuth";
-import Spinner from "@/components/ui/Spinner";
+import ActionButton from "@/components/feedback/ActionButton";
+import FormError from "@/components/feedback/FormError";
+import { useToast } from "@/components/feedback/ToastProvider";
 import { createClient } from "@/lib/supabase/client";
+import { messages } from "@/lib/messages";
 import { getIcon } from "@/lib/icons";
 
 const UserPlus = getIcon("UserPlus");
@@ -15,13 +18,15 @@ const ShieldCheck = getIcon("ShieldCheck");
 
 export default function SignupForm() {
   const router = useRouter();
+  const toast = useToast();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const submittingRef = useRef(false);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (pending) return;
+    if (pending || submittingRef.current) return;
 
     const formData = new FormData(event.currentTarget);
     const fullName = String(formData.get("fullName") ?? "").trim();
@@ -33,11 +38,13 @@ export default function SignupForm() {
     setMessage(null);
 
     if (password !== confirmPassword) {
-      setError("Passwords do not match.");
+      setError(messages.auth.passwordMismatch());
       return;
     }
 
+    submittingRef.current = true;
     setPending(true);
+    const toastHandle = toast.loading(messages.auth.signupLoading());
 
     try {
       const supabase = createClient();
@@ -51,27 +58,28 @@ export default function SignupForm() {
       });
 
       if (signUpError) {
-        setError(signUpError.message);
-        setPending(false);
+        const failure = messages.auth.signupFailure();
+        setError(failure);
+        toastHandle.update(failure, { kind: "error" });
         return;
       }
+
+      const success = messages.auth.signupSuccess();
+      setMessage(success);
+      toastHandle.update(success, { kind: "success" });
 
       // When email confirmation is enabled Supabase returns no session until
       // the user clicks the link in their inbox.
       if (data.session) {
         router.push("/");
         router.refresh();
-        return;
       }
-
-      setMessage(
-        "Account created. Check your email to confirm your address, then log in."
-      );
-      setPending(false);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Unable to create your account."
-      );
+    } catch {
+      const failure = messages.auth.signupFailure();
+      setError(failure);
+      toastHandle.update(failure, { kind: "error" });
+    } finally {
+      submittingRef.current = false;
       setPending(false);
     }
   };
@@ -121,23 +129,19 @@ export default function SignupForm() {
         />
       </div>
 
-      {error && (
-        <p
-          role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-600"
-        >
-          {error}
-        </p>
-      )}
+      <FormError message={error} />
 
-      <button
+      <ActionButton
         type="submit"
-        disabled={pending}
-        className="flex items-center justify-center gap-2 rounded-xl border-[1.5px] border-auth-forest bg-white px-6 py-3.5 text-sm font-semibold text-auth-forest transition-colors hover:bg-auth-lime-soft disabled:cursor-not-allowed disabled:opacity-60"
+        pending={pending}
+        pendingLabel={messages.auth.signupLoading()}
+        variant="auth-outline"
+        size="form"
+        shape="rounded"
+        icon={<ArrowRight size={16} />}
       >
-        {pending ? "Creating account" : "Sign Up"}
-        {pending ? <Spinner size={16} /> : <ArrowRight size={16} />}
-      </button>
+        Sign Up
+      </ActionButton>
 
       <SocialAuth label="Sign up with Google" />
 

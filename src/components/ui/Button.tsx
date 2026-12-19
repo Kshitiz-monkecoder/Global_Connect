@@ -1,81 +1,150 @@
 import Link from "next/link";
 import { ButtonHTMLAttributes, ReactNode } from "react";
 
-type Variant = "gold" | "dark" | "outline-light" | "outline-dark";
-type Size = "sm" | "md" | "lg";
-type Shape = "pill" | "rounded";
+export type ButtonVariant =
+  | "gold"
+  | "dark"
+  | "outline-light"
+  | "outline-dark"
+  | "danger"
+  | "auth"
+  | "auth-outline"
+  | "social"
+  | "menu"
+  | "admin-menu"
+  | "menu-dark";
 
-const variantClasses: Record<Variant, string> = {
-  gold: "bg-brand-gold text-brand-dark hover:bg-brand-gold-dark",
-  dark: "bg-brand-dark text-white hover:bg-brand-dark-2",
-  "outline-light": "border border-white/70 text-white hover:bg-white/10",
-  "outline-dark": "border border-brand-dark/30 text-brand-dark hover:bg-brand-dark/5",
+export type ButtonSize =
+  | "sm"
+  | "md"
+  | "lg"
+  | "form"
+  | "social"
+  | "menu";
+
+export type ButtonShape = "pill" | "rounded";
+
+type IconPosition = "left" | "right";
+
+const baseClasses =
+  "inline-flex items-center whitespace-nowrap transition-colors duration-200";
+
+const variantClasses: Record<ButtonVariant, string> = {
+  gold: "justify-center gap-2 bg-brand-gold font-semibold tracking-wide text-brand-dark hover:bg-brand-gold-dark",
+  dark: "justify-center gap-2 bg-brand-dark font-semibold tracking-wide text-white hover:bg-brand-dark-2",
+  "outline-light":
+    "justify-center gap-2 border border-white/70 font-semibold tracking-wide text-white hover:bg-white/10",
+  "outline-dark":
+    "justify-center gap-2 border border-brand-dark/30 font-semibold tracking-wide text-brand-dark hover:bg-brand-dark/5",
+  danger:
+    "justify-center gap-2 bg-red-600 font-semibold tracking-wide text-white hover:bg-red-700",
+  auth: "justify-center gap-2 bg-auth-forest font-semibold tracking-wide text-white hover:bg-auth-forest-dark disabled:cursor-not-allowed disabled:opacity-70",
+  "auth-outline":
+    "justify-center gap-2 border-[1.5px] border-auth-forest bg-white font-semibold tracking-wide text-auth-forest hover:bg-auth-lime-soft disabled:cursor-not-allowed disabled:opacity-60",
+  social:
+    "justify-center gap-3 border border-auth-line bg-white font-medium text-auth-ink hover:bg-auth-line/40 disabled:cursor-not-allowed disabled:opacity-60",
+  menu: "w-full justify-start gap-2.5 text-left font-medium text-ink hover:bg-cream disabled:cursor-not-allowed disabled:opacity-60",
+  "admin-menu":
+    "w-full justify-start gap-2.5 text-left font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60",
+  "menu-dark":
+    "w-full justify-start gap-2.5 text-left font-medium text-white/80 hover:bg-white/5 hover:text-white disabled:cursor-not-allowed disabled:opacity-60",
 };
 
-const sizeClasses: Record<Size, string> = {
+const sizeClasses: Record<ButtonSize, string> = {
   sm: "px-4 py-2 text-sm",
   md: "px-6 py-3 text-sm",
   lg: "px-8 py-4 text-base",
+  form: "px-6 py-3.5 text-sm",
+  social: "px-4 py-2.5 text-sm",
+  menu: "px-3 py-2.5 text-sm",
 };
 
-const shapeClasses: Record<Shape, string> = {
+const shapeClasses: Record<ButtonShape, string> = {
   pill: "rounded-full",
   rounded: "rounded-xl",
 };
 
-interface BaseProps {
-  variant?: Variant;
-  size?: Size;
-  shape?: Shape;
+export interface ButtonBaseProps {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  shape?: ButtonShape;
   icon?: ReactNode;
+  iconPosition?: IconPosition;
   className?: string;
   children: ReactNode;
 }
 
-interface ButtonAsLink extends BaseProps {
+export interface ButtonAsLink extends ButtonBaseProps {
   href: string;
 }
 
-interface ButtonAsButton
-  extends BaseProps,
-    Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className" | "children"> {
-  href?: undefined;
+export interface ButtonAsButton
+  extends ButtonBaseProps,
+    Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className" | "children"> {}
+
+export type ButtonProps = ButtonAsLink | ButtonAsButton;
+
+function getButtonClasses({
+  variant = "gold",
+  size = "md",
+  shape = "pill",
+  className = "",
+}: {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  shape?: ButtonShape;
+  className?: string;
+}) {
+  return `${baseClasses} ${shapeClasses[shape]} ${variantClasses[variant]} ${sizeClasses[size]} ${className}`.trim();
 }
 
-type ButtonProps = ButtonAsLink | ButtonAsButton;
-
 export default function Button(props: ButtonProps) {
-  const {
-    variant = "gold",
-    size = "md",
-    shape = "pill",
-    icon,
-    className = "",
-    children,
-  } = props;
+  const classes = getButtonClasses(props);
 
-  const classes = `inline-flex items-center justify-center whitespace-nowrap gap-2 ${shapeClasses[shape]} font-semibold tracking-wide transition-colors duration-200 ${variantClasses[variant]} ${sizeClasses[size]} ${className}`;
-
-  if ("href" in props && props.href) {
+  if ("href" in props) {
+    const { href, icon, iconPosition = "right", children } = props;
     return (
-      <Link href={props.href} className={classes}>
-        {children}
-        {icon}
+      <Link href={href} className={classes}>
+        {iconPosition === "left" ? (
+          <>
+            {icon}
+            {children}
+          </>
+        ) : (
+          <>
+            {children}
+            {icon}
+          </>
+        )}
       </Link>
     );
   }
 
-  const rest = props as ButtonAsButton;
+  const {
+    variant: _variant,
+    size: _size,
+    shape: _shape,
+    icon,
+    iconPosition = "right",
+    className: _className,
+    children,
+    ...buttonProps
+  } = props;
+  void [_variant, _size, _shape, _className];
 
   return (
-    <button
-      type={rest.type ?? "button"}
-      disabled={rest.disabled}
-      onClick={rest.onClick}
-      className={classes}
-    >
-      {children}
-      {icon}
+    <button {...buttonProps} type={buttonProps.type ?? "button"} className={classes}>
+      {iconPosition === "left" ? (
+        <>
+          {icon}
+          {children}
+        </>
+      ) : (
+        <>
+          {children}
+          {icon}
+        </>
+      )}
     </button>
   );
 }

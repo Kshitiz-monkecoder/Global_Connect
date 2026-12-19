@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Poppins, Dancing_Script } from "next/font/google";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { CurrencyProvider } from "@/components/currency/CurrencyProvider";
+import { ConfirmProvider } from "@/components/feedback/ConfirmDialog";
+import { ToastProvider } from "@/components/feedback/ToastProvider";
 import { getDisplayCurrency } from "@/lib/currency";
 import "./globals.css";
 
@@ -41,7 +43,11 @@ export default async function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-cream text-ink font-sans">
         <CurrencyProvider initialCurrency={currency}>
-          <AuthProvider>{children}</AuthProvider>
+          <AuthProvider>
+            <ToastProvider>
+              <ConfirmProvider>{children}</ConfirmProvider>
+            </ToastProvider>
+          </AuthProvider>
         </CurrencyProvider>
       </body>
     </html>

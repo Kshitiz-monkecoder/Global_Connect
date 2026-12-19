@@ -80,6 +80,7 @@ import {
   ArrowUpDown,
   SlidersHorizontal,
   Bell,
+  Info,
   Percent,
   Pencil,
   type LucideIcon,
@@ -247,6 +248,7 @@ export const iconMap: Record<string, LucideIcon> = {
   ArrowUpDown,
   SlidersHorizontal,
   Bell,
+  Info,
   Percent,
   Pencil,
 };

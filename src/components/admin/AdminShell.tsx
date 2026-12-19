@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import UserAvatar from "@/components/auth/UserAvatar";
 import RoleBadge from "@/components/auth/RoleBadge";
+import ActionButton from "@/components/feedback/ActionButton";
 import { adminNav } from "@/data/admin";
-import { createClient } from "@/lib/supabase/client";
+import { useSignOut } from "@/lib/hooks/useSignOut";
+import { messages } from "@/lib/messages";
 import { getIcon } from "@/lib/icons";
 import type { AppRole } from "@/types/auth";
 
@@ -34,18 +36,11 @@ export default function AdminShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
+  const { signOut, pending: signingOut } = useSignOut({
+    redirectTo: "/login",
+  });
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-
-  const signOut = async () => {
-    try {
-      await createClient().auth.signOut();
-    } finally {
-      router.push("/login");
-      router.refresh();
-    }
-  };
 
   const sidebar = (
     <div className="flex h-full flex-col bg-brand-dark text-white">
@@ -128,14 +123,20 @@ export default function AdminShell({
           </div>
         </div>
 
-        <button
+        <ActionButton
           type="button"
-          onClick={signOut}
-          className="mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-white/80 transition-colors hover:bg-white/5 hover:text-white"
+          variant="menu-dark"
+          size="menu"
+          shape="rounded"
+          pending={signingOut}
+          pendingLabel={messages.auth.logoutLoading()}
+          icon={<LogOut size={16} />}
+          iconPosition="left"
+          onClick={() => void signOut()}
+          className="mt-1"
         >
-          <LogOut size={16} />
           Logout
-        </button>
+        </ActionButton>
       </div>
     </div>
   );
@@ -275,15 +276,20 @@ export default function AdminShell({
                       </div>
                     </div>
                     <div className="my-1 h-px bg-slate-100" />
-                    <button
+                    <ActionButton
                       type="button"
                       role="menuitem"
-                      onClick={signOut}
-                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                      variant="admin-menu"
+                      size="menu"
+                      shape="rounded"
+                      pending={signingOut}
+                      pendingLabel={messages.auth.logoutLoading()}
+                      icon={<LogOut size={16} className="text-slate-400" />}
+                      iconPosition="left"
+                      onClick={() => void signOut()}
                     >
-                      <LogOut size={16} className="text-slate-400" />
                       Sign out
-                    </button>
+                    </ActionButton>
                   </div>
                 )}
               </div>
