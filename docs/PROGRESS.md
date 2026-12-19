@@ -377,3 +377,50 @@ No new schema SQL (wishlist_items, reviews and profiles.preferred_currency came 
 - Admin bookings UI still uses M9/M13 demo data until those modules migrate it; cancel data is persisted and action revalidates `/admin/bookings` + `/admin` for when M13 lands.
 - `WishlistHeart` shows a filled heart for saved trips everywhere because state comes from the root provider; a full page reload re-reads saved IDs server-side in the root layout.
 - Cancel refund note appears when payments exist; payment ledger UI is M14.
+
+## M8 — Contact, enquiries, newsletter, Plan-your-trip
+
+**Status:** done
+
+### What changed
+
+- Added `ref` + `ip_hash` columns to `enquiries` and `ip_hash` to `newsletter_subscribers` (Prisma schema + `supabase/migrations/20261219000003_form_spam_and_enquiry_ref.sql`, re-runnable with unique ref + lookup indexes).
+- Added `src/lib/enquiry/schemas.ts` (discriminated CONTACT / TRIP / PLAN enquiry schemas, newsletter schema, plan options, length limits) and `src/server/services/enquiries.ts`:
+  - hidden honeypot (`website`), minimum 3 s fill time (`startedAt`), zod length limits; all spam/too-fast/rate-limit failures return polite generic messages.
+  - rate limit: max 5 submissions per hour counted in DB by lowercase email **or** IP hash for enquiries, and by IP hash for newsletter; IP is never stored — only salted SHA-256 (`FORM_RATE_LIMIT_SALT` env, fallback service key/local salt).
+  - enquiry insert stores `source` CONTACT/TRIP/PLAN, optional normalised phone, optional `tripId` (must be published/active for TRIP), optional `userId`, topic prefix for CONTACT, structured country/month/length/budget/travellers/interests block for PLAN, and a unique `ENQ-######` ref (stored + returned).
+  - newsletter normalises email, unique-friendly already-subscribed response, stores ip hash, duplicate creates do not duplicate rows.
+- Server actions `createEnquiry` / `subscribeNewsletter` (`src/server/actions/enquiries.ts`): optional current user attach, header-derived IP hash, `revalidatePath("/admin/enquiries")`.
+- Contact page: added `ContactForm` section `Send us a message` (name, email, phone optional, topic from `helpTopics`, message 10–2000 with counter, inline `Ref ENQ-…` success panel, reset + toast).
+- Trip enquiry modal: `AskAboutTripDialog` prefills name/email (and phone when present) from the signed-in session; wired as `Ask about this trip` in the booking card, and `Notify me / Ask about dates` in the no-dates and all-sold-out states; inline ref panel + accessible modal (Esc/close/focus return).
+- Plan Your Trip: real `/plan-your-trip` page + `PlanTripForm` (name/email/phone, country India/Japan/Both, approximate month, trip length, currency budget bands from the current display currency, travellers, interest chips, message; source PLAN; inline `Ref ENQ-…`); removed the `/plan-your-trip` under-construction entry.
+- Newsletter: `NewsletterForm` with honeypot/min-time/inline status wired into `ContactSection` (replacing the old preventDefault-only form) and added to the Footer; `PackageSidebar` search already routes to `/tours` (verified no remaining preventDefault-only search forms).
+
+### Files added
+
+- `supabase/migrations/20261219000003_form_spam_and_enquiry_ref.sql`
+- `src/lib/enquiry/schemas.ts`
+- `src/server/services/enquiries.ts`, `src/server/actions/enquiries.ts`
+- `src/components/contact/ContactForm.tsx`
+- `src/components/tours/detail/AskAboutTripDialog.tsx`
+- `src/components/newsletter/NewsletterForm.tsx`
+- `src/components/plan/PlanTripForm.tsx`
+- `src/app/plan-your-trip/page.tsx`
+- `src/server/domain/__tests__/enquiry.service.integration.test.ts`
+
+### SQL to run
+
+Run `supabase/migrations/20261219000003_form_spam_and_enquiry_ref.sql` in the Supabase SQL editor, then `npx prisma generate`. Optional: set `FORM_RATE_LIMIT_SALT` for IP hashing (falls back to `SUPABASE_SERVICE_ROLE_KEY`, then a local constant).
+
+### Verification
+
+- `npm run lint`, `npm run typecheck`, `npx next build` pass; `/plan-your-trip` is a real route.
+- Isolated seeded Postgres 17 + migration run twice: **6/6 integration tests passed** — honeypot/too-fast detection; CONTACT row (ref, ip hash, normalised phone, topic prefix); TRIP row linked to published trip + user; PLAN structured message; 6th enquiry in an hour rejected politely with DB count staying 5; newsletter subscribe/duplicate/spam/rate-limit with one row for duplicate and rate limit on 6th distinct email.
+- Headless Chrome with seeded DB: **12/12 passed** — contact form submits (>3 s), shows inline `Ref ENQ-…`, resets; Ask about this trip dialog submits and shows ref; no-dates state shows `Notify me / Ask about dates` and opens modal; `/plan-your-trip` renders real page, submits PLAN form with ref/reset; newsletter forms render in ContactSection and footer, both subscribe with inline status. DB check after run: `ENQUIRIES=CONTACT:1 TRIP:1 PLAN:1`, `NEWSLETTER_SUBSCRIBERS=2`.
+- Logged-in prefill of `AskAboutTripDialog` was not exercised live (needs a real Supabase session); it reads `useAuth()` on open.
+
+### Not done / notes
+
+- Admin enquiries inbox UI is M15; the action revalidates `/admin/enquiries` ready for that page. No emails are sent (M22).
+- Topic/plan fields are composed into the existing `enquiries.message` text because the M3 schema has no extra JSON columns (only `ref`/`ip_hash` were added).
+- `PackageSidebar` traveller summary remains display-only (search still works via `q`/`month` as built in M4).

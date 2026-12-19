@@ -5,6 +5,7 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import ContactHero from "@/components/contact/ContactHero";
 import HelpTopics from "@/components/contact/HelpTopics";
+import ContactForm from "@/components/contact/ContactForm";
 import CountrySupport from "@/components/contact/CountrySupport";
 import HelpStats from "@/components/contact/HelpStats";
 import UrgentHelp from "@/components/contact/UrgentHelp";
@@ -39,6 +40,7 @@ export default function ContactPage() {
 
         <ContactHero />
         <HelpTopics />
+        <ContactForm />
         <CountrySupport />
         <HelpStats />
         <UrgentHelp />

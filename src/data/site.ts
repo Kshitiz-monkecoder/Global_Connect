@@ -668,10 +668,6 @@ export const underConstructionPages: Record<string, UnderConstructionPage> = {
     title: "Travel Blog",
     joke: "Our blog is under construction. The first post was going to be about how to stay calm while a blog is under construction.",
   },
-  "/plan-your-trip": {
-    title: "Plan Your Trip",
-    joke: "The trip planner is being built. Until then, our planning is done by humans who answer the phone, which is remarkably old-school of us.",
-  },
   "/visas": {
     title: "Visas",
     joke: "This section is stuck in customs. The paperwork has been submitted and will apparently clear in five to seven working days, which is more than we can promise for your actual visa.",

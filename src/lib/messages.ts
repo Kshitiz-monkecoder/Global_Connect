@@ -90,10 +90,15 @@ export const messages = {
     success: () =>
       "Message sent \u2014 we'll reply within one working day",
     failure: () => "Couldn't send your message",
+    spamFailure: () => "Something went wrong. Please try again later.",
+    tripUnavailable: () =>
+      "This trip is no longer available for enquiries.",
   },
   newsletter: {
     loading: () => "Subscribing\u2026",
     success: () => "You're subscribed",
+    alreadySubscribed: () => "You're already subscribed",
+    rateLimited: () => "Please try again later.",
     failure: () => "Couldn't subscribe",
   },
   admin: {

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Price from "@/components/currency/Price";
 import SwitchCurrencyLink from "@/components/currency/SwitchCurrencyLink";
+import AskAboutTripDialog from "@/components/tours/detail/AskAboutTripDialog";
 import { useToast } from "@/components/feedback/ToastProvider";
 import {
   MAX_ADULTS,
@@ -233,8 +234,16 @@ export default function TourBookingCard({
             No dates are open right now
           </p>
           <p className="mt-1 text-xs text-body">
-            New departures are added regularly — check back soon.
+            New departures are added regularly — ask us about upcoming dates.
           </p>
+          <div className="mt-3">
+            <AskAboutTripDialog
+              tripId={detail.id}
+              tripTitle={detail.heroTitle}
+              triggerLabel="Notify me / Ask about dates"
+              triggerClassName="w-full rounded-xl bg-tours-purple-soft px-4 py-2.5 text-sm font-semibold text-tours-purple transition-colors hover:bg-tours-purple/10"
+            />
+          </div>
         </div>
       ) : (
         <>
@@ -428,14 +437,31 @@ export default function TourBookingCard({
                 >
                   Book Now
                 </button>
+                <div className="mt-2.5">
+                  <AskAboutTripDialog
+                    tripId={detail.id}
+                    tripTitle={detail.heroTitle}
+                    triggerLabel="Ask about this trip"
+                  />
+                </div>
               </div>
             </>
           )}
 
           {!hasAvailable && (
-            <p className="mt-3 rounded-xl border border-line bg-cream/60 p-3.5 text-sm text-body">
-              All open departures are sold out right now.
-            </p>
+            <>
+              <p className="mt-3 rounded-xl border border-line bg-cream/60 p-3.5 text-sm text-body">
+                All open departures are sold out right now.
+              </p>
+              <div className="mt-2.5">
+                <AskAboutTripDialog
+                  tripId={detail.id}
+                  tripTitle={detail.heroTitle}
+                  triggerLabel="Notify me / Ask about dates"
+                  triggerClassName="w-full rounded-xl bg-tours-purple-soft px-4 py-2.5 text-sm font-semibold text-tours-purple transition-colors hover:bg-tours-purple/10"
+                />
+              </div>
+            </>
           )}
         </>
       )}

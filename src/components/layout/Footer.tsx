@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Container from "@/components/layout/Container";
 import SocialLinks from "@/components/ui/SocialLinks";
+import NewsletterForm from "@/components/newsletter/NewsletterForm";
 import { footerColumns, paymentMethods, siteConfig } from "@/data/site";
 import { getDisplayCurrency } from "@/lib/currency";
 import { getActiveCountries, getTopTrips } from "@/server/queries/catalog";
@@ -51,6 +52,18 @@ export default async function Footer() {
 
             <div className="mt-6">
               <SocialLinks variant="dark" />
+            </div>
+
+            <div className="mt-6">
+              <h3 className="font-display text-sm font-semibold uppercase tracking-wide text-white/90">
+                Stay Updated
+              </h3>
+              <p className="mt-2 text-xs leading-relaxed text-white/60">
+                Trip ideas and offers in your inbox.
+              </p>
+              <div className="mt-3">
+                <NewsletterForm variant="dark" />
+              </div>
             </div>
           </div>
 

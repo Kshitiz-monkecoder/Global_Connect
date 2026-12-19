@@ -4,6 +4,7 @@ import Link from "next/link";
 import Container from "@/components/layout/Container";
 import Button from "@/components/ui/Button";
 import SocialLinks from "@/components/ui/SocialLinks";
+import NewsletterForm from "@/components/newsletter/NewsletterForm";
 import { siteConfig, footerColumns } from "@/data/site";
 import { getIcon } from "@/lib/icons";
 
@@ -144,26 +145,7 @@ export default function ContactSection() {
               Subscribe to our newsletter and get exclusive deals &amp;
               travel inspiration.
             </p>
-            <form
-              onSubmit={(e) => e.preventDefault()}
-              className="mt-4 flex items-center gap-2"
-            >
-              <div className="flex flex-1 items-center gap-2 rounded-lg border border-line bg-cream px-3 py-2.5">
-                <Mail size={15} className="text-body" />
-                <input
-                  type="email"
-                  placeholder="Enter your email"
-                  className="w-full bg-transparent text-sm text-ink placeholder:text-body/70 focus:outline-none"
-                />
-              </div>
-              <button
-                type="submit"
-                aria-label="Subscribe"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-dark text-white transition-colors hover:bg-brand-dark-2"
-              >
-                <Send size={16} />
-              </button>
-            </form>
+            <NewsletterForm variant="light" className="mt-4" />
 
             <div className="mt-6">
               <h3 className="font-display text-base font-semibold text-ink">
