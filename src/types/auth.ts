@@ -1,3 +1,5 @@
+import type { Currency } from "@/config/currency";
+
 export type AppRole = "user" | "admin";
 
 /** App-level profile stored in the Supabase `profiles` table. */
@@ -10,4 +12,5 @@ export interface Profile {
   provider: string | null;
   role: AppRole;
   is_active: boolean;
+  preferred_currency: Currency | null;
 }

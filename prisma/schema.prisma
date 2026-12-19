@@ -1,7 +1,6 @@
 // Prisma is the typed data layer for app queries. The DDL it maps lives in
-// `supabase/schema.sql`, which you paste into the Supabase SQL editor — it also
-// covers the things Prisma can't express (RLS policies and the auth.users
-// trigger). Keep the two files in sync when you change a table.
+// `supabase/schema.sql` (baseline) and `supabase/migrations/*.sql`.
+// Supabase is the source of truth for RLS policies, triggers and Realtime.
 
 generator client {
   provider = "prisma-client-js"
@@ -19,17 +18,450 @@ enum UserRole {
   @@map("user_role")
 }
 
+enum Currency {
+  INR
+  JPY
+
+  @@map("currency")
+}
+
+enum TripStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+
+  @@map("trip_status")
+}
+
+enum DepartureStatus {
+  OPEN
+  CLOSED
+
+  @@map("departure_status")
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+
+  @@map("booking_status")
+}
+
+enum PaymentStatus {
+  UNPAID
+  PARTIAL
+  PAID
+  REFUNDED
+
+  @@map("payment_status")
+}
+
+enum TravellerKind {
+  ADULT
+  CHILD
+
+  @@map("traveller_kind")
+}
+
+enum PaymentKind {
+  PAYMENT
+  REFUND
+
+  @@map("payment_kind")
+}
+
+enum PaymentMethod {
+  CASH
+  UPI
+  BANK_TRANSFER
+  CARD
+  OTHER
+
+  @@map("payment_method")
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  HIDDEN
+
+  @@map("review_status")
+}
+
+enum EnquirySource {
+  CONTACT
+  TRIP
+  PLAN
+
+  @@map("enquiry_source")
+}
+
+enum EnquiryStatus {
+  NEW
+  IN_PROGRESS
+  RESOLVED
+
+  @@map("enquiry_status")
+}
+
+enum OfferKind {
+  OFFER
+  DEAL
+
+  @@map("offer_kind")
+}
+
 model Profile {
-  id        String   @id @db.Uuid
-  email     String?
-  fullName  String?  @map("full_name")
-  avatarUrl String?  @map("avatar_url")
-  phone     String?
-  provider  String?
-  role      UserRole @default(user)
+  id                String            @id @db.Uuid
+  email             String?
+  fullName          String?           @map("full_name")
+  avatarUrl         String?           @map("avatar_url")
+  phone             String?
+  provider          String?
+  role              UserRole          @default(user)
+  isActive          Boolean           @default(true) @map("is_active")
+  preferredCurrency Currency?         @map("preferred_currency")
+  createdAt         DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  bookings          Booking[]
+  bookingNotes      BookingNote[]
+  recordedPayments  Payment[]         @relation("PaymentRecordedBy")
+  auditLogs         AuditLog[]
+  reviews           Review[]
+  enquiries         Enquiry[]
+  wishlistItems     WishlistItem[]
+  siteSettings      SiteSetting[]     @relation("SiteSettingUpdatedBy")
+
+  @@map("profiles")
+}
+
+model Country {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug        String   @unique
+  name        String
+  code        String
+  tagline     String
+  description String
+  heroImage   String   @map("hero_image")
+  cardImage   String   @map("card_image")
+  bestTime    String   @map("best_time")
+  visaNote    String   @map("visa_note")
+  isActive    Boolean  @default(true) @map("is_active")
+  sortOrder   Int      @default(0) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  trips       Trip[]
+
+  @@map("countries")
+}
+
+model Trip {
+  id           String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug         String         @unique
+  countryId    String         @map("country_id") @db.Uuid
+  title        String
+  route        String
+  summary      String
+  about        String
+  heroImage    String         @map("hero_image")
+  gallery      String[]       @default([])
+  nights       Int
+  days         Int
+  badge        String?
+  themes       String[]       @default([])
+  bestMonths   String[]       @map("best_months") @default([])
+  highlights   Json           @default("[]")
+  inclusions   String[]       @default([])
+  exclusions   String[]       @default([])
+  itinerary    Json           @default("[]")
+  faqs         Json           @default("[]")
+  brochureUrl  String?        @map("brochure_url")
+  offerEndsAt  DateTime?      @map("offer_ends_at") @db.Timestamptz(6)
+  status       TripStatus     @default(DRAFT)
+  featured     Boolean        @default(false)
+  sortOrder    Int            @default(0) @map("sort_order")
+  ratingAvg    Float          @default(0) @map("rating_avg")
+  reviewCount  Int            @default(0) @map("review_count")
+  publishedAt  DateTime?      @map("published_at") @db.Timestamptz(6)
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  country      Country        @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  prices       TripPrice[]
+  departures   Departure[]
+  bookings     Booking[]
+  reviews      Review[]
+  enquiries    Enquiry[]
+  wishlistItems WishlistItem[]
+  offers       Offer[]
+
+  @@index([countryId])
+  @@index([status])
+  @@map("trips")
+}
+
+model TripPrice {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tripId    String   @map("trip_id") @db.Uuid
+  currency  Currency
+  adult     Int
+  child     Int
+  original  Int?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@unique([tripId, currency])
+  @@index([tripId])
+  @@map("trip_prices")
+}
+
+model Departure {
+  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tripId         String          @map("trip_id") @db.Uuid
+  startDate      DateTime        @map("start_date") @db.Date
+  seatsTotal     Int             @map("seats_total")
+  seatsBooked    Int             @default(0) @map("seats_booked")
+  priceOverrides Json?           @map("price_overrides")
+  status         DepartureStatus @default(OPEN)
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  trip           Trip            @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  bookings       Booking[]
+
+  @@unique([tripId, startDate])
+  @@index([tripId])
+  @@index([startDate])
+  @@index([status])
+  @@map("departures")
+}
+
+model Booking {
+  id              String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ref             String        @unique
+  userId          String        @map("user_id") @db.Uuid
+  tripId          String        @map("trip_id") @db.Uuid
+  departureId     String        @map("departure_id") @db.Uuid
+  adults          Int
+  children        Int           @default(0)
+  currency        Currency
+  pricePerAdult   Int           @map("price_per_adult")
+  pricePerChild   Int           @map("price_per_child")
+  totalAmount     Int           @map("total_amount")
+  status          BookingStatus @default(PENDING)
+  paymentStatus   PaymentStatus @default(UNPAID) @map("payment_status")
+  contactName     String        @map("contact_name")
+  contactEmail    String        @map("contact_email")
+  contactPhone    String        @map("contact_phone")
+  specialRequests String?       @map("special_requests")
+  cancelledReason String?       @map("cancelled_reason")
+  cancelledAt     DateTime?     @map("cancelled_at") @db.Timestamptz(6)
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user            Profile       @relation(fields: [userId], references: [id], onDelete: Restrict)
+  trip            Trip          @relation(fields: [tripId], references: [id], onDelete: Restrict)
+  departure       Departure     @relation(fields: [departureId], references: [id], onDelete: Restrict)
+  travellers      Traveller[]
+  payments        Payment[]
+  notes           BookingNote[]
+  review          Review?
+
+  @@index([userId])
+  @@index([tripId])
+  @@index([departureId])
+  @@index([status])
+  @@map("bookings")
+}
+
+model BookingNote {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  bookingId String   @map("booking_id") @db.Uuid
+  authorId  String   @map("author_id") @db.Uuid
+  body      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  author    Profile  @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([bookingId])
+  @@index([authorId])
+  @@map("booking_notes")
+}
+
+model AuditLog {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  actorId   String   @map("actor_id") @db.Uuid
+  action    String
+  entity    String
+  entityId  String   @map("entity_id")
+  meta      Json     @default("{}")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  actor     Profile  @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([actorId])
+  @@index([entity, entityId])
+  @@map("audit_logs")
+}
+
+model Traveller {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  bookingId      String        @map("booking_id") @db.Uuid
+  fullName       String        @map("full_name")
+  age            Int
+  kind           TravellerKind
+  passportNumber String?       @map("passport_number")
+  nationality    String?
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  booking        Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@index([bookingId])
+  @@map("travellers")
+}
+
+model Payment {
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  bookingId    String        @map("booking_id") @db.Uuid
+  currency     Currency
+  amount       Int
+  kind         PaymentKind
+  method       PaymentMethod
+  reference    String?
+  note         String?
+  paidAt       DateTime      @default(now()) @map("paid_at") @db.Timestamptz(6)
+  recordedById String        @map("recorded_by_id") @db.Uuid
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  booking      Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  recordedBy   Profile       @relation("PaymentRecordedBy", fields: [recordedById], references: [id], onDelete: Restrict)
+
+  @@index([bookingId])
+  @@index([recordedById])
+  @@map("payments")
+}
+
+model Review {
+  id        String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tripId    String       @map("trip_id") @db.Uuid
+  userId    String       @map("user_id") @db.Uuid
+  bookingId String       @unique @map("booking_id") @db.Uuid
+  rating    Int
+  title     String?
+  body      String
+  status    ReviewStatus @default(PENDING)
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  trip      Trip         @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  user      Profile      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  booking   Booking      @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@index([tripId])
+  @@index([userId])
+  @@index([status])
+  @@map("reviews")
+}
+
+model Enquiry {
+  id         String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name       String
+  email      String
+  phone      String?
+  message    String
+  tripId     String?       @map("trip_id") @db.Uuid
+  userId     String?       @map("user_id") @db.Uuid
+  source     EnquirySource
+  status     EnquiryStatus @default(NEW)
+  adminNotes String?       @map("admin_notes")
+  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  trip       Trip?         @relation(fields: [tripId], references: [id], onDelete: SetNull)
+  user       Profile?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([tripId])
+  @@index([userId])
+  @@index([status])
+  @@map("enquiries")
+}
+
+model WishlistItem {
+  userId    String   @map("user_id") @db.Uuid
+  tripId    String   @map("trip_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user      Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@id([userId, tripId])
+  @@index([userId])
+  @@index([tripId])
+  @@map("wishlist_items")
+}
+
+model Faq {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  question  String
+  answer    String
+  sortOrder Int      @default(0) @map("sort_order")
   isActive  Boolean  @default(true) @map("is_active")
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  @@map("profiles")
+  @@map("faqs")
+}
+
+model Offer {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  kind      OfferKind
+  title     String
+  subtitle  String?
+  image     String
+  tripId    String?   @map("trip_id") @db.Uuid
+  priceInr  Int?      @map("price_inr")
+  priceJpy  Int?      @map("price_jpy")
+  badge     String?
+  startsAt  DateTime? @map("starts_at") @db.Timestamptz(6)
+  endsAt    DateTime? @map("ends_at") @db.Timestamptz(6)
+  isActive  Boolean   @default(true) @map("is_active")
+  sortOrder Int       @default(0) @map("sort_order")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  trip      Trip?     @relation(fields: [tripId], references: [id], onDelete: SetNull)
+
+  @@index([tripId])
+  @@index([kind])
+  @@index([isActive])
+  @@map("offers")
+}
+
+model SiteSetting {
+  key         String   @id
+  value       Json
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedById String?  @map("updated_by_id") @db.Uuid
+
+  updatedBy   Profile? @relation("SiteSettingUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@index([updatedById])
+  @@map("site_settings")
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email     String   @unique
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("newsletter_subscribers")
 }

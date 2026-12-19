@@ -161,3 +161,53 @@ No new variables. `NEXT_PUBLIC_SITE_URL` (added in M0) should be set in `.env.lo
 
 - M3+ database schema, RLS for new tables, content migration.
 - Did not apply SQL to any remote Supabase project.
+
+## M3 — Database, RLS, Realtime, Storage, Seed
+
+**Status:** done
+
+### What changed
+
+- Extended `prisma/schema.prisma` with the full relational model (all enums mapped to Postgres enums, snake_case tables/columns, UUID defaults, timestamps, FK/status/slug/startDate indexes) and added `preferred_currency` to `Profile`/types/guards/AuthProvider.
+- Added `supabase/migrations/20261219000001_core_schema.sql` with all tables, check constraints (`departures_seats_check`, `reviews_rating_check`, `payments_amount_check`), triggers (`set_updated_at` on every table, `recompute_trip_rating(trip_id)` + review trigger, `enforce_payment_booking_currency`), RLS on every table (public read, owner read, admin read; no write policies), Realtime publication guards, and the public `site-media` storage bucket (read-only, no client writes).
+- Updated `supabase/schema.sql` header to call it the baseline and point new changes to `supabase/migrations/`.
+- Added `src/server/queries/_select.ts` shared card/detail select objects and payload types.
+- Added idempotent `prisma/seed-content.mjs` + `"db:seed:content"`: India (Kerala, Goa, Rajasthan, Leh Ladakh) and Japan (Tokyo–Kyoto, Cherry Blossom, Hokkaido, Osaka–Hiroshima) trips, both INR/JPY prices, 6 departures per trip, 7 FAQs, 3 OFFERs + 1 DEAL, and `SiteSetting` keys `fx`, `contact`, `hero`, `announcement`, `stats`, `social`. No reviews or ratings seeded.
+- Added `docs/DB.md` (ER summary, state machines, exact setup steps, RLS matrix).
+
+### Files added
+
+- `supabase/migrations/20261219000001_core_schema.sql`
+- `prisma/seed-content.mjs`
+- `src/server/queries/_select.ts`
+- `docs/DB.md`
+
+### SQL to run
+
+In the Supabase SQL editor, in order:
+
+1. `supabase/migrations/20261219000000_auth_hardening.sql` (if not already applied in M2)
+2. `supabase/migrations/20261219000001_core_schema.sql`
+
+Then `npx prisma generate` → `npm run db:seed` → `npm run db:seed:content`.
+No new environment variables.
+
+### Verification
+
+- `npx prisma validate`, `npx prisma generate`, `npm run lint`, `npm run typecheck`, `npm run build` pass.
+- Isolated Postgres 17 test with Supabase auth/storage stubs: baseline + auth migration twice + core migration twice all succeeded; **seed run twice produced identical counts** (2 countries, 8 trips, 16 prices, 48 departures, 7 FAQs, 4 offers, 6 settings; 0 reviews; 0 rated trips).
+- As `anon`: countries 2, published trips 8, draft trip 0, bookings 0, payments 0, enquiries 0, profiles 0, site_settings 6. As owner `authenticated`: own booking 1 and payment 1 visible.
+- `departures` check constraint rejected `seats_booked > seats_total`; payment currency trigger rejected a JPY payment on an INR booking; phone copied from signup metadata; Realtime has 11 public tables; `site-media` bucket is public.
+- Not applied to any remote Supabase project.
+
+### Notes / placeholders
+
+- All seeded prices are **placeholder** values (INR rounded to ₹10, JPY to ¥100 at placeholder `fx.jpyPerInr = 1.75`); the owner must set real prices and the real exchange rate.
+- Trip/country images are temporary demo assets from `public/tours/*` and `public/images/hero-boat.jpg`; real photos must be uploaded later.
+- Leh Ladakh Adventure uses the admin package data from `src/data/admin.ts` (price/duration), since `site.ts` has no package entry for it.
+- No reviews/ratings seeded; `stats` setting is empty and must be filled with true numbers.
+
+### Not done
+
+- M4+ pages/queries/admin flows.
+- Did not run the SQL against the hosted Supabase project.

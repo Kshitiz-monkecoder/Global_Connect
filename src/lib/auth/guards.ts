@@ -52,6 +52,7 @@ export async function getAccountState(): Promise<AccountState> {
         provider: true,
         role: true,
         isActive: true,
+        preferredCurrency: true,
       },
     });
 
@@ -65,6 +66,7 @@ export async function getAccountState(): Promise<AccountState> {
         provider: row.provider,
         role: row.role === "admin" ? "admin" : "user",
         is_active: row.isActive,
+        preferred_currency: row.preferredCurrency,
       };
     }
   }

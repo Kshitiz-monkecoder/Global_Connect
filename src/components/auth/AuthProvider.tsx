@@ -36,6 +36,7 @@ function profileFromUser(user: User): Profile {
     provider: (user.app_metadata?.provider as string) ?? null,
     role: "user",
     is_active: true,
+    preferred_currency: null,
   };
 }
 
@@ -62,7 +63,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const { data } = await supabase
         .from("profiles")
         .select(
-          "id, email, full_name, avatar_url, phone, provider, role, is_active"
+          "id, email, full_name, avatar_url, phone, provider, role, is_active, preferred_currency"
         )
         .eq("id", current.id)
         .maybeSingle();

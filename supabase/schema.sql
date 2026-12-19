@@ -1,8 +1,12 @@
--- Global Connect — Supabase auth schema
+-- Global Connect — Supabase auth schema (BASELINE)
 -- Run once in the Supabase dashboard: SQL Editor → New query → paste → Run.
 --
--- Prisma (prisma/schema.prisma) mirrors the public.profiles table for typed
--- queries. Keep the two in sync when you change a table.
+-- This file is the original baseline (profiles + auth trigger). All newer
+-- database changes live in `supabase/migrations/` — run those in timestamp
+-- order (auth hardening, then core schema).
+--
+-- Prisma (prisma/schema.prisma) mirrors the public tables for typed queries.
+-- Keep the two in sync when you change a table.
 
 -- 1. Roles -------------------------------------------------------------------
 do $$
