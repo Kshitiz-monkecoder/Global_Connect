@@ -1,13 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import Price from "@/components/currency/Price";
 import SwitchCurrencyLink from "@/components/currency/SwitchCurrencyLink";
-import type { TourDetail } from "@/types/travel";
+import { useToast } from "@/components/feedback/ToastProvider";
+import {
+  MAX_ADULTS,
+  MAX_CHILDREN,
+  MAX_TRAVELLERS,
+} from "@/config/booking";
 import { formatDate, formatDuration } from "@/lib/format";
 import { getIcon } from "@/lib/icons";
+import { messages } from "@/lib/messages";
+import { calculateTotal } from "@/server/domain/pricing";
+import type { TourDeparture, TourDetail } from "@/types/travel";
 
 const Calendar = getIcon("Calendar");
+const Minus = getIcon("Minus");
+const Plus = getIcon("Plus");
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
@@ -26,30 +37,129 @@ function formatCountdown(targetMs: number, now: number) {
   };
 }
 
-export default function TourBookingCard({ detail }: { detail: TourDetail }) {
+function seatsLabel(departure: TourDeparture) {
+  if (departure.seatsLeft === 0) return "Sold out";
+  if (departure.seatsLeft <= 5) return `Only ${departure.seatsLeft} seats left`;
+  return `${departure.seatsLeft} seats left`;
+}
+
+export default function TourBookingCard({
+  detail,
+  isAuthenticated,
+  notice,
+}: {
+  detail: TourDetail;
+  isAuthenticated: boolean;
+  notice?: string | null;
+}) {
+  const router = useRouter();
+  const toast = useToast();
+  const noticeShownRef = useRef(false);
+
   const [now, setNow] = useState(() => Date.now());
+  const departures = detail.departures;
+  const availableDepartures = departures.filter(
+    (departure) => departure.seatsLeft > 0
+  );
+
+  const [selectedId, setSelectedId] = useState<string | null>(
+    () => availableDepartures[0]?.id ?? null
+  );
+  const [adults, setAdults] = useState(1);
+  const [children, setChildren] = useState(0);
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(id);
   }, []);
 
+  const noticeMessage =
+    notice === "invalid"
+      ? messages.booking.invalidSelection()
+      : notice === "soldout"
+        ? messages.booking.failure()
+        : null;
+
+  useEffect(() => {
+    if (!noticeMessage || noticeShownRef.current) return;
+    noticeShownRef.current = true;
+    toast.error(noticeMessage);
+    router.replace(`/tours/${detail.slug}`, { scroll: false });
+  }, [noticeMessage, detail.slug, router, toast]);
+
+  const selectedDeparture =
+    departures.find(
+      (departure) => departure.id === selectedId && departure.seatsLeft > 0
+    ) ??
+    availableDepartures[0] ??
+    null;
+
+  const seatCap = selectedDeparture
+    ? Math.min(MAX_TRAVELLERS, selectedDeparture.seatsLeft)
+    : MAX_TRAVELLERS;
+
+  function chooseDeparture(departure: TourDeparture) {
+    if (departure.seatsLeft <= 0) return;
+    setSelectedId(departure.id);
+    const cap = Math.min(MAX_TRAVELLERS, departure.seatsLeft);
+    const nextAdults = Math.min(adults, Math.max(1, cap));
+    const nextChildren = Math.min(
+      children,
+      Math.min(MAX_CHILDREN, Math.max(0, cap - nextAdults))
+    );
+    setAdults(nextAdults);
+    setChildren(nextChildren);
+  }
+
+  const decAdults = () => setAdults((current) => Math.max(1, current - 1));
+  const incAdults = () =>
+    setAdults((current) =>
+      current < MAX_ADULTS && current + children < seatCap
+        ? current + 1
+        : current
+    );
+  const decChildren = () =>
+    setChildren((current) => Math.max(0, current - 1));
+  const incChildren = () =>
+    setChildren((current) =>
+      current < MAX_CHILDREN && adults + current < seatCap
+        ? current + 1
+        : current
+    );
+
+  let breakdown: ReturnType<typeof calculateTotal> | null = null;
+  if (detail.price && selectedDeparture) {
+    try {
+      breakdown = calculateTotal({
+        adults,
+        children,
+        currency: detail.price.currency,
+        trip: {
+          prices: [
+            {
+              currency: detail.price.currency,
+              adult: detail.price.adult,
+              child: detail.price.child,
+            },
+          ],
+        },
+        departure: {
+          priceOverrides:
+            selectedDeparture.priceOverride !== null
+              ? { [detail.price.currency]: selectedDeparture.priceOverride }
+              : null,
+        },
+      });
+    } catch {
+      breakdown = null;
+    }
+  }
+
   const targetMs = detail.offerEndsAt
     ? new Date(detail.offerEndsAt).getTime()
     : null;
   const showOffer =
     targetMs !== null && Number.isFinite(targetMs) && targetMs > now;
-
-  const price = detail.price;
-  const original =
-    price && price.original !== null && price.original > price.adult
-      ? price.original
-      : null;
-  const discountPercent =
-    price && original !== null
-      ? Math.round(((original - price.adult) / original) * 100)
-      : 0;
-
   const countdown = targetMs !== null ? formatCountdown(targetMs, now) : null;
   const units =
     countdown && Number(countdown.days) > 0
@@ -64,6 +174,20 @@ export default function TourBookingCard({ detail }: { detail: TourDetail }) {
           ["minutes", "MINS"],
           ["seconds", "SECS"],
         ] as const);
+
+  const hasDates = departures.length > 0;
+  const hasAvailable = availableDepartures.length > 0;
+
+  function handleBookNow() {
+    if (!selectedDeparture) return;
+    const nextPath = `/tours/${detail.slug}/book?departure=${selectedDeparture.id}&adults=${adults}&children=${children}`;
+    if (!isAuthenticated) {
+      toast.info(messages.booking.loginRequired());
+      router.push(`/login?next=${encodeURIComponent(nextPath)}`);
+      return;
+    }
+    router.push(nextPath);
+  }
 
   return (
     <div className="rounded-2xl border border-line bg-white p-5 shadow-sm">
@@ -103,83 +227,218 @@ export default function TourBookingCard({ detail }: { detail: TourDetail }) {
         </p>
       </div>
 
-      {price ? (
-        <div className="mt-3">
-          <div className="flex flex-wrap items-baseline gap-2">
-            <Price
-              amount={price.adult}
-              currency={price.currency}
-              className="font-display text-2xl font-extrabold text-tours-purple"
-            />
-            <span className="text-sm text-body">/ adult</span>
-            {original !== null && (
-              <Price
-                amount={original}
-                currency={price.currency}
-                className="text-sm text-body line-through"
-              />
-            )}
-            {discountPercent > 0 && (
-              <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-600">
-                {discountPercent}% OFF
-              </span>
-            )}
-          </div>
-          <p className="mt-1 text-xs text-body">
-            Child{" "}
-            <Price amount={price.child} currency={price.currency} />
+      {!hasDates ? (
+        <div className="mt-4 rounded-xl border border-line bg-cream/60 p-4">
+          <p className="text-sm font-semibold text-ink">
+            No dates are open right now
           </p>
-          <SwitchCurrencyLink className="mt-1" />
+          <p className="mt-1 text-xs text-body">
+            New departures are added regularly — check back soon.
+          </p>
         </div>
       ) : (
-        <p className="mt-3 text-sm text-body">Price not set for this currency.</p>
-      )}
+        <>
+          <div className="mt-4">
+            <h4 className="flex items-center gap-2 text-sm font-semibold text-ink">
+              <Calendar size={15} className="text-tours-purple" />
+              Choose a departure
+            </h4>
+            <div
+              role="radiogroup"
+              aria-label="Departure dates"
+              className="mt-2 flex flex-col gap-2"
+            >
+              {departures.map((departure) => {
+                const soldOut = departure.seatsLeft === 0;
+                const selected =
+                  !soldOut && selectedDeparture?.id === departure.id;
+                const low = !soldOut && departure.seatsLeft <= 5;
+                return (
+                  <button
+                    key={departure.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    disabled={soldOut}
+                    onClick={() => chooseDeparture(departure)}
+                    className={`flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-left text-sm transition-colors ${
+                      selected
+                        ? "border-tours-purple bg-tours-purple-soft/60"
+                        : "border-line bg-white hover:bg-cream"
+                    } ${soldOut ? "cursor-not-allowed opacity-60" : ""}`}
+                  >
+                    <span className="min-w-0">
+                      <span className="block font-medium text-ink">
+                        {formatDate(departure.startDate)}
+                      </span>
+                      {departure.priceOverride !== null &&
+                        detail.price && (
+                          <span className="mt-0.5 block text-xs text-body">
+                            Price{" "}
+                            <Price
+                              amount={departure.priceOverride}
+                              currency={detail.price.currency}
+                              className="font-semibold text-ink"
+                            />
+                          </span>
+                        )}
+                    </span>
+                    <span
+                      className={`shrink-0 text-xs font-semibold ${
+                        soldOut
+                          ? "text-red-500"
+                          : low
+                            ? "text-amber-600"
+                            : "text-body"
+                      }`}
+                    >
+                      {seatsLabel(departure)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-2 text-xs text-body">
+              You can book up to {MAX_TRAVELLERS} travellers at once.
+            </p>
+          </div>
 
-      <div className="mt-4">
-        <h4 className="flex items-center gap-2 text-sm font-semibold text-ink">
-          <Calendar size={15} className="text-tours-purple" />
-          Departures
-        </h4>
-        {detail.departures.length === 0 ? (
-          <p className="mt-2 text-xs text-body">No departures open right now.</p>
-        ) : (
-          <ul className="mt-2 flex flex-col gap-2">
-            {detail.departures.map((departure) => (
-              <li
-                key={departure.id}
-                className="flex items-center justify-between gap-3 rounded-xl border border-line px-3 py-2 text-sm"
-              >
-                <span className="font-medium text-ink">
-                  {formatDate(departure.startDate)}
-                </span>
-                <span
-                  className={`text-xs font-semibold ${
-                    departure.seatsLeft === 0
-                      ? "text-red-500"
-                      : departure.seatsLeft <= 5
-                        ? "text-amber-600"
-                        : "text-body"
-                  }`}
+          {hasAvailable && selectedDeparture && (
+            <>
+              <div className="mt-4 rounded-xl border border-line p-3.5">
+                <h4 className="text-sm font-semibold text-ink">Travellers</h4>
+                <div className="mt-3 flex flex-col gap-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-sm font-medium text-ink">Adults</p>
+                      <p className="text-[11px] text-body">Age 12+</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        aria-label="Decrease adults"
+                        disabled={adults <= 1}
+                        onClick={decAdults}
+                        className="flex h-8 w-8 items-center justify-center rounded-full border border-line text-ink transition-colors hover:bg-cream disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        <Minus size={14} />
+                      </button>
+                      <span
+                        aria-live="polite"
+                        className="w-5 text-center text-sm font-bold text-ink"
+                      >
+                        {adults}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label="Increase adults"
+                        disabled={
+                          adults >= MAX_ADULTS ||
+                          adults + children >= seatCap
+                        }
+                        onClick={incAdults}
+                        className="flex h-8 w-8 items-center justify-center rounded-full border border-line text-ink transition-colors hover:bg-cream disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        <Plus size={14} />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-sm font-medium text-ink">Children</p>
+                      <p className="text-[11px] text-body">Age 0–11</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        aria-label="Decrease children"
+                        disabled={children <= 0}
+                        onClick={decChildren}
+                        className="flex h-8 w-8 items-center justify-center rounded-full border border-line text-ink transition-colors hover:bg-cream disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        <Minus size={14} />
+                      </button>
+                      <span
+                        aria-live="polite"
+                        className="w-5 text-center text-sm font-bold text-ink"
+                      >
+                        {children}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label="Increase children"
+                        disabled={
+                          children >= MAX_CHILDREN ||
+                          adults + children >= seatCap
+                        }
+                        onClick={incChildren}
+                        className="flex h-8 w-8 items-center justify-center rounded-full border border-line text-ink transition-colors hover:bg-cream disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        <Plus size={14} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {breakdown && detail.price ? (
+                <div className="mt-4 rounded-xl bg-cream/60 p-3.5">
+                  <p className="text-xs leading-relaxed text-body">
+                    {adults} {adults === 1 ? "adult" : "adults"} ×{" "}
+                    <Price
+                      amount={breakdown.adultPrice}
+                      currency={breakdown.currency}
+                      className="font-semibold text-ink"
+                    />
+                    {children > 0 && (
+                      <>
+                        {" "}
+                        + {children} {children === 1 ? "child" : "children"} ×{" "}
+                        <Price
+                          amount={breakdown.childPrice}
+                          currency={breakdown.currency}
+                          className="font-semibold text-ink"
+                        />
+                      </>
+                    )}
+                  </p>
+                  <div className="mt-2 flex items-center justify-between border-t border-line pt-2">
+                    <span className="text-sm font-bold text-ink">Total</span>
+                    <Price
+                      amount={breakdown.total}
+                      currency={breakdown.currency}
+                      className="font-display text-xl font-extrabold text-tours-purple"
+                    />
+                  </div>
+                  <SwitchCurrencyLink className="mt-1" />
+                </div>
+              ) : (
+                <p className="mt-4 text-sm text-body">
+                  Price not set for this currency.
+                </p>
+              )}
+
+              <div className="mt-4">
+                <button
+                  type="button"
+                  disabled={!breakdown}
+                  onClick={handleBookNow}
+                  className="w-full rounded-xl bg-gradient-to-r from-tours-purple to-[#b23fc0] px-4 py-3 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {departure.seatsLeft === 0
-                    ? "Sold out"
-                    : `${departure.seatsLeft} seats left`}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+                  Book Now
+                </button>
+              </div>
+            </>
+          )}
 
-      <div className="mt-4">
-        <button
-          type="button"
-          disabled
-          className="w-full cursor-not-allowed rounded-xl bg-gradient-to-r from-tours-purple to-[#b23fc0] px-4 py-3 text-sm font-semibold text-white opacity-60 shadow-sm"
-        >
-          Booking opens soon
-        </button>
-      </div>
+          {!hasAvailable && (
+            <p className="mt-3 rounded-xl border border-line bg-cream/60 p-3.5 text-sm text-body">
+              All open departures are sold out right now.
+            </p>
+          )}
+        </>
+      )}
     </div>
   );
 }

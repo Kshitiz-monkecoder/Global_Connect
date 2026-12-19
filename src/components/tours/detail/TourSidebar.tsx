@@ -14,13 +14,25 @@ const whyBookAccents = [
   "text-sky-600",
 ];
 
-export default function TourSidebar({ detail }: { detail: TourDetail }) {
+export default function TourSidebar({
+  detail,
+  isAuthenticated,
+  bookingNotice,
+}: {
+  detail: TourDetail;
+  isAuthenticated: boolean;
+  bookingNotice?: string | null;
+}) {
   const { needHelp } = detail;
   const phoneHref = needHelp.phone.replace(/[^0-9+]/g, "");
 
   return (
     <aside className="flex flex-col gap-5 lg:sticky lg:top-6">
-      <TourBookingCard detail={detail} />
+      <TourBookingCard
+        detail={detail}
+        isAuthenticated={isAuthenticated}
+        notice={bookingNotice}
+      />
 
       {detail.brochureUrl && (
         <a

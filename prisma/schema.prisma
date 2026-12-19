@@ -245,6 +245,7 @@ model Departure {
 model Booking {
   id              String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   ref             String        @unique
+  idempotencyKey  String?       @unique @map("idempotency_key")
   userId          String        @map("user_id") @db.Uuid
   tripId          String        @map("trip_id") @db.Uuid
   departureId     String        @map("departure_id") @db.Uuid

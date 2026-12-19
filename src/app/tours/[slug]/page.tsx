@@ -70,14 +70,16 @@ export default async function TourDetailPage({
     ? query.preview[0]
     : query.preview;
   const previewRequested = previewParam === "1";
+  const bookingNoticeParam = Array.isArray(query.booking)
+    ? query.booking[0]
+    : query.booking;
 
-  const currency = await getDisplayCurrency();
+  const [user, currency] = await Promise.all([
+    getCurrentUser(),
+    getDisplayCurrency(),
+  ]);
 
-  let allowUnpublished = false;
-  if (previewRequested) {
-    const user = await getCurrentUser();
-    allowUnpublished = user?.role === "admin";
-  }
+  const allowUnpublished = previewRequested && user?.role === "admin";
 
   const [result, contactRaw] = await Promise.all([
     getTripBySlug(slug, { currency, includeUnpublished: allowUnpublished }),
@@ -121,7 +123,11 @@ export default async function TourDetailPage({
               <TourOverview detail={detail} />
               <TourItinerary detail={detail} />
             </div>
-            <TourSidebar detail={detail} />
+            <TourSidebar
+              detail={detail}
+              isAuthenticated={Boolean(user)}
+              bookingNotice={bookingNoticeParam}
+            />
           </div>
         </Container>
 

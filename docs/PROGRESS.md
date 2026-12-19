@@ -295,3 +295,44 @@ No new schema SQL. M3 migrations + `db:seed:content` are required.
 - Admin `?preview=1` for a draft was verified to not leak to anonymous users; the positive admin-preview path requires a real authenticated admin session and was not exercised in the isolated DB test.
 - No seeded reviews exist, so the populated review carousel wasn't exercised; empty-state copy is verified.
 - M6 will replace the temporary disabled `Booking opens soon` card with the real booking flow.
+
+## M6 — Booking flow (client)
+
+**Status:** done
+
+### What changed
+
+- Added Vitest (`npm test`) + `vitest.config.ts`; pure domain modules: `src/server/domain/pricing.ts` (`priceFor`, `calculateTotal`, `parsePriceOverrides`; currency price lookup, departure override scaling child price by `child/adult`, whole-unit rounding, limits 1–9 adults, 0–8 children, max 9 total), `bookingState.ts` (`allowedNext`, `canTransition` incl. completion on/after departure), `bookingAccess.ts` (owner/admin check) and `src/lib/booking/phone.ts` (IN/JP normalisation).
+- Added `idempotency_key` to `Bookings` (`prisma/schema.prisma` + `supabase/migrations/20261219000002_booking_idempotency.sql`).
+- Rewrote `TourBookingCard`: future open departure picker (earliest available default, sold out disabled, `Only N seats left` amber ≤ 5, override price), adult/child steppers clamped to seats left and 9 total, live breakdown/total in visitor currency + `Switch to ¥/₹`, auth-aware `Book now` (logged-out toast `Log in to book this trip` then `/login?next=/tours/<slug>/book?departure=…&adults=…&children=…`), `No dates are open right now` state (M8 Notify/Ask hook omitted until M8), removed fake Check Availability.
+- Added `/tours/[slug]/book` (server page + `CheckoutForm` client): `requireUser()`, zod search-params validation (invalid → redirect back with notice toast), left contact (name/email read-only/phone), one traveller card per person (full name/age/auto kind/passport optional/nationality default India), visible INR/JPY selector locked on submit, special requests counter (≤500), terms checkbox, sticky summary (image/title/date/travellers/live breakdown/total/`No payment is taken now`), `Request booking` with stable idempotency key and double-submit guard.
+- Added `createBookingRequest` service + `createBooking` server action: `assertUser()` → zod → transaction (rate limit 5 PENDING/user/hour, published/active trip + open future departure, server-side price recompute in requested currency, atomic `$executeRaw` seat take with `seats_booked + n <= seats_total` and fresh seats error, `Booking` PENDING/UNPAID snapshot + `Traveller` rows, idempotency key set inside same transaction with collision/retry handling) → `revalidatePath` trip/account/admin pages.
+- Added `/bookings/[ref]` confirmation: owner/admin only (else 404; logged-out gated by M2 proxy to login), success header/ref/status chip, 3-step tracker or Cancelled, trip/departure/contact/payment summary, travellers, price summary, `What happens next`, `View my bookings`, print `Download summary`, `Contact us`, print-hidden chrome.
+- Added integration tests (opt-in via `TEST_DATABASE_URL`) for concurrency/idempotency/tamper/rate-limit plus unit tests for pricing/state/access/phone.
+
+### Files added
+
+- `vitest.config.ts`, `src/config/booking.ts`, `src/lib/booking/phone.ts`, `src/types/booking.ts`
+- `src/server/domain/pricing.ts`, `bookingState.ts`, `bookingAccess.ts`
+- `src/server/services/bookings.ts`, `src/server/actions/bookings.ts`, `src/server/queries/bookings.ts`
+- `src/components/booking/CheckoutForm.tsx`, `PrintSummaryButton.tsx`
+- `src/app/tours/[slug]/book/page.tsx`, `src/app/bookings/[ref]/page.tsx`
+- `src/server/domain/__tests__/pricing.test.ts`, `bookingState.test.ts`, `booking.service.integration.test.ts`
+- `supabase/migrations/20261219000002_booking_idempotency.sql`
+
+### SQL to run
+
+Run `supabase/migrations/20261219000002_booking_idempotency.sql` in the Supabase SQL editor (adds `idempotency_key` + unique index; re-runnable). Then run `npx prisma generate` so the generated client includes the new field. (Local `prisma generate` was blocked by the user's running dev server holding the engine DLL; the app code uses the idempotency column via raw SQL so `npx next build`/typecheck pass with the current client.)
+
+### Verification
+
+- `npm run lint`, `npm run typecheck`, `npx next build` pass. `npm test`: **18 unit tests pass**; integration suite skipped unless `TEST_DATABASE_URL` is set.
+- Isolated seeded Postgres 17 + migration run twice: integration suite **5/5 passed** — two concurrent bookings for the last 2 seats → exactly one succeeds, other gets sold-out message with fresh seats, `seats_booked = 2 <= 2`, 1 booking; tampered extra `totalAmount/pricePerAdult` ignored, JPY/INR totals recomputed and stored in matching currency; repeated + concurrent idempotency key → same ref, one booking, seats taken once; 6th PENDING booking in an hour rejected with rate-limit message; `SELECT count(*) FROM departures WHERE seats_booked > seats_total` = 0.
+- Headless Chrome with seeded DB: **10/10 passed** — departure picker default/sold-out, clamp on 1-seat departure, live breakdown (`2 adults × … + 1 child × …`, total `₹68,720`), max 9 travellers, switch departure reclamps, logged-out `Book now` toast + login `next` URL, checkout requires login preserving `next`, no-dates state hides `Book now`, logged-out confirmation redirects to login.
+- Not exercised live: authenticated checkout/confirmation rendering, the actual redirect-to-confirmation success path, and a logged-in non-owner hitting `/bookings/[ref]` (needs a real Supabase session; access rule is unit-tested via `canViewBooking` and enforced in the page query). Logged-out `/bookings/[ref]` is redirected to login by the M2 proxy.
+
+### Not done / notes
+
+- `Ask about this trip` and the `Notify me / Ask about dates` hook are left out until M8 as instructed.
+- Payments remain unpaid; M14 records the ledger. M7 will replace this temporary confirmation/account surface with the full account area.
+- `/book` and `/bookings` remain protected by the existing M2 proxy; the non-owner 404 is enforced inside the confirmation page query.

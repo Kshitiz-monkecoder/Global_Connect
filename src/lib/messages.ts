@@ -45,6 +45,23 @@ export const messages = {
     loading: () => "Sending your booking request\u2026",
     success: (ref: string) => `Booking request sent \u2014 ref ${ref}`,
     failure: () => "Seats just sold out, please pick another date",
+    loginRequired: () => "Log in to book this trip",
+    invalidSelection: () =>
+      "That booking link is invalid. Please choose your date again.",
+    departureUnavailable: () =>
+      "This departure is no longer available. Please pick another date.",
+    rateLimited: () =>
+      "You've reached the limit of 5 booking requests per hour. Please try again later.",
+    phoneInvalid: () =>
+      "Enter a valid India (+91) or Japan (+81) phone number",
+    travellersMismatch: () =>
+      "Traveller ages must match the selected adults and children",
+    travellersRequired: () => "Add details for every traveller",
+    specialRequestsLong: () =>
+      "Special requests must be 500 characters or fewer",
+    currencyUnavailable: () => "This trip isn't available in that currency",
+    termsRequired: () => "Please agree to the Terms and Cancellation policy",
+    checkForm: () => "Please check the highlighted fields.",
     cancelLoading: () => "Cancelling\u2026",
     cancelSuccess: (ref: string) => `Booking ${ref} cancelled`,
     cancelFailure: () => "Couldn't cancel this booking",
