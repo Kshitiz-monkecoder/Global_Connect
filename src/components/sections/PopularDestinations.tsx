@@ -3,32 +3,79 @@ import SectionTitle from "@/components/ui/SectionTitle";
 import ExploreThemes from "@/components/sections/ExploreThemes";
 import DestinationCard from "@/components/travel/DestinationCard";
 import DealCard from "@/components/travel/DealCard";
-import { popularDestinations, featuredDeals } from "@/data/site";
+import PackageCard from "@/components/travel/PackageCard";
+import type { CountryView, OfferView, TripCardView } from "@/types/catalog";
+import type { TourTheme } from "@/types/travel";
 
-export default function PopularDestinations() {
+export default function PopularDestinations({
+  countries,
+  featured,
+  themes,
+  deals,
+}: {
+  countries: CountryView[];
+  featured: TripCardView[];
+  themes: TourTheme[];
+  deals: OfferView[];
+}) {
+  const hasMain =
+    countries.length > 0 || featured.length > 0 || themes.length > 0;
+
+  if (!hasMain && deals.length === 0) return null;
+
   return (
     <section className="bg-white py-16">
       <Container>
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8">
-          <div className="flex min-w-0 flex-col gap-8">
-            <ExploreThemes />
+        <div
+          className={`grid grid-cols-1 gap-10 ${
+            hasMain && deals.length > 0
+              ? "lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8"
+              : ""
+          }`}
+        >
+          {hasMain && (
+            <div className="flex min-w-0 flex-col gap-8">
+              {themes.length > 0 && <ExploreThemes themes={themes} />}
 
-            <div>
-              <SectionTitle
-                eyebrow="Handpicked For You"
-                title="Popular Destinations"
-              />
-              <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-                {popularDestinations.map((destination) => (
-                  <DestinationCard key={destination.id} destination={destination} />
-                ))}
-              </div>
+              {countries.length > 0 && (
+                <div>
+                  <SectionTitle
+                    eyebrow="Handpicked For You"
+                    title="Popular Destinations"
+                  />
+                  <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    {countries.map((country) => (
+                      <DestinationCard
+                        key={country.id}
+                        destination={country}
+                        href={`/destinations/${country.slug}`}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {featured.length > 0 && (
+                <div>
+                  <SectionTitle
+                    eyebrow="Featured Journeys"
+                    title="Featured trips"
+                  />
+                  <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                    {featured.map((trip) => (
+                      <PackageCard key={trip.id} trip={trip} />
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
-          </div>
+          )}
 
-          <div className="lg:sticky lg:top-6 lg:self-start">
-            <DealCard deals={featuredDeals} />
-          </div>
+          {deals.length > 0 && (
+            <div className="lg:sticky lg:top-6 lg:self-start">
+              <DealCard deals={deals} />
+            </div>
+          )}
         </div>
       </Container>
     </section>

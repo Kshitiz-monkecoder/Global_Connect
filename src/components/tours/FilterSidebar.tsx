@@ -1,80 +1,76 @@
 "use client";
 
-import { PackageFilterState, TourFilterGroup } from "@/types/travel";
+import { CURRENCIES, type Currency } from "@/config/currency";
+import {
+  DURATION_BANDS,
+  MONTHS,
+  RATING_OPTIONS,
+} from "@/lib/trips/filters";
+import type { TripSearch } from "@/lib/trips/searchParams";
+import type { CountryOption } from "@/components/travel/TravelFields";
 import { getIcon } from "@/lib/icons";
 
-const Search = getIcon("Search");
 const ChevronDown = getIcon("ChevronDown");
 
-export default function FilterSidebar({
-  groups,
+function SelectField({
+  id,
+  label,
   value,
   onChange,
-  onClear,
+  children,
+  disabled,
 }: {
-  groups: TourFilterGroup[];
-  value: PackageFilterState;
-  onChange: (next: PackageFilterState) => void;
-  onClear: () => void;
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  children: React.ReactNode;
+  disabled?: boolean;
 }) {
-  const patch = (next: Partial<PackageFilterState>) =>
-    onChange({ ...value, ...next });
+  return (
+    <div className="py-4">
+      <label htmlFor={id} className="text-sm font-semibold text-ink">
+        {label}
+      </label>
+      <span className="relative mt-3 block">
+        <select
+          id={id}
+          value={value}
+          disabled={disabled}
+          onChange={(event) => onChange(event.target.value)}
+          className="w-full appearance-none rounded-xl border border-line bg-white py-2.5 pl-3 pr-9 text-sm text-ink focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {children}
+        </select>
+        <ChevronDown
+          size={15}
+          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-body"
+        />
+      </span>
+    </div>
+  );
+}
 
-  const toggleList = (
-    key: "scope" | "budgets" | "offers",
-    id: string,
-    on: boolean
-  ) =>
-    patch({
-      [key]: on
-        ? [...value[key], id]
-        : value[key].filter((item) => item !== id),
-    } as Partial<PackageFilterState>);
-
-  const selectValue = (groupId: string) => {
-    switch (groupId) {
-      case "region":
-        return value.region;
-      case "duration":
-        return value.duration;
-      case "month":
-        return value.month;
-      case "theme":
-        return value.theme;
-      case "rating":
-        return value.rating;
-      default:
-        return "";
-    }
-  };
-
-  const setSelect = (groupId: string, next: string) => {
-    switch (groupId) {
-      case "region":
-        return patch({ region: next });
-      case "duration":
-        return patch({ duration: next });
-      case "month":
-        return patch({ month: next });
-      case "theme":
-        return patch({ theme: next });
-      case "rating":
-        return patch({ rating: next });
-    }
-  };
-
-  const isChecked = (groupId: string, id: string) => {
-    if (groupId === "destination") return value.scope.includes(id);
-    if (groupId === "budget") return value.budgets.includes(id);
-    if (groupId === "offer") return value.offers.includes(id);
-    return false;
-  };
-
-  const setChecked = (groupId: string, id: string, on: boolean) => {
-    if (groupId === "destination") return toggleList("scope", id, on);
-    if (groupId === "budget") return toggleList("budgets", id, on);
-    if (groupId === "offer") return toggleList("offers", id, on);
-  };
+export default function FilterSidebar({
+  state,
+  currency,
+  themes,
+  countries,
+  hasReviews,
+  onChange,
+  onClear,
+  pending = false,
+}: {
+  state: TripSearch;
+  currency: Currency;
+  themes: string[];
+  countries?: CountryOption[];
+  hasReviews: boolean;
+  onChange: (patch: Partial<TripSearch>) => void;
+  onClear: () => void;
+  pending?: boolean;
+}) {
+  const budgetBands = CURRENCIES[currency].budgetBands;
 
   return (
     <aside className="min-w-0">
@@ -84,108 +80,114 @@ export default function FilterSidebar({
         </h2>
 
         <div className="mt-3 flex flex-col divide-y divide-line">
-          {groups.map((group) => (
-            <div key={group.id} className="py-4">
-              <h3 className="text-sm font-semibold text-ink">{group.label}</h3>
+          {countries && countries.length > 0 && (
+            <SelectField
+              id="filter-country"
+              label="Country"
+              value={state.country ?? ""}
+              onChange={(value) =>
+                onChange({ country: value ? (value as "india" | "japan") : undefined })
+              }
+              disabled={pending}
+            >
+              <option value="">All countries</option>
+              {countries.map((country) => (
+                <option key={country.slug} value={country.slug}>
+                  {country.name}
+                </option>
+              ))}
+            </SelectField>
+          )}
 
-              <div className="mt-3 flex flex-col gap-3">
-                {group.controls.map((control, index) => {
-                  if (control.kind === "search") {
-                    return (
-                      <span
-                        key="search"
-                        className="flex items-center gap-2 rounded-xl border border-line px-3 py-2.5"
-                      >
-                        <Search size={15} className="shrink-0 text-body" />
-                        <input
-                          type="text"
-                          aria-label={control.placeholder}
-                          placeholder={control.placeholder}
-                          value={value.search}
-                          onChange={(e) => patch({ search: e.target.value })}
-                          className="w-full bg-transparent text-sm text-ink placeholder:text-body/70 focus:outline-none"
-                        />
-                      </span>
-                    );
-                  }
+          <SelectField
+            id="filter-budget"
+            label="Budget Per Person"
+            value={state.budget ?? ""}
+            onChange={(value) => onChange({ budget: value || undefined })}
+            disabled={pending}
+          >
+            <option value="">Any budget</option>
+            {budgetBands.map((band) => (
+              <option key={band.id} value={band.id}>
+                {band.label}
+              </option>
+            ))}
+          </SelectField>
 
-                  if (control.kind === "select") {
-                    return (
-                      <span key="select" className="relative block">
-                        <select
-                          aria-label={group.label}
-                          value={selectValue(group.id)}
-                          onChange={(e) => setSelect(group.id, e.target.value)}
-                          className="w-full appearance-none rounded-xl border border-line bg-white py-2.5 pl-3 pr-9 text-sm text-ink focus:outline-none"
-                        >
-                          {control.options.map((option) => (
-                            <option key={option} value={option}>
-                              {option}
-                            </option>
-                          ))}
-                        </select>
-                        <ChevronDown
-                          size={15}
-                          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-body"
-                        />
-                      </span>
-                    );
-                  }
+          <SelectField
+            id="filter-duration"
+            label="Trip Duration"
+            value={state.duration ?? ""}
+            onChange={(value) =>
+              onChange({
+                duration: value
+                  ? (value as (typeof DURATION_BANDS)[number]["id"])
+                  : undefined,
+              })
+            }
+            disabled={pending}
+          >
+            <option value="">Any duration</option>
+            {DURATION_BANDS.map((band) => (
+              <option key={band.id} value={band.id}>
+                {band.label}
+              </option>
+            ))}
+          </SelectField>
 
-                  if (control.kind === "checkboxes") {
-                    return (
-                      <ul key="checkboxes" className="flex flex-col gap-2.5">
-                        {control.options.map((option) => (
-                          <li key={option.id}>
-                            <label className="flex cursor-pointer items-center gap-2.5 text-sm text-body">
-                              <input
-                                type="checkbox"
-                                checked={isChecked(group.id, option.id)}
-                                onChange={(e) =>
-                                  setChecked(
-                                    group.id,
-                                    option.id,
-                                    e.target.checked
-                                  )
-                                }
-                                className="h-4 w-4 shrink-0 accent-tours-purple"
-                              />
-                              {option.label}
-                            </label>
-                          </li>
-                        ))}
-                      </ul>
-                    );
-                  }
+          <SelectField
+            id="filter-theme"
+            label="Theme"
+            value={state.theme ?? ""}
+            onChange={(value) => onChange({ theme: value || undefined })}
+            disabled={pending}
+          >
+            <option value="">All themes</option>
+            {themes.map((theme) => (
+              <option key={theme} value={theme}>
+                {theme}
+              </option>
+            ))}
+          </SelectField>
 
-                  return (
-                    <div key={`range-${index}`}>
-                      <input
-                        type="range"
-                        aria-label={`${group.label} maximum`}
-                        min={control.min}
-                        max={control.max}
-                        step={control.step}
-                        value={value.maxPrice}
-                        onChange={(e) =>
-                          patch({ maxPrice: Number(e.target.value) })
-                        }
-                        className="w-full accent-tours-purple"
-                      />
-                      <div className="mt-1 flex items-center justify-between text-xs text-body">
-                        <span>{control.minLabel}</span>
-                        <span className="font-semibold text-ink">
-                          Up to &#8377;
-                          {value.maxPrice.toLocaleString("en-IN")}
-                        </span>
-                        <span>{control.maxLabel}</span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
+          <SelectField
+            id="filter-month"
+            label="Travel Month"
+            value={state.month ?? ""}
+            onChange={(value) =>
+              onChange({
+                month: value
+                  ? (value as (typeof MONTHS)[number])
+                  : undefined,
+              })
+            }
+            disabled={pending}
+          >
+            <option value="">Any month</option>
+            {MONTHS.map((month) => (
+              <option key={month} value={month}>
+                {month}
+              </option>
+            ))}
+          </SelectField>
+
+          {hasReviews && (
+            <SelectField
+              id="filter-rating"
+              label="Rating"
+              value={state.rating ? String(state.rating) : ""}
+              onChange={(value) =>
+                onChange({ rating: value ? Number(value) : undefined })
+              }
+              disabled={pending}
+            >
+              {RATING_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </SelectField>
+          )}
         </div>
 
         <button

@@ -2,29 +2,19 @@ import {
   AuthFeature,
   ContactFeature,
   CountrySupport,
-  Destination,
   Experience,
   ExperienceTypeFilter,
-  Faq,
-  FeaturedDeal,
-  FeaturedPackageBanner,
   FooterLinkGroup,
   HelpStat,
   HelpTopic,
   LiveRegion,
   NavLink,
   PackageFeatureBadge,
-  PackageFilter,
   PackageItem,
   PackagePageContent,
   PackageTrustPoint,
-  TourTheme,
-  TravelOffer,
   TourDetail,
-  TourFilterGroup,
   TourPackage,
-  TourPackageFacets,
-  ToursCategory,
   TrustPoint,
   UnderConstructionPage,
   WhyBookPoint,
@@ -130,13 +120,8 @@ export const contactFeatures: ContactFeature[] = [
 
 /** Marker positions are percentages of the dotted world-map box. */
 export const liveRegions: LiveRegion[] = [
-  { id: "usa-canada", label: "USA & Canada", live: true, x: 22, y: 25, placement: "right" },
-  { id: "europe", label: "Europe", live: true, x: 52, y: 22, placement: "top" },
-  { id: "dubai-uae", label: "Dubai & UAE", live: true, x: 62, y: 33, placement: "top" },
   { id: "india", label: "India", live: true, x: 73, y: 40, placement: "left" },
-  { id: "southeast-asia", label: "Southeast Asia", live: true, x: 79, y: 47, placement: "bottom" },
-  { id: "south-africa", label: "South Africa", live: true, x: 57, y: 66, placement: "bottom" },
-  { id: "australia-nz", label: "Australia & NZ", live: false, x: 89, y: 67, placement: "bottom" },
+  { id: "japan", label: "Japan", live: true, x: 86, y: 38, placement: "top" },
 ];
 
 export const helpTopics: HelpTopic[] = [
@@ -193,81 +178,25 @@ export const countrySupport: CountrySupport[] = [
     accent: "#0e7a3c",
   },
   {
-    id: "dubai-uae",
-    country: "Dubai & UAE",
-    code: "AE",
+    id: "japan",
+    country: "Japan",
+    code: "JP",
     live: true,
     description: "Our experts are online and ready to help you.",
     options: [
       { id: "chat", title: "Live Chat", detail: "Chat instantly", icon: "MessageSquare" },
-      { id: "call", title: "Call Us", detail: "+971 54 123 4567", icon: "Phone" },
-      { id: "whatsapp", title: "WhatsApp", detail: "Chat on WhatsApp", icon: "WhatsApp" },
-    ],
-    action: "Connect Now",
-    accent: "#0031a9",
-  },
-  {
-    id: "europe",
-    country: "Europe",
-    code: "EU",
-    live: true,
-    description: "Our experts are online and ready to help you.",
-    options: [
-      { id: "chat", title: "Live Chat", detail: "Chat instantly", icon: "MessageSquare" },
-      { id: "call", title: "Call Us", detail: "+44 20 1234 5678", icon: "Phone" },
-      { id: "whatsapp", title: "WhatsApp", detail: "Chat on WhatsApp", icon: "WhatsApp" },
-    ],
-    action: "Connect Now",
-    accent: "#7c3aed",
-  },
-  {
-    id: "usa-canada",
-    country: "USA & Canada",
-    code: "US",
-    live: false,
-    description: "Leave a message and our experts will get back.",
-    options: [
-      { id: "chat", title: "Live Chat", detail: "Leave a message", icon: "MessageSquare" },
-      { id: "call", title: "Call Us", detail: "+1 800 123 4567", icon: "Phone" },
+      { id: "call", title: "Call Us", detail: "+81 3 1234 5678", icon: "Phone" },
       { id: "email", title: "Email Us", detail: siteConfig.supportEmail, icon: "Mail" },
     ],
-    action: "Request Assistance",
-    accent: "#ea580c",
-  },
-  {
-    id: "southeast-asia",
-    country: "Southeast Asia",
-    code: "SG",
-    live: true,
-    description: "Our experts are online and ready to help you.",
-    options: [
-      { id: "chat", title: "Live Chat", detail: "Chat instantly", icon: "MessageSquare" },
-      { id: "call", title: "Call Us", detail: "+65 6123 4567", icon: "Phone" },
-      { id: "whatsapp", title: "WhatsApp", detail: "Chat on WhatsApp", icon: "WhatsApp" },
-    ],
     action: "Connect Now",
-    accent: "#0d9488",
-  },
-  {
-    id: "australia-nz",
-    country: "Australia & NZ",
-    code: "AU",
-    live: false,
-    description: "Leave a message and our experts will get back.",
-    options: [
-      { id: "chat", title: "Live Chat", detail: "Leave a message", icon: "MessageSquare" },
-      { id: "call", title: "Call Us", detail: "+61 2 1234 5678", icon: "Phone" },
-      { id: "email", title: "Email Us", detail: siteConfig.supportEmail, icon: "Mail" },
-    ],
-    action: "Request Assistance",
-    accent: "#dc2626",
+    accent: "#bc002d",
   },
 ];
 
 export const helpStats: HelpStat[] = [
   { id: "experts", value: "500+", label: "Travel Experts", icon: "Users" },
   { id: "assistance", value: "24x7", label: "Live Assistance", icon: "Clock" },
-  { id: "countries", value: "150+", label: "Countries Covered", icon: "Globe" },
+  { id: "countries", value: "2", label: "Countries Covered", icon: "Globe" },
   { id: "satisfaction", value: "4.8/5", label: "Customer Satisfaction", icon: "Star" },
 ];
 
@@ -275,19 +204,6 @@ export const urgentHelpPoints = [
   "Instant Response",
   "Secure & Confidential",
   "Trusted by Millions",
-];
-
-export const toursCategories: ToursCategory[] = [
-  { id: "family", label: "Family Holidays", icon: "Users", accent: "#e07b39", soft: "#fdf1e7" },
-  { id: "honeymoon", label: "Honeymoon", icon: "Heart", accent: "#e0508f", soft: "#fdeaf3" },
-  { id: "group", label: "Group Tours", icon: "UsersRound", accent: "#673beb", soft: "#efeafe" },
-  { id: "adventure", label: "Adventure", icon: "Mountain", accent: "#e07b39", soft: "#fdf1e7" },
-  { id: "beach", label: "Beach Holidays", icon: "Palmtree", accent: "#2f7fd4", soft: "#e9f2fd" },
-  { id: "luxury", label: "Luxury Holidays", icon: "Gem", accent: "#2f7fd4", soft: "#e9f2fd" },
-  { id: "religious", label: "Religious Tours", icon: "Building2", accent: "#e07b39", soft: "#fdf1e7" },
-  { id: "wildlife", label: "Wildlife Safari", icon: "Binoculars", accent: "#1f9254", soft: "#e8f6ee" },
-  { id: "cruise", label: "Cruise Holidays", icon: "Ship", accent: "#2f7fd4", soft: "#e9f2fd" },
-  { id: "weekend", label: "Weekend Getaways", icon: "Briefcase", accent: "#1f9254", soft: "#e8f6ee" },
 ];
 
 export const STANDARD_INCLUSIONS = [
@@ -429,186 +345,6 @@ export const tourPackages: TourPackage[] = [
     badge: { label: "New", accent: "#dc2626" },
     inclusions: STANDARD_INCLUSIONS,
   },
-];
-
-/** The attributes each holiday package is filtered by on /destinations. */
-export const tourPackageFacets: Record<string, TourPackageFacets> = {
-  "switzerland-delight": { scope: "international", region: "Europe", themes: ["Family", "Adventure", "Luxury"], months: ["Apr", "May", "Jun", "Sep", "Oct"], nights: 8, offers: ["early-bird", "season-sale"] },
-  "european-highlights": { scope: "international", region: "Europe", themes: ["Family", "Culture", "Luxury"], months: ["Apr", "May", "Jun", "Sep"], nights: 10, offers: ["season-sale"] },
-  "maldives-paradise-escape": { scope: "international", region: "Indian Ocean", themes: ["Honeymoon", "Beach", "Luxury"], months: ["Jan", "Feb", "Mar", "Nov", "Dec"], nights: 4, offers: ["early-bird", "last-minute"] },
-  "dubai-family-getaway": { scope: "international", region: "Middle East", themes: ["Family", "Adventure"], months: ["Jan", "Feb", "Oct", "Nov", "Dec"], nights: 5, offers: ["last-minute", "season-sale"] },
-  "bali-exotic-getaway": { scope: "international", region: "Southeast Asia", themes: ["Honeymoon", "Beach", "Culture"], months: ["Apr", "May", "Jun", "Sep", "Oct"], nights: 6, offers: ["early-bird"] },
-  "thailand-discovery": { scope: "international", region: "Southeast Asia", themes: ["Family", "Beach", "Adventure"], months: ["Feb", "Mar", "Nov", "Dec"], nights: 5, offers: ["last-minute"] },
-  "kerala-backwaters-bliss": { scope: "domestic", region: "India", themes: ["Honeymoon", "Family", "Culture"], months: ["Aug", "Sep", "Oct", "Nov", "Dec", "Jan"], nights: 4, offers: ["early-bird", "last-minute"] },
-  "goa-beach-escape": { scope: "domestic", region: "India", themes: ["Beach", "Family", "Adventure"], months: ["Nov", "Dec", "Jan", "Feb"], nights: 3, offers: ["last-minute", "season-sale"] },
-  "rajasthan-royal-circuit": { scope: "domestic", region: "India", themes: ["Culture", "Family", "Luxury"], months: ["Oct", "Nov", "Dec", "Jan", "Feb"], nights: 6, offers: ["season-sale"] },
-};
-
-export const tourFilterGroups: TourFilterGroup[] = [
-  {
-    id: "destination",
-    label: "Destination",
-    controls: [
-      { kind: "search", placeholder: "Search Destination" },
-      {
-        kind: "checkboxes",
-        options: [
-          { id: "international", label: "International" },
-          { id: "domestic", label: "Domestic" },
-        ],
-      },
-    ],
-  },
-  {
-    id: "region",
-    label: "Region",
-    controls: [
-      {
-        kind: "select",
-        value: "All Regions",
-        options: [
-          "All Regions",
-          "Europe",
-          "Southeast Asia",
-          "Middle East",
-          "Indian Ocean",
-          "India",
-        ],
-      },
-    ],
-  },
-  {
-    id: "budget",
-    label: "Budget Per Person",
-    controls: [
-      {
-        kind: "checkboxes",
-        options: [
-          { id: "under-25k", label: "Under \u20b925,000" },
-          { id: "25k-50k", label: "\u20b925,000 - \u20b950,000" },
-          { id: "50k-1l", label: "\u20b950,000 - \u20b91,00,000" },
-          { id: "above-1l", label: "Above \u20b91,00,000" },
-        ],
-      },
-      {
-        kind: "range",
-        min: 10000,
-        max: 200000,
-        step: 5000,
-        value: 200000,
-        minLabel: "\u20b910,000",
-        maxLabel: "\u20b92,00,000+",
-      },
-    ],
-  },
-  {
-    id: "duration",
-    label: "Trip Duration",
-    controls: [
-      {
-        kind: "select",
-        value: "Any Duration",
-        options: [
-          "Any Duration",
-          "1-3 Nights",
-          "4-6 Nights",
-          "7-9 Nights",
-          "10+ Nights",
-        ],
-      },
-    ],
-  },
-  {
-    id: "month",
-    label: "Travel Month",
-    controls: [
-      {
-        kind: "select",
-        value: "Any Month",
-        options: [
-          "Any Month",
-          "Jan",
-          "Feb",
-          "Mar",
-          "Apr",
-          "May",
-          "Jun",
-          "Jul",
-          "Aug",
-          "Sep",
-          "Oct",
-          "Nov",
-          "Dec",
-        ],
-      },
-    ],
-  },
-  {
-    id: "theme",
-    label: "Theme",
-    controls: [
-      {
-        kind: "select",
-        value: "All Themes",
-        options: [
-          "All Themes",
-          "Family",
-          "Honeymoon",
-          "Adventure",
-          "Beach",
-          "Culture",
-          "Luxury",
-        ],
-      },
-    ],
-  },
-  {
-    id: "rating",
-    label: "Rating",
-    controls: [
-      {
-        kind: "select",
-        value: "Any Rating",
-        options: ["Any Rating", "4.0 & Above", "4.5 & Above"],
-      },
-    ],
-  },
-  {
-    id: "offer",
-    label: "Offer Type",
-    controls: [
-      {
-        kind: "checkboxes",
-        options: [
-          { id: "early-bird", label: "Early Bird Offer" },
-          { id: "last-minute", label: "Last Minute Offer" },
-          { id: "season-sale", label: "Season Sale" },
-        ],
-      },
-    ],
-  },
-];
-
-export const tourThemes: TourTheme[] = [
-  { id: "leh-ladakh", label: "Leh Ladakh", tourCount: 42, image: tourImages.monasteryLake },
-  { id: "super-seller", label: "Super Seller Packages", tourCount: 20, image: tourImages.alpineVillage },
-  { id: "festival-tours", label: "Festival Tours", tourCount: 77, image: tourImages.dubaiSkyline },
-  { id: "honeymoon-theme", label: "Honeymoon", tourCount: 54, image: tourImages.santoriniDomes },
-  { id: "culinary-tours", label: "Culinary Tours", tourCount: 2, image: tourImages.baliTemple },
-  { id: "short-breaks", label: "Short Breaks", tourCount: 13, image: tourImages.mistyLake },
-  { id: "exotic-tours", label: "Exotic Tours", tourCount: 12, image: tourImages.santoriniCliff },
-  { id: "self-drive-theme", label: "Self Drive", tourCount: 7, image: tourImages.dubaiSkyline },
-];
-
-export const popularDestinations: Destination[] = [
-  { id: "leh-ladakh", name: "Leh Ladakh", region: "India", tourCount: 42, image: tourImages.monasteryLake },
-  { id: "kerala", name: "Kerala Backwaters", region: "India", tourCount: 36, image: tourImages.mistyLake },
-  { id: "bali", name: "Bali Islands", region: "Southeast Asia", tourCount: 28, image: tourImages.baliTemple },
-  { id: "munnar", name: "Munnar Hills", region: "India", tourCount: 24, image: tourImages.mistyLake },
-  { id: "andaman", name: "Andaman Islands", region: "India", tourCount: 19, image: tourImages.santoriniDomes },
-  { id: "himachal", name: "Himachal Pradesh", region: "India", tourCount: 54, image: tourImages.mountainLake },
-  { id: "kashmir", name: "Kashmir Valley", region: "India", tourCount: 31, image: tourImages.monasteryLake },
-  { id: "rajasthan", name: "Rajasthan Forts", region: "India", tourCount: 22, image: tourImages.baliTemple },
 ];
 
 export const experienceTypeFilters: ExperienceTypeFilter[] = [
@@ -953,94 +689,6 @@ export const experiences: Experience[] = [
   },
 ];
 
-export const featuredDeals: FeaturedDeal[] = [
-  {
-    badge: "A DREAM VACATION",
-    title: "Bali, Indonesia",
-    subtitle: "Islands, temples & sunsets",
-    departureDates: "10, 18, 24 Sep | 8 Oct, 11, 18 Dec 2026",
-    price: "1,59,290",
-    duration: "8 NIGHTS | 9 DAYS",
-    amenities: [
-      { icon: "Binoculars", label: "Sightseeing" },
-      { icon: "Hotel", label: "Hotel" },
-      { icon: "UtensilsCrossed", label: "Meals" },
-      { icon: "Ship", label: "Cruise" },
-      { icon: "UserRound", label: "Tour Guide" },
-      { icon: "FileCheck2", label: "Visa" },
-    ],
-    image: tourImages.santoriniCliff,
-  },
-  {
-    badge: "MOUNTAIN ESCAPE",
-    title: "Swiss Alps",
-    subtitle: "Peaks, lakes & alpine villages",
-    departureDates: "5, 14, 22 Oct | 3, 12 Nov 2026",
-    price: "2,18,450",
-    duration: "7 NIGHTS | 8 DAYS",
-    amenities: [
-      { icon: "Hotel", label: "Hotel" },
-      { icon: "UtensilsCrossed", label: "Meals" },
-      { icon: "Binoculars", label: "Sightseeing" },
-      { icon: "FileCheck2", label: "Visa" },
-    ],
-    image: tourImages.mountainLake,
-  },
-  {
-    badge: "DESERT SAFARI",
-    title: "Dubai, UAE",
-    subtitle: "Dunes, skylines & luxury stays",
-    departureDates: "2, 9, 16 Nov | 7, 14 Dec 2026",
-    price: "98,750",
-    duration: "5 NIGHTS | 6 DAYS",
-    amenities: [
-      { icon: "Hotel", label: "Hotel" },
-      { icon: "Ship", label: "Cruise" },
-      { icon: "UserRound", label: "Tour Guide" },
-      { icon: "FileCheck2", label: "Visa" },
-    ],
-    image: tourImages.dubaiSkyline,
-  },
-  {
-    badge: "TROPICAL PARADISE",
-    title: "Maldives",
-    subtitle: "Overwater villas & coral reefs",
-    departureDates: "12, 20 Dec 2026 | 4, 11 Jan 2027",
-    price: "2,45,000",
-    duration: "6 NIGHTS | 7 DAYS",
-    amenities: [
-      { icon: "Hotel", label: "Hotel" },
-      { icon: "UtensilsCrossed", label: "Meals" },
-      { icon: "Ship", label: "Cruise" },
-    ],
-    image: tourImages.santoriniDomes,
-  },
-];
-
-export const travelOffers: TravelOffer[] = [
-  {
-    id: "south-africa",
-    title: "South Africa Discovery with Chef",
-    location: "Cape Town, South Africa",
-    price: "2,44,340",
-    image: tourImages.mountainLake,
-  },
-  {
-    id: "singapore",
-    title: "Escape Singapore & Malaysia",
-    location: "Singapore",
-    price: "1,50,680",
-    image: tourImages.dubaiSkyline,
-  },
-  {
-    id: "dubai",
-    title: "Dubai Family Getaway",
-    location: "Dubai, UAE",
-    price: "1,20,890",
-    image: tourImages.dubaiSkyline,
-  },
-];
-
 export const footerColumns: FooterLinkGroup[] = [
   {
     title: "Quick Links",
@@ -1057,23 +705,13 @@ export const footerColumns: FooterLinkGroup[] = [
     ],
   },
   {
-    title: "Top Destinations",
-    links: [
-      { label: "Andaman", href: "/destinations" },
-      { label: "Goa", href: "/destinations" },
-      { label: "Himachal Pradesh", href: "/destinations" },
-      { label: "Kerala", href: "/destinations" },
-      { label: "Rajasthan", href: "/destinations" },
-    ],
-  },
-  {
     title: "Popular Tours",
     links: [
-      { label: "Honeymoon Packages", href: "/tours" },
-      { label: "International Packages", href: "/tours" },
-      { label: "Family Tours", href: "/tours" },
-      { label: "Group Tours", href: "/tours" },
-      { label: "Weekend Getaways", href: "/tours" },
+      { label: "Honeymoon Packages", href: "/tours?theme=Honeymoon" },
+      { label: "Family Tours", href: "/tours?theme=Family" },
+      { label: "Adventure Tours", href: "/tours?theme=Adventure" },
+      { label: "Culture & Heritage", href: "/tours?theme=Culture" },
+      { label: "Beach Holidays", href: "/tours?theme=Beach" },
     ],
   },
 ];
@@ -1091,86 +729,38 @@ export const defaultPackagePageContent: PackagePageContent = {
   breadcrumbLabel: "Holiday Packages",
   titleLine1: "Holiday",
   titleLine2: "Packages",
-  subtitle: "Handpicked tours across the globe | Best rated | Great value for money",
+  subtitle:
+    "Handpicked journeys across India and Japan | Local guides | Transparent pricing",
 };
 
 export const packageFeatureBadges: PackageFeatureBadge[] = [
   {
-    id: "top-rated",
-    title: "Top Rated",
-    subtitle: "By Travelers",
-    icon: "ThumbsUp",
+    id: "india-japan",
+    title: "India & Japan",
+    subtitle: "Two countries",
+    icon: "Globe",
     accent: "bg-emerald-100 text-emerald-600",
   },
   {
-    id: "best-value",
-    title: "Best Value",
-    subtitle: "For Money",
-    icon: "Star",
+    id: "handpicked-stays",
+    title: "Handpicked Stays",
+    subtitle: "Vetted hotels",
+    icon: "BedDouble",
     accent: "bg-brand-gold/15 text-brand-gold-dark",
   },
   {
-    id: "bestselling",
-    title: "Bestselling",
-    subtitle: "Packages",
-    icon: "Trophy",
+    id: "local-guides",
+    title: "Local Guides",
+    subtitle: "On sightseeing days",
+    icon: "BookUser",
     accent: "bg-violet-100 text-violet-600",
   },
   {
-    id: "quality-assured",
-    title: "Quality Assured",
-    subtitle: "Assured",
-    icon: "ShieldCheck",
+    id: "real-support",
+    title: "Real Support",
+    subtitle: "Before & during travel",
+    icon: "Headphones",
     accent: "bg-sky-100 text-sky-600",
-  },
-];
-
-export const packageFilters: PackageFilter[] = [
-  { id: "all", label: "All Packages", icon: "Star" },
-  { id: "international", label: "International", icon: "Globe" },
-  { id: "domestic", label: "Domestic", icon: "Home" },
-  { id: "short-trips", label: "Short Trips", icon: "Clock" },
-  { id: "honeymoon", label: "Honeymoon", icon: "Heart" },
-  { id: "family", label: "Family", icon: "Users" },
-  { id: "group-tours", label: "Group Tours", icon: "UsersRound" },
-];
-
-export const superSellerBanners: FeaturedPackageBanner[] = [
-  {
-    id: "european-highlights",
-    title: "European Highlights",
-    route: "Paris - Switzerland - Italy - Austria",
-    image: tourImages.alpineVillage,
-    rating: 4.8,
-    reviewCount: "32K+ Reviews",
-    duration: "9 Nights / 10 Days",
-    countries: 4,
-    cities: 12,
-    price: "1,99,990",
-  },
-  {
-    id: "grand-bali-explorer",
-    title: "Grand Bali Explorer",
-    route: "Ubud - Seminyak - Nusa Penida",
-    image: tourImages.santoriniCliff,
-    rating: 4.7,
-    reviewCount: "18K+ Reviews",
-    duration: "7 Nights / 8 Days",
-    countries: 1,
-    cities: 5,
-    price: "1,29,990",
-  },
-  {
-    id: "majestic-rajasthan",
-    title: "Majestic Rajasthan",
-    route: "Jaipur - Udaipur - Jodhpur - Pushkar",
-    image: tourImages.baliTemple,
-    rating: 4.6,
-    reviewCount: "15K+ Reviews",
-    duration: "6 Nights / 7 Days",
-    countries: 1,
-    cities: 6,
-    price: "59,990",
   },
 ];
 
@@ -1297,7 +887,6 @@ export const allTourPackages: TourPackage[] = [
 ];
 
 export const whyBookPoints: WhyBookPoint[] = [
-  { id: "top-rated-travelers", text: "Top rated by 10,00,000+ travelers", icon: "UsersRound" },
   { id: "best-price", text: "Best price guaranteed", icon: "Tag" },
   { id: "handpicked", text: "Handpicked by travel experts", icon: "Award" },
   { id: "support-247", text: "24x7 customer support", icon: "Headphones" },
@@ -1336,57 +925,6 @@ export const packageTrustStrip: PackageTrustPoint[] = [
   },
 ];
 
-/** Site-wide questions answered in the homepage FAQ section. */
-export const generalFaqs: Faq[] = [
-  {
-    id: "faq-booking",
-    question: "How do I book a tour with Global Connect?",
-    answer:
-      "Pick the package you like and share your travel dates and room preferences. We confirm availability and pricing within 24 hours, then hold your seats against a booking advance.",
-  },
-  {
-    id: "faq-payment",
-    question: "What payment options do you accept, and can I pay in parts?",
-    answer:
-      "We accept UPI, credit and debit cards, net banking and bank transfers. Most packages can be split into an initial booking advance, with the balance payable before departure.",
-  },
-  {
-    id: "faq-inclusions",
-    question: "Are visas and insurance included in the package price?",
-    answer:
-      "It depends on the itinerary, so every package page states exactly what is included and excluded. Visa assistance and travel insurance can be added to almost any trip at an extra cost.",
-  },
-  {
-    id: "faq-customise",
-    question: "Can I customise an itinerary?",
-    answer:
-      "Yes. Every itinerary on this site is a starting point rather than a fixed product. Tell us your dates, budget and preferred pace, and we will rework the hotels, transfers and activities around them.",
-  },
-  {
-    id: "faq-cancellation",
-    question: "What is your cancellation and refund policy?",
-    answer:
-      "Cancellation charges depend on how close you are to the departure date and on each supplier\u2019s own rules. You receive the full schedule in writing before you pay, and eligible refunds go back to your original payment method.",
-  },
-  {
-    id: "faq-groups",
-    question: "Do you handle group and corporate trips?",
-    answer:
-      "We do. Family reunions, corporate offsites and large group departures are a regular part of what we run, and we assign a single coordinator so you have one point of contact for the whole booking.",
-  },
-  {
-    id: "faq-support",
-    question: "How do I reach support while I am travelling?",
-    answer:
-      "Contact us by phone, email or WhatsApp using the details in your booking documents. Every trip also includes a local emergency contact for each destination you visit.",
-  },
-];
-
-/**
- * Routes that are linked from the site's navigation and footer but have no
- * page yet. Each one renders the shared under-construction screen instead of
- * a 404, so no link on the site is a dead end.
- */
 export const underConstructionPages: Record<string, UnderConstructionPage> = {
   "/about": {
     title: "About Us",

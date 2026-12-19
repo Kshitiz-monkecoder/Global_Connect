@@ -1,67 +1,67 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { TourPackage } from "@/types/travel";
+import { TRIP_SORTS, type TripSortId } from "@/lib/trips/filters";
+import { pageList } from "@/lib/admin/pagination";
 import PackageCard from "@/components/travel/PackageCard";
+import EmptyState from "@/components/feedback/EmptyState";
+import type { TripCardView } from "@/types/catalog";
 import { getIcon } from "@/lib/icons";
 
 const ChevronDown = getIcon("ChevronDown");
-
-type SortId = "recommended" | "price-low" | "price-high" | "rating";
-
-const sortOptions: { id: SortId; label: string }[] = [
-  { id: "recommended", label: "Recommended" },
-  { id: "price-low", label: "Price: Low to High" },
-  { id: "price-high", label: "Price: High to Low" },
-  { id: "rating", label: "Highest Rated" },
-];
-
-function parsePrice(price: string) {
-  return Number(price.replace(/,/g, ""));
-}
+const ChevronLeft = getIcon("ChevronLeft");
+const ChevronRight = getIcon("ChevronRight");
 
 export default function TourResults({
-  packages,
+  trips,
   total,
+  page,
+  pageSize,
+  totalPages,
+  sort,
+  pending,
+  onSortChange,
+  onPageChange,
+  onClear,
 }: {
-  packages: TourPackage[];
+  trips: TripCardView[];
   total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+  sort: TripSortId;
+  pending: boolean;
+  onSortChange: (sort: TripSortId) => void;
+  onPageChange: (page: number) => void;
+  onClear: () => void;
 }) {
-  const [sort, setSort] = useState<SortId>("recommended");
-
-  const sorted = useMemo(() => {
-    const list = [...packages];
-    if (sort === "price-low") {
-      list.sort((a, b) => parsePrice(a.price) - parsePrice(b.price));
-    } else if (sort === "price-high") {
-      list.sort((a, b) => parsePrice(b.price) - parsePrice(a.price));
-    } else if (sort === "rating") {
-      list.sort((a, b) => b.rating - a.rating);
-    }
-    return list;
-  }, [sort, packages]);
-
-  const countLabel =
-    packages.length === total
-      ? `${total} Packages`
-      : `${packages.length} of ${total} Packages`;
+  const rangeStart = total === 0 ? 0 : (page - 1) * pageSize + 1;
+  const rangeEnd = Math.min(total, page * pageSize);
+  const pages = pageList(page, totalPages);
 
   return (
     <div className="min-w-0 flex-1">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-sm">
-        <p className="text-sm text-body">
-          Showing <span className="font-semibold text-ink">{countLabel}</span>
-        </p>
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-ink" aria-live="polite">
+            {pending ? "Updating results\u2026" : `${total} trips found`}
+          </p>
+          {total > 0 && (
+            <p className="mt-0.5 text-xs text-body">
+              Showing {rangeStart}&ndash;{rangeEnd} of {total}
+            </p>
+          )}
+        </div>
 
         <label className="flex items-center gap-2 text-sm text-body">
           Sort By:
           <span className="relative">
             <select
+              aria-label="Sort trips"
               value={sort}
-              onChange={(e) => setSort(e.target.value as SortId)}
+              onChange={(e) => onSortChange(e.target.value as TripSortId)}
               className="appearance-none rounded-lg border border-line bg-white py-2 pl-3 pr-8 text-sm font-semibold text-ink focus:outline-none"
             >
-              {sortOptions.map((option) => (
+              {TRIP_SORTS.map((option) => (
                 <option key={option.id} value={option.id}>
                   {option.label}
                 </option>
@@ -75,23 +75,88 @@ export default function TourResults({
         </label>
       </div>
 
-      {sorted.length > 0 ? (
-        <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          {sorted.map((pkg) => (
-            <PackageCard
-              key={pkg.id}
-              pkg={pkg}
-              href={`/tours/${pkg.id}`}
-              badge={pkg.badge}
-              inclusions={pkg.inclusions}
-            />
-          ))}
-        </div>
-      ) : (
-        <div className="mt-5 rounded-2xl border border-dashed border-line bg-white p-10 text-center text-sm text-body">
-          No packages match these filters. Try widening the budget or clearing a
-          filter.
-        </div>
+      <div
+        id="tours-results"
+        aria-busy={pending || undefined}
+        className={`mt-5 transition-opacity duration-200 ${
+          pending ? "pointer-events-none opacity-50" : ""
+        }`}
+      >
+        {trips.length > 0 ? (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            {trips.map((trip) => (
+              <PackageCard key={trip.id} trip={trip} />
+            ))}
+          </div>
+        ) : (
+          <EmptyState
+            icon="Search"
+            title="No trips match these filters"
+            body="Try widening your budget or clearing a filter."
+            action={
+              <button
+                type="button"
+                onClick={onClear}
+                className="rounded-xl bg-brand-dark px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark-2"
+              >
+                Clear filters
+              </button>
+            }
+          />
+        )}
+      </div>
+
+      {totalPages > 1 && (
+        <nav
+          aria-label="Pagination"
+          className="mt-8 flex flex-wrap items-center justify-center gap-1.5"
+        >
+          <button
+            type="button"
+            aria-label="Previous page"
+            disabled={page <= 1 || pending}
+            onClick={() => onPageChange(page - 1)}
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-white text-ink transition-colors hover:bg-cream disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <ChevronLeft size={16} />
+          </button>
+
+          {pages.map((item, index) =>
+            item === "..." ? (
+              <span
+                key={`gap-${index}`}
+                className="flex h-9 w-9 items-center justify-center text-sm text-body"
+              >
+                &hellip;
+              </span>
+            ) : (
+              <button
+                key={item}
+                type="button"
+                aria-current={item === page ? "page" : undefined}
+                disabled={pending}
+                onClick={() => onPageChange(item)}
+                className={`h-9 min-w-9 rounded-lg px-2 text-sm font-semibold transition-colors ${
+                  item === page
+                    ? "bg-brand-dark text-white"
+                    : "border border-line bg-white text-ink hover:bg-cream"
+                }`}
+              >
+                {item}
+              </button>
+            )
+          )}
+
+          <button
+            type="button"
+            aria-label="Next page"
+            disabled={page >= totalPages || pending}
+            onClick={() => onPageChange(page + 1)}
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-white text-ink transition-colors hover:bg-cream disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <ChevronRight size={16} />
+          </button>
+        </nav>
       )}
     </div>
   );

@@ -40,10 +40,6 @@ function resolveTourDetail(pkg: TourPackage): TourDetail {
   };
 }
 
-export function generateStaticParams() {
-  return allTourPackages.map((pkg) => ({ id: pkg.id }));
-}
-
 export async function generateMetadata({
   params,
 }: {

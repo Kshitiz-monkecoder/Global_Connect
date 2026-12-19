@@ -8,12 +8,6 @@ import { underConstructionPages } from "@/data/site";
  * have no page of their own yet. Anything not listed here is a genuine miss,
  * so it falls through to the 404 screen.
  */
-export function generateStaticParams() {
-  return Object.keys(underConstructionPages).map((path) => ({
-    slug: path.replace(/^\//, "").split("/"),
-  }));
-}
-
 export async function generateMetadata({
   params,
 }: {

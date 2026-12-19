@@ -7,6 +7,7 @@ import { NavLink } from "@/types/travel";
 import { getIcon } from "@/lib/icons";
 import Button from "@/components/ui/Button";
 import ActionButton from "@/components/feedback/ActionButton";
+import CurrencySwitcher from "@/components/navigation/CurrencySwitcher";
 import { isActivePath } from "@/components/navigation/NavLinks";
 import UserAvatar from "@/components/auth/UserAvatar";
 import RoleBadge from "@/components/auth/RoleBadge";
@@ -119,6 +120,13 @@ export default function MobileMenu({ links }: { links: NavLink[] }) {
                 <Phone size={16} />
                 +1 234 567 890
               </a>
+
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-xs font-semibold uppercase tracking-wide text-white/50">
+                  Currency
+                </span>
+                <CurrencySwitcher onSelect={() => setOpen(false)} />
+              </div>
 
               {!loading && user && (
                 <div className="flex items-center gap-3">

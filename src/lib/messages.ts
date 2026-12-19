@@ -97,6 +97,11 @@ export const messages = {
   network: {
     offline: () => "You appear to be offline",
   },
+  currency: {
+    loading: () => "Updating currency\u2026",
+    switchedJpy: () => "Prices now shown in Japanese yen (\u00a5)",
+    switchedInr: () => "Prices now shown in Indian rupees (\u20b9)",
+  },
   common: {
     savedJustNow: () => "Saved just now",
     genericFailure: () => "Something went wrong. Please try again.",

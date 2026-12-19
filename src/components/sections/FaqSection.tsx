@@ -4,17 +4,17 @@ import { useState } from "react";
 import Container from "@/components/layout/Container";
 import SectionTitle from "@/components/ui/SectionTitle";
 import Button from "@/components/ui/Button";
-import { generalFaqs } from "@/data/site";
+import type { Faq } from "@/types/travel";
 import { getIcon } from "@/lib/icons";
 
 const Plus = getIcon("Plus");
 const Minus = getIcon("Minus");
 const Headphones = getIcon("Headphones");
 
-export default function FaqSection() {
-  const [openId, setOpenId] = useState<string | null>(
-    generalFaqs[0]?.id ?? null
-  );
+export default function FaqSection({ faqs }: { faqs: Faq[] }) {
+  const [openId, setOpenId] = useState<string | null>(faqs[0]?.id ?? null);
+
+  if (faqs.length === 0) return null;
 
   return (
     <section className="bg-cream py-16">
@@ -39,7 +39,7 @@ export default function FaqSection() {
           </div>
 
           <ul className="flex flex-col gap-3">
-            {generalFaqs.map((faq) => {
+            {faqs.map((faq) => {
               const open = openId === faq.id;
               return (
                 <li

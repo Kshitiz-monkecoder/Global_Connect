@@ -2,10 +2,28 @@ import Link from "next/link";
 import Container from "@/components/layout/Container";
 import SocialLinks from "@/components/ui/SocialLinks";
 import { footerColumns, paymentMethods, siteConfig } from "@/data/site";
+import { getDisplayCurrency } from "@/lib/currency";
+import { getActiveCountries, getTopTrips } from "@/server/queries/catalog";
 
-export default function Footer() {
-  const [, topDestinations, popularTours] = footerColumns;
+export default async function Footer() {
+  const currency = await getDisplayCurrency();
+  const popularTours = footerColumns[1];
+  const [countries, topTrips] = await Promise.all([
+    getActiveCountries(currency),
+    getTopTrips(3, currency),
+  ]);
   const year = new Date().getFullYear();
+
+  const destinationLinks = [
+    ...countries.slice(0, 2).map((country) => ({
+      label: country.name,
+      href: `/destinations/${country.slug}`,
+    })),
+    ...topTrips.map((trip) => ({
+      label: trip.title,
+      href: `/tours/${trip.slug}`,
+    })),
+  ];
 
   return (
     <footer className="mt-auto bg-brand-dark text-white">
@@ -27,9 +45,8 @@ export default function Footer() {
               </span>
             </span>
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/65">
-              Global Connect is a boutique travel company crafting world-class
-              holiday experiences across the globe, one handpicked journey at
-              a time.
+              Global Connect is a boutique travel company crafting handpicked
+              journeys across India and Japan, one trip at a time.
             </p>
 
             <div className="mt-6">
@@ -39,10 +56,10 @@ export default function Footer() {
 
           <div>
             <h3 className="font-display text-sm font-semibold uppercase tracking-wide text-white/90">
-              {topDestinations.title}
+              Top Destinations
             </h3>
             <ul className="mt-4 flex flex-col gap-2.5">
-              {topDestinations.links.map((link) => (
+              {destinationLinks.map((link) => (
                 <li key={link.label}>
                   <Link
                     href={link.href}

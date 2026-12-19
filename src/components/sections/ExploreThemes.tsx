@@ -2,15 +2,15 @@
 
 import { useRef, useState, useEffect, useCallback } from "react";
 import ThemeCard from "@/components/travel/ThemeCard";
-import { tourThemes } from "@/data/site";
 import { getIcon } from "@/lib/icons";
+import type { TourTheme } from "@/types/travel";
 
 const ChevronLeft = getIcon("ChevronLeft");
 const ChevronRight = getIcon("ChevronRight");
 
 const SCROLL_AMOUNT = 320;
 
-export default function ExploreThemes() {
+export default function ExploreThemes({ themes }: { themes: TourTheme[] }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
@@ -34,6 +34,8 @@ export default function ExploreThemes() {
     };
   }, [updateScrollState]);
 
+  if (themes.length === 0) return null;
+
   const scroll = (direction: 1 | -1) => {
     trackRef.current?.scrollBy({ left: direction * SCROLL_AMOUNT, behavior: "smooth" });
   };
@@ -49,7 +51,7 @@ export default function ExploreThemes() {
           ref={trackRef}
           className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-1 [-ms-overflow-style:none] [scrollbar-width:none] sm:gap-5 [&::-webkit-scrollbar]:hidden"
         >
-          {tourThemes.map((theme) => (
+          {themes.map((theme) => (
             <ThemeCard key={theme.id} theme={theme} />
           ))}
         </div>

@@ -13,7 +13,7 @@ const IMG = {
   hero: "/images/hero-boat.jpg",
   mountain: "/tours/mountain-lake.png",
   monastery: "/tours/monastery-lake.png",
-  santorini: "/tours/santorini-domes.png",
+  santorini: "/images/hero-boat.jpg",
 };
 
 function roundTo(value, step) {

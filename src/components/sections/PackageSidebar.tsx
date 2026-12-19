@@ -1,6 +1,9 @@
 "use client";
 
-import { WhyBookPoint } from "@/types/travel";
+import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import type { WhyBookPoint } from "@/types/travel";
+import { MONTHS } from "@/lib/trips/filters";
 import { getIcon } from "@/lib/icons";
 import { siteConfig } from "@/data/site";
 
@@ -9,6 +12,7 @@ const Calendar = getIcon("Calendar");
 const UserRound = getIcon("UserRound");
 const Phone = getIcon("Phone");
 const Headphones = getIcon("Headphones");
+const ChevronDown = getIcon("ChevronDown");
 
 export default function PackageSidebar({
   breadcrumbLabel,
@@ -17,6 +21,20 @@ export default function PackageSidebar({
   breadcrumbLabel: string;
   whyBookPoints: WhyBookPoint[];
 }) {
+  const router = useRouter();
+  const [query, setQuery] = useState("");
+  const [month, setMonth] = useState("");
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const params = new URLSearchParams();
+    const trimmed = query.trim();
+    if (trimmed) params.set("q", trimmed);
+    if (month) params.set("month", month);
+    const queryString = params.toString();
+    router.push(queryString ? `/tours?${queryString}` : "/tours");
+  };
+
   return (
     <aside className="flex flex-col gap-5">
       <div className="rounded-2xl bg-gradient-to-br from-brand-dark/5 to-brand-gold/10 p-5">
@@ -41,35 +59,47 @@ export default function PackageSidebar({
       <div className="rounded-2xl border border-line bg-white p-5 shadow-sm">
         <h3 className="font-display text-base font-bold text-ink">Find Your Perfect Package</h3>
 
-        <form onSubmit={(e) => e.preventDefault()} className="mt-4 flex flex-col gap-3">
+        <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-3">
           <span className="flex items-center gap-2 rounded-xl border border-line px-3.5 py-3">
             <MapPin size={16} className="shrink-0 text-body" />
             <input
               type="text"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
               placeholder="Where do you want to go?"
+              aria-label="Search destinations or trips"
               className="w-full bg-transparent text-sm text-ink placeholder:text-body/70 focus:outline-none"
             />
           </span>
 
-          <span className="flex items-center gap-2 rounded-xl border border-line px-3.5 py-3">
+          <span className="relative flex items-center gap-2 rounded-xl border border-line px-3.5 py-3">
             <Calendar size={16} className="shrink-0 text-body" />
-            <input
-              type="text"
-              placeholder="Select Date"
-              className="w-full bg-transparent text-sm text-ink placeholder:text-body/70 focus:outline-none"
+            <select
+              value={month}
+              onChange={(event) => setMonth(event.target.value)}
+              aria-label="Travel month"
+              className="w-full appearance-none bg-transparent pr-5 text-sm text-ink focus:outline-none"
+            >
+              <option value="">Any month</option>
+              {MONTHS.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              size={15}
+              className="pointer-events-none absolute right-3.5 text-body"
             />
           </span>
 
-          <button
-            type="button"
-            className="flex items-center gap-2 rounded-xl border border-line px-3.5 py-3 text-left"
-          >
+          <div className="flex items-center gap-2 rounded-xl border border-line px-3.5 py-3 text-left">
             <UserRound size={16} className="shrink-0 text-body" />
             <span className="flex flex-col leading-tight">
               <span className="text-[11px] text-body">Travellers &amp; Room</span>
               <span className="text-sm text-ink">2 Adults &middot; 0 Children &middot; 1 Room</span>
             </span>
-          </button>
+          </div>
 
           <button
             type="submit"
@@ -97,9 +127,9 @@ export default function PackageSidebar({
           </span>
           <div>
             <a href={`tel:${siteConfig.phone}`} className="block text-base font-bold text-ink">
-              1800-123-4567
+              {siteConfig.phone}
             </a>
-            <p className="text-xs text-body">Mon-Sun | 9 AM - 9 PM</p>
+            <p className="text-xs text-body">{siteConfig.hours}</p>
           </div>
         </div>
 

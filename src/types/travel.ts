@@ -69,14 +69,6 @@ export type HelpStat = {
   icon: string; // lucide-react icon name
 };
 
-export type ToursCategory = {
-  id: string;
-  label: string;
-  icon: string; // lucide-react icon name
-  accent: string; // hex icon colour
-  soft: string; // hex tile background
-};
-
 export type TourInclusion = {
   icon: string; // lucide-react icon name
   label: string;
@@ -111,78 +103,9 @@ export type TourPackage = {
   inclusions: TourInclusion[];
 };
 
-export type TourFilterControl =
-  | { kind: "search"; placeholder: string }
-  | { kind: "select"; value: string; options: string[] }
-  | {
-      kind: "checkboxes";
-      options: { id: string; label: string; checked?: boolean }[];
-    }
-  | {
-      kind: "range";
-      min: number;
-      max: number;
-      step: number;
-      value: number;
-      minLabel: string;
-      maxLabel: string;
-    };
-
-export type TourFilterGroup = {
-  id: string;
-  label: string;
-  controls: TourFilterControl[];
-};
-
-export type PackageScope = "international" | "domestic";
-
-/** The attributes a holiday package is filtered by on the listing page. */
-export type TourPackageFacets = {
-  scope: PackageScope;
-  region: string;
-  themes: string[];
-  months: string[];
-  nights: number;
-  offers: string[];
-};
-
-export type PackageFilterState = {
-  search: string;
-  scope: string[];
-  region: string;
-  budgets: string[];
-  maxPrice: number;
-  duration: string;
-  month: string;
-  theme: string;
-  rating: string;
-  offers: string[];
-};
-
 export type TourTheme = {
   id: string;
   label: string;
-  tourCount: number;
-  image: string;
-};
-
-/**
- * The regions we cover, kept in sync with `liveRegions` so the destination
- * listing and the coverage map share one vocabulary.
- */
-export type DestinationRegion =
-  | "India"
-  | "Europe"
-  | "Dubai & UAE"
-  | "Southeast Asia"
-  | "USA & Canada"
-  | "South Africa"
-  | "Australia & NZ";
-
-export type Destination = {
-  id: string;
-  name: string;
-  region: DestinationRegion;
   tourCount: number;
   image: string;
 };
@@ -222,25 +145,6 @@ export type ExperienceTypeFilter = {
   soft: string; // hex tile background
 };
 
-export type FeaturedDeal = {
-  badge: string;
-  title: string;
-  subtitle: string;
-  departureDates: string;
-  price: string;
-  duration: string;
-  amenities: { icon: string; label: string }[];
-  image: string;
-};
-
-export type TravelOffer = {
-  id: string;
-  title: string;
-  location: string;
-  price: string;
-  image: string;
-};
-
 export type FooterLinkGroup = {
   title: string;
   links: { label: string; href: string }[];
@@ -254,12 +158,6 @@ export type PackageFilterId =
   | "honeymoon"
   | "family"
   | "group-tours";
-
-export type PackageFilter = {
-  id: PackageFilterId;
-  label: string;
-  icon: string;
-};
 
 export type PackageFeatureBadge = {
   id: string;
@@ -281,19 +179,6 @@ export type PackageItem = {
   originalPrice: string;
   discountPercent: number;
   categories: PackageFilterId[];
-};
-
-export type FeaturedPackageBanner = {
-  id: string;
-  title: string;
-  route: string;
-  image: string;
-  rating: number;
-  reviewCount: string;
-  duration: string;
-  countries: number;
-  cities: number;
-  price: string;
 };
 
 export type WhyBookPoint = {

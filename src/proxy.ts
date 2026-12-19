@@ -2,6 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseConfig } from "@/lib/supabase/env";
 
+const KNOWN_COUNTRY_SLUGS = new Set(["india", "japan"]);
+
 function isProtectedPath(pathname: string): boolean {
   if (pathname === "/admin" || pathname.startsWith("/admin/")) return true;
   if (pathname === "/account" || pathname.startsWith("/account/")) return true;
@@ -19,6 +21,23 @@ function isProtectedPath(pathname: string): boolean {
 export async function proxy(request: NextRequest) {
   const { url, key } = getSupabaseConfig();
   const currentPath = `${request.nextUrl.pathname}${request.nextUrl.search}`;
+
+  const destinationMatch = request.nextUrl.pathname.match(
+    /^\/destinations\/([^/]+)\/?$/
+  );
+  if (destinationMatch) {
+    let slug = destinationMatch[1];
+    try {
+      slug = decodeURIComponent(slug);
+    } catch {
+      // keep the raw slug
+    }
+    if (!KNOWN_COUNTRY_SLUGS.has(slug)) {
+      return NextResponse.rewrite(new URL("/_not-found", request.url), {
+        status: 404,
+      });
+    }
+  }
 
   const next = () => {
     const headers = new Headers(request.headers);

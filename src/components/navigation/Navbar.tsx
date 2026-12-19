@@ -2,6 +2,7 @@ import Link from "next/link";
 import { navLinks } from "@/data/site";
 import Button from "@/components/ui/Button";
 import AccountMenu from "@/components/navigation/AccountMenu";
+import CurrencySwitcher from "@/components/navigation/CurrencySwitcher";
 import MobileMenu from "@/components/navigation/MobileMenu";
 import NavLinks from "@/components/navigation/NavLinks";
 import { getIcon } from "@/lib/icons";
@@ -56,6 +57,7 @@ export default function Navbar() {
             +1 234 567 890
           </span>
         </div>
+        <CurrencySwitcher />
         <AccountMenu />
         <Button href="/plan-your-trip" variant="gold" size="sm" icon={<ArrowRight size={15} />}>
           Plan Your Trip

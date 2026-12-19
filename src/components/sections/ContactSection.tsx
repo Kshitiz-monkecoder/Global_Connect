@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import Container from "@/components/layout/Container";
 import Button from "@/components/ui/Button";
 import SocialLinks from "@/components/ui/SocialLinks";
@@ -121,7 +122,7 @@ export default function ContactSection() {
             <ul className="mt-4 flex flex-col gap-2.5">
               {quickLinks.links.map((link) => (
                 <li key={link.label}>
-                  <a
+                  <Link
                     href={link.href}
                     className="flex items-center gap-1.5 text-sm text-body transition-colors hover:text-brand-dark"
                   >
@@ -129,7 +130,7 @@ export default function ContactSection() {
                       &raquo;
                     </span>
                     {link.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>

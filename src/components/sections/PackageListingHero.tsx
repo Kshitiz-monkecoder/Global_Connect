@@ -1,5 +1,9 @@
 import Link from "next/link";
-import { PackageFeatureBadge, PackagePageContent, FeaturedPackageBanner } from "@/types/travel";
+import {
+  PackageFeatureBadge,
+  PackagePageContent,
+} from "@/types/travel";
+import type { TripCardView } from "@/types/catalog";
 import { getIcon } from "@/lib/icons";
 import PackageHeroBanner from "@/components/travel/PackageHeroBanner";
 
@@ -12,10 +16,16 @@ export default function PackageListingHero({
 }: {
   content: PackagePageContent;
   featureBadges: PackageFeatureBadge[];
-  banners: FeaturedPackageBanner[];
+  banners: TripCardView[];
 }) {
+  const hasBanners = banners.length > 0;
+
   return (
-    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_1.4fr] lg:items-center lg:gap-10">
+    <div
+      className={`grid grid-cols-1 gap-8 ${
+        hasBanners ? "lg:grid-cols-[1fr_1.4fr] lg:items-center lg:gap-10" : ""
+      }`}
+    >
       <div className="flex flex-col gap-6">
         <nav className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-body">
           <Link href="/" className="hover:text-brand-dark">
@@ -56,7 +66,7 @@ export default function PackageListingHero({
         </div>
       </div>
 
-      <PackageHeroBanner banners={banners} />
+      {hasBanners && <PackageHeroBanner banners={banners} />}
     </div>
   );
 }

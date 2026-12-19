@@ -16,7 +16,6 @@ import {
   experienceTypeFilters,
   experiences,
   packageTrustStrip,
-  popularDestinations,
 } from "@/data/site";
 
 const MapPin = getIcon("MapPin");
@@ -30,7 +29,9 @@ export const metadata: Metadata = {
 export default function ExperiencesPage() {
   if (!features.experiences) notFound();
 
-  const linkedDestinations = popularDestinations.slice(0, 6);
+  const linkedDestinations = Array.from(
+    new Set(experiences.map((experience) => experience.destination))
+  ).slice(0, 6);
 
   return (
     <>
@@ -69,15 +70,12 @@ export default function ExperiencesPage() {
             <div className="mt-8 flex flex-wrap items-center gap-3">
               {linkedDestinations.map((destination) => (
                 <Link
-                  key={destination.id}
-                  href="/destinations"
+                  key={destination}
+                  href="/experiences"
                   className="flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-brand-dark/30 hover:bg-cream"
                 >
                   <MapPin size={15} className="shrink-0 text-brand-gold-dark" />
-                  {destination.name}
-                  <span className="text-xs text-body">
-                    {destination.tourCount}+
-                  </span>
+                  {destination}
                 </Link>
               ))}
 

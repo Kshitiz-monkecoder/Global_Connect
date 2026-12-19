@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { FeaturedPackageBanner } from "@/types/travel";
+import Price from "@/components/currency/Price";
+import { formatDuration } from "@/lib/format";
+import type { TripCardView } from "@/types/catalog";
 import { getIcon } from "@/lib/icons";
 
 const Star = getIcon("Star");
@@ -12,22 +14,40 @@ const BedDouble = getIcon("BedDouble");
 const Globe = getIcon("Globe");
 const Building2 = getIcon("Building2");
 
+const BADGE_ACCENTS: Record<string, string> = {
+  Bestseller: "#1f9254",
+  Popular: "#673beb",
+  New: "#dc2626",
+  "Value Deal": "#e07b39",
+  Seasonal: "#e0508f",
+};
+
 export default function PackageHeroBanner({
   banners,
 }: {
-  banners: FeaturedPackageBanner[];
+  banners: TripCardView[];
 }) {
   const [index, setIndex] = useState(0);
-  const banner = banners[index];
 
-  const goPrev = () => setIndex((i) => (i - 1 + banners.length) % banners.length);
+  if (banners.length === 0) return null;
+
+  const safeIndex = Math.min(index, banners.length - 1);
+  const banner = banners[safeIndex];
+  const cities = banner.route
+    .split(/\s*(?:\u2022|-)\s*/)
+    .filter(Boolean).length;
+  const badgeLabel = banner.badge ?? "Featured";
+  const badgeAccent = BADGE_ACCENTS[badgeLabel] ?? "#c4871f";
+
+  const goPrev = () =>
+    setIndex((i) => (i - 1 + banners.length) % banners.length);
   const goNext = () => setIndex((i) => (i + 1) % banners.length);
 
   return (
     <div className="relative h-[280px] w-full overflow-hidden rounded-2xl shadow-lg sm:h-[320px] lg:h-[360px]">
       <Image
-        key={banner.image}
-        src={banner.image}
+        key={banner.heroImage}
+        src={banner.heroImage}
         alt={banner.title}
         fill
         sizes="(max-width: 1024px) 100vw, 700px"
@@ -36,15 +56,26 @@ export default function PackageHeroBanner({
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/10" />
 
-      <span className="absolute left-4 top-4 rounded-md bg-rose-600 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide text-white shadow">
-        Bestseller
+      <span
+        className="absolute left-4 top-4 rounded-md px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide text-white shadow"
+        style={{ backgroundColor: badgeAccent }}
+      >
+        {badgeLabel}
       </span>
 
-      <span className="absolute left-4 top-12 flex items-center gap-1.5 rounded-full bg-black/45 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-sm">
-        <Star size={13} className="fill-brand-gold text-brand-gold" />
-        {banner.rating}/5
-        <span className="font-normal text-white/75">({banner.reviewCount})</span>
-      </span>
+      {banner.reviewCount > 0 ? (
+        <span className="absolute left-4 top-12 flex items-center gap-1.5 rounded-full bg-black/45 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-sm">
+          <Star size={13} className="fill-brand-gold text-brand-gold" />
+          {banner.ratingAvg.toFixed(1)}/5
+          <span className="font-normal text-white/75">
+            ({banner.reviewCount})
+          </span>
+        </span>
+      ) : (
+        <span className="absolute left-4 top-12 rounded-full bg-black/45 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-sm">
+          New
+        </span>
+      )}
 
       {banners.length > 1 && (
         <>
@@ -76,37 +107,41 @@ export default function PackageHeroBanner({
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-white/85">
           <span className="flex items-center gap-1.5">
             <BedDouble size={14} />
-            {banner.duration}
+            {formatDuration(banner.nights, banner.days)}
           </span>
           <span className="flex items-center gap-1.5">
             <Globe size={14} />
-            {banner.countries} Countries
+            {banner.country.name}
           </span>
           <span className="flex items-center gap-1.5">
             <Building2 size={14} />
-            {banner.cities}+ Cities
+            {cities} {cities === 1 ? "City" : "Cities"}
           </span>
         </div>
 
         <div className="flex items-end justify-between gap-3 pt-1">
           <div>
-            <span className="text-[11px] font-medium text-white/70">Starting from</span>
+            <span className="text-[11px] font-medium text-white/70">
+              Starting from
+            </span>
             <p className="font-display text-xl font-bold text-white sm:text-2xl">
-              &#8377;{banner.price}
+              <Price amount={banner.price} currency={banner.currency} />
             </p>
-            <span className="text-[11px] text-white/70">Per Person on Twin Sharing</span>
+            <span className="text-[11px] text-white/70">
+              Per Person on Twin Sharing
+            </span>
           </div>
 
           {banners.length > 1 && (
             <div className="flex items-center gap-1.5 pb-1">
-              {banners.map((b, i) => (
+              {banners.map((item, i) => (
                 <button
-                  key={b.id}
+                  key={item.id}
                   type="button"
                   aria-label={`Go to slide ${i + 1}`}
                   onClick={() => setIndex(i)}
                   className={`h-1.5 rounded-full transition-all ${
-                    i === index ? "w-5 bg-brand-gold" : "w-1.5 bg-white/40"
+                    i === safeIndex ? "w-5 bg-brand-gold" : "w-1.5 bg-white/40"
                   }`}
                 />
               ))}

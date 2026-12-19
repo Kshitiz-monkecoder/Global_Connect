@@ -8,19 +8,14 @@ const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 /**
  * Prisma client for server-side data access. Created lazily so a missing
  * DATABASE_URL surfaces at query time (with a clear error) rather than
- * breaking the build. Reused across hot reloads in development.
+ * breaking the build. Reused across requests (and hot reloads in development).
  */
 export function getPrisma(): PrismaClient {
-  const client =
-    globalForPrisma.prisma ??
-    new PrismaClient({
+  if (!globalForPrisma.prisma) {
+    globalForPrisma.prisma = new PrismaClient({
       log: process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"],
     });
-
-  if (process.env.NODE_ENV !== "production") {
-    globalForPrisma.prisma = client;
   }
 
-  return client;
+  return globalForPrisma.prisma;
 }
-

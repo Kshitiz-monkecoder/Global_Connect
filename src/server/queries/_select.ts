@@ -11,6 +11,14 @@ export const countryCardSelect = {
   sortOrder: true,
 } satisfies Prisma.CountrySelect;
 
+export const countryDetailSelect = {
+  ...countryCardSelect,
+  description: true,
+  heroImage: true,
+  bestTime: true,
+  visaNote: true,
+} satisfies Prisma.CountrySelect;
+
 export const tripPriceSelect = {
   currency: true,
   adult: true,
@@ -98,6 +106,8 @@ export const offerSelect = {
       title: true,
       route: true,
       heroImage: true,
+      nights: true,
+      days: true,
       country: { select: { slug: true, name: true, code: true } },
       prices: { select: tripPriceSelect },
     },

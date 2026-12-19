@@ -1,15 +1,43 @@
 "use client";
 
+import { useState, type FormEvent } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import Container from "@/components/layout/Container";
+import {
+  CountryField,
+  MonthField,
+  TravellersPicker,
+  type CountryOption,
+  type Travellers,
+} from "@/components/travel/TravelFields";
 import { getIcon } from "@/lib/icons";
 
-const MapPin = getIcon("MapPin");
-const Calendar = getIcon("Calendar");
-const Users = getIcon("Users");
 const ArrowRight = getIcon("ArrowRight");
 
-export default function DestinationsHero() {
+export default function DestinationsHero({
+  countries,
+}: {
+  countries: CountryOption[];
+}) {
+  const router = useRouter();
+  const [country, setCountry] = useState("");
+  const [month, setMonth] = useState("");
+  const [travellers, setTravellers] = useState<Travellers>({
+    adults: 2,
+    children: 0,
+  });
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const params = new URLSearchParams();
+    if (month) params.set("month", month);
+    params.set("travellers", String(travellers.adults + travellers.children));
+    const query = params.toString();
+    const path = country ? `/destinations/${country}` : "/tours";
+    router.push(query ? `${path}?${query}` : path);
+  };
+
   return (
     <section className="relative overflow-hidden">
       <Image
@@ -31,51 +59,33 @@ export default function DestinationsHero() {
         </p>
 
         <form
-          onSubmit={(e) => e.preventDefault()}
-          className="mt-8 flex flex-col overflow-hidden rounded-2xl bg-white shadow-xl shadow-black/25 lg:flex-row lg:items-stretch lg:divide-x lg:divide-line"
+          onSubmit={handleSubmit}
+          className="mt-8 flex flex-col rounded-2xl bg-white shadow-xl shadow-black/25 lg:flex-row lg:items-stretch lg:divide-x lg:divide-line"
         >
-          <label className="flex min-w-0 flex-1 items-center gap-3 px-5 py-3.5">
-            <MapPin size={19} className="shrink-0 text-tours-purple" />
-            <span className="min-w-0 flex-1">
-              <span className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-body">
-                Destination
-              </span>
-              <input
-                type="text"
-                placeholder="Where would you like to go?"
-                className="w-full bg-transparent text-sm text-ink placeholder:text-body/70 focus:outline-none"
-              />
-            </span>
-          </label>
+          <CountryField
+            id="destinations-hero-country"
+            value={country}
+            onChange={setCountry}
+            countries={countries}
+            variant="light"
+            label="Destination"
+          />
 
-          <label className="flex min-w-0 flex-1 items-center gap-3 px-5 py-3.5">
-            <Calendar size={19} className="shrink-0 text-tours-purple" />
-            <span className="min-w-0 flex-1">
-              <span className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-body">
-                Travel Date
-              </span>
-              <input
-                type="text"
-                placeholder="Select Date"
-                className="w-full bg-transparent text-sm text-ink placeholder:text-body/70 focus:outline-none"
-              />
-            </span>
-          </label>
+          <MonthField
+            id="destinations-hero-month"
+            value={month}
+            onChange={setMonth}
+            variant="light"
+            label="Travel Month"
+          />
 
-          <label className="flex min-w-0 flex-1 items-center gap-3 px-5 py-3.5">
-            <Users size={19} className="shrink-0 text-tours-purple" />
-            <span className="min-w-0 flex-1">
-              <span className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-body">
-                Travellers &amp; Room
-              </span>
-              <input
-                type="text"
-                defaultValue="2 Adults &middot; 0 Child"
-                readOnly
-                className="w-full bg-transparent text-sm text-ink focus:outline-none"
-              />
-            </span>
-          </label>
+          <TravellersPicker
+            id="destinations-hero-travellers"
+            value={travellers}
+            onChange={setTravellers}
+            variant="light"
+            label="Travellers"
+          />
 
           <div className="p-3">
             <button

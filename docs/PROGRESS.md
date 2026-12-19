@@ -211,3 +211,52 @@ No new environment variables.
 
 - M4+ pages/queries/admin flows.
 - Did not run the SQL against the hosted Supabase project.
+
+## M4 — Scope to India + Japan; Home, Destinations & Trips from the database
+
+**Status:** done
+
+### What changed
+
+- Added `src/server/queries/catalog.ts` (`getActiveCountries`, `getCountryBySlug`, `getFeaturedTrips`, `getTopTrips`, `getTrips`, `getThemesWithCounts`, `getActiveOffers`, `getFaqs`, `getSiteSetting`) with published/active filters, currency-aware price joins, Prisma filters, `hasReviews`, and `pageList` pagination (`12` per page). Shared select objects extended in `_select.ts`.
+- Added `src/lib/trips/filters.ts` + `src/lib/trips/searchParams.ts` (`tripSearchSchema`, `parseTripSearchParams`) with safe defaults for bad params.
+- Rebuilt `/destinations` as a two-country picker + featured trips (max 6), and added `/destinations/[country]` (valid active slugs only, country hero, theme-driven `CategoryStrip`, `FilterSidebar` + `TourResults` URL-driven via `TripsExplorer` with `router.replace` inside `useTransition`, `"Updating results…"` + dimmed grid, clear filters, rating filter hidden until reviews exist, 12/page pagination, empty state, 404 for unknown slugs).
+- Rebuilt `/tours` around the same filters with `All / India / Japan` country filter, working debounced 300 ms `q` search (`ToursSearchBar`, `"Searching…"`), DB-backed hero/cards, and wired `PackageSidebar` form.
+- Home now reads `hero` + `stats` settings, DB countries/featured trips/themes/offers/FAQ; `SearchBox`/`DestinationsHero` have Country + Travel Month + traveller stepper popover; offers/deals link to linked trip or `/tours`; empty sections hide; `"Trusted by ..."` claims render only when `stats` is filled.
+- Updated `PackageCard` (DB trip branch; price via `<Price>`, discount from selected-currency `original`, `New` chip when no reviews), `DestinationCard` (required `href`, country tagline/count/from price/Explore CTA), `OfferCard`, `DealCard`, `ThemeCard` (link `/tours?theme=…`), `PackageHeroBanner` (DB trip data).
+- Added `CurrencySwitcher` (navbar desktop + mobile) + server action `setDisplayCurrency` writing `gc_currency` (1 year, `SameSite=Lax`) + toast; budget bands and price sort follow the selected currency; first visit `Accept-Language: ja` defaults to JPY.
+- Scope clean-up: removed deleted foreign static exports/types from `site.ts`/`types/travel.ts`, restricted contact `liveRegions`/`countrySupport` to India/Japan (added JP flag), footer Top Destinations now India/Japan + top DB trips, Popular Tours links to theme URLs, `<a>` → `<Link>` in `ContactSection`, removed static `generateStaticParams` from `/tours/[id]` and `[...slug]`.
+- Fixed `getPrisma()` to reuse one client per process in production (prod query loads were exhausting Postgres connections); updated seed placeholder image key to avoid foreign destination filenames; proxy rewrites unknown `/destinations/[slug]` to a real 404 before streaming.
+
+### Files added
+
+- `src/server/queries/catalog.ts`
+- `src/lib/trips/filters.ts`
+- `src/lib/trips/searchParams.ts`
+- `src/lib/site-settings.ts`
+- `src/server/actions/currency.ts`
+- `src/types/catalog.ts`
+- `src/components/navigation/CurrencySwitcher.tsx`
+- `src/components/travel/TravelFields.tsx`
+- `src/components/travel/ToursSearchBar.tsx`
+- `src/components/destinations/CountryHero.tsx`
+- `src/components/tours/TripsExplorer.tsx`
+- `src/app/destinations/[country]/page.tsx`
+
+### SQL to run
+
+No new schema SQL. Run `npm run db:seed:content` once more if you want the updated placeholder image path in existing seeded rows (idempotent). Database connection uses the M3 migrations.
+
+### Verification
+
+- `npm run lint`, `npm run typecheck` pass; `npx next build` passes (also verified with an invalid `DATABASE_URL` → build needs no DB). `npm run build`'s `prisma generate` step could not run while the user's VS Code `npm run dev` on port 3000 holds the Prisma engine DLL; direct `npx next build` succeeded.
+- Isolated seeded Postgres 17 + production Next server: **51/51 checks passed** — home DB sections/no foreign data/no empty stats claims, destinations picker, country pages, theme/duration/month/budget filters, price asc/desc/shortest sorts, `/tours` country + `q` (case-insensitive) + combined filters + reload persistence, INR/JPY cookie + `Accept-Language: ja` pricing and JPY budget band, unknown country 404, draft hidden, archived trip disappears, empty DB sections hidden.
+- Headless Chrome: **10/10 passed** — currency toggle writes cookie + shows toast + changes prices + persists on reload; theme filter updates URL/results and survives reload; sort changes URL; search shows `Searching…` during 300 ms debounce then updates URL/results.
+- No remaining references to removed static exports; `tsc` clean.
+
+### Not done / notes
+
+- `/tours/[id]` still uses the old static detail data (including Switzerland fallback) until M5, as required to keep the build green.
+- `PackageCard` keeps a legacy branch for admin `PackagesBrowser` and `SimilarTours` until those modules replace demo data.
+- Pagination UI wasn't exercised with >12 rows (seed has 8 trips); logic uses `pageList()` and slices 12 per page.
+- Existing `packageTrustStrip` marketing copy (“Trusted by Millions / 20M+”) remains until M5/M17 per module instructions.

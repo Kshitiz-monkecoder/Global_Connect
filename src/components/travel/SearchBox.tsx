@@ -1,14 +1,19 @@
 "use client";
 
-import { useState } from "react";
-import { getIcon } from "@/lib/icons";
+import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { features } from "@/config/features";
+import {
+  CountryField,
+  MonthField,
+  TravellersPicker,
+  type CountryOption,
+  type Travellers,
+} from "@/components/travel/TravelFields";
+import { getIcon } from "@/lib/icons";
 
 const Binoculars = getIcon("Binoculars");
 const Hotel = getIcon("Hotel");
-const Search = getIcon("Search");
-const Calendar = getIcon("Calendar");
-const ChevronDown = getIcon("ChevronDown");
 const ArrowRight = getIcon("ArrowRight");
 
 const allTabs = [
@@ -25,8 +30,30 @@ const submitLabel: Record<TabId, string> = {
   hotels: "Search Hotels",
 };
 
-export default function SearchBox() {
+export default function SearchBox({
+  countries,
+  idPrefix = "home-search",
+}: {
+  countries: CountryOption[];
+  idPrefix?: string;
+}) {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState<TabId>("tours");
+  const [country, setCountry] = useState("");
+  const [month, setMonth] = useState("");
+  const [travellers, setTravellers] = useState<Travellers>({
+    adults: 2,
+    children: 0,
+  });
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const params = new URLSearchParams();
+    if (country) params.set("country", country);
+    if (month) params.set("month", month);
+    params.set("travellers", String(travellers.adults + travellers.children));
+    router.push(`/tours?${params.toString()}`);
+  };
 
   return (
     <div className="w-full rounded-2xl border border-white/10 bg-brand-dark-2/85 p-6 shadow-2xl shadow-black/40 backdrop-blur-md sm:p-7">
@@ -38,8 +65,10 @@ export default function SearchBox() {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`relative flex items-center gap-2 pb-4 -mb-4 text-sm font-semibold transition-colors ${
-                isActive ? "text-brand-gold-light" : "text-white/60 hover:text-white/85"
+              className={`relative -mb-4 flex items-center gap-2 pb-4 text-sm font-semibold transition-colors ${
+                isActive
+                  ? "text-brand-gold-light"
+                  : "text-white/60 hover:text-white/85"
               }`}
             >
               <tab.icon size={17} />
@@ -52,54 +81,26 @@ export default function SearchBox() {
         })}
       </div>
 
-      <form onSubmit={(e) => e.preventDefault()} className="mt-5 flex flex-col gap-4">
-        <label className="flex flex-col gap-2">
-          <span className="text-sm font-medium text-white/85">Where to?</span>
-          <span className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3">
-            <input
-              type="text"
-              placeholder="Search destinations"
-              className="w-full bg-transparent text-sm text-white placeholder:text-white/45 focus:outline-none"
-            />
-            <Search size={17} className="shrink-0 text-white/50" />
-          </span>
-        </label>
+      <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-4">
+        <CountryField
+          id={`${idPrefix}-country`}
+          value={country}
+          onChange={setCountry}
+          countries={countries}
+        />
 
-        <div className="grid grid-cols-2 gap-4">
-          <label className="flex flex-col gap-2">
-            <span className="text-sm font-medium text-white/85">Check In</span>
-            <span className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3">
-              <input
-                type="text"
-                placeholder="Select date"
-                className="w-full bg-transparent text-sm text-white placeholder:text-white/45 focus:outline-none"
-              />
-              <Calendar size={16} className="shrink-0 text-white/50" />
-            </span>
-          </label>
-          <label className="flex flex-col gap-2">
-            <span className="text-sm font-medium text-white/85">Check Out</span>
-            <span className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3">
-              <input
-                type="text"
-                placeholder="Select date"
-                className="w-full bg-transparent text-sm text-white placeholder:text-white/45 focus:outline-none"
-              />
-              <Calendar size={16} className="shrink-0 text-white/50" />
-            </span>
-          </label>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <MonthField
+            id={`${idPrefix}-month`}
+            value={month}
+            onChange={setMonth}
+          />
+          <TravellersPicker
+            id={`${idPrefix}-travellers`}
+            value={travellers}
+            onChange={setTravellers}
+          />
         </div>
-
-        <label className="flex flex-col gap-2">
-          <span className="text-sm font-medium text-white/85">Travelers</span>
-          <button
-            type="button"
-            className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-left"
-          >
-            <span className="text-sm text-white">2 Adults &middot; 0 Children</span>
-            <ChevronDown size={16} className="shrink-0 text-white/50" />
-          </button>
-        </label>
 
         <button
           type="submit"

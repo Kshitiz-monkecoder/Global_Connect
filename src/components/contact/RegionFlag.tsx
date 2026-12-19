@@ -28,6 +28,14 @@ export default function RegionFlag({
         </svg>
       );
 
+    case "JP":
+      return (
+        <svg {...common}>
+          <rect width="24" height="16" fill="#ffffff" />
+          <circle cx="12" cy="8" r="4.2" fill="#BC002D" />
+        </svg>
+      );
+
     case "AE":
       return (
         <svg {...common}>
