@@ -49,6 +49,18 @@ export async function getBookingByRefForViewer(
           nationality: true,
         },
       },
+      payments: {
+        orderBy: { paidAt: "desc" },
+        select: {
+          id: true,
+          amount: true,
+          kind: true,
+          method: true,
+          currency: true,
+          reference: true,
+          paidAt: true,
+        },
+      },
       review: {
         select: {
           id: true,
@@ -95,6 +107,15 @@ export async function getBookingByRefForViewer(
       kind: traveller.kind,
       passportNumber: traveller.passportNumber,
       nationality: traveller.nationality,
+    })),
+    payments: booking.payments.map((payment) => ({
+      id: payment.id,
+      amount: payment.amount,
+      kind: payment.kind,
+      method: payment.method,
+      currency: payment.currency,
+      reference: payment.reference,
+      paidAt: payment.paidAt.toISOString(),
     })),
     paymentCount: booking._count.payments,
     review: booking.review,

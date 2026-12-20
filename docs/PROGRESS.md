@@ -584,3 +584,43 @@ None — no schema changes in M12.
 - Authenticated browser interaction with the Departures tab (clicking Add/Bulk/Edit/Delete, preview text, confirm dialogs) was not driven in a real browser session; the server services are integration-tested and all actions call `assertAdmin`.
 - Bulk add rejects ranges longer than 12 months and skips monthly dates that don't exist in a month (e.g. 31 Feb).
 - Realtime updates remain M18.
+
+## M13 — Admin Bookings (list, detail, status, notes, phone bookings)
+
+**Status:** done
+
+### What changed
+
+- **Bookings list `/admin/bookings`** now reads from the database: DB stat cards (total, pending, confirmed, cancelled, and confirmed value shown separately in ₹ and ¥ — never summed), URL-driven `FilterBar` (q on ref/name/email/phone, status, payment status, currency, country, trip, travel-date range, created-date range, departure ID), sortable/paginated `DataTable` (12/page, mobile cards) with row actions, and server **Export CSV** using the same full filter builder (`/api/admin/export?dataset=bookings`). Header has **New booking**.
+- **Booking detail `/admin/bookings/[id]`**: header with status/payment chips, customer card (profile link), trip & departure card with link to admin trip, travellers table incl. passport numbers, price breakdown/total, payments ledger (net paid, balance, payment rows, **Record payment** link to `/admin/payments?booking=<ref>` for M14), internal notes panel (add note via `booking_notes`, newest first with author/time, admin-only), and activity timeline from `audit_logs`.
+- **Status actions** (`BookingStatusActions`): buttons only for `allowedNext` transitions — **Confirm booking**, **Mark completed** (disabled until on/after departure date and enforced server-side via `canTransition`), **Cancel booking** (required reason, releases seats atomically, prompts **Record a refund?** when money was received). Uses `ConfirmDialog` and the `Booking {ref} marked {status}` messages; illegal transitions rejected server-side with `Not allowed: …`.
+- **Move departure** (`MoveDepartureForm`): choose another open future departure for the same trip, seat check + atomic swap of both departure seat counters, optional **Re-price** toggle (default keeps snapshot), audit entry `booking.move_departure`.
+- **New phone/walk-in booking `/admin/bookings/new`** (`NewBookingForm`): find client by email (`findClientByEmail`), **Create client account** via service-role `auth.admin.createUser({ email_confirm: true })` with a random unseen password (reset via Forgot password) and profile upsert, pick trip → open departure with seats, live server pricing via `calculateTotal`, traveller cards, currency, special requests, optional **Mark as Confirmed**, optional initial payment (amount/method/reference). `createAdminBooking` performs the same atomic seat take and server-side price recomputation, stores travellers/payment, derives paymentStatus, audits, and revalidates booking/trip/listing/admin paths.
+- **Cleanup:** removed old demo `BookingsTable.tsx`, `bookingRows`/`bookingTypes`/`bookingStats` data and `BookingRow` type; kept dashboard demo data for M16.
+- Added `formatDateTime` helper and date filters to `FilterBar`; added admin booking messages.
+
+### Files added
+
+- `src/types/admin-bookings.ts`, `src/lib/admin/bookings.ts`
+- `src/server/queries/admin-bookings.ts`, `src/server/services/admin-bookings.ts`, `src/server/actions/admin-bookings.ts`
+- `src/components/admin/bookings/AdminBookingsTable.tsx`, `BookingStatusActions.tsx`, `MoveDepartureForm.tsx`, `BookingNotesPanel.tsx`, `NewBookingForm.tsx`
+- `src/app/admin/bookings/new/page.tsx`, `src/app/admin/bookings/[id]/page.tsx`
+- `src/lib/admin/__tests__/bookings.test.ts`
+- `src/server/domain/__tests__/admin-bookings.service.integration.test.ts`
+
+### SQL to run
+
+None — no schema changes in M13 (uses existing bookings, travellers, payments, booking_notes, audit_logs).
+
+### Verification
+
+- `npm run lint`, `npx tsc --noEmit`, `npm run build` pass (routes `/admin/bookings`, `/admin/bookings/new`, `/admin/bookings/[id]` build). `npm test`: **64 passed**.
+- Local-DB integration suite **4/4 passed**: phone booking creation with server pricing/seats/travellers, optional Confirmed + initial payment; status transitions (confirm, complete only after travel date, cancel releases seats, double-cancel/cancelled-confirm rejected, paid-cancel returns `hadPayments`); move departure swaps both seat counters and re-prices only when requested + insufficient-seat rejection; notes newest-first, detail activity/notes, list filters, client view shows `CONFIRMED`, client lookup found/missing. Test rows cleaned up (DB restored to 8 trips / 0 bookings / 48 departures / 2 profiles / 0 payments / 0 notes).
+- Production-server live check **5/5 passed**: logged-out `/admin/bookings`, filtered query, `/admin/bookings/new`, `/admin/bookings/[id]` all redirect to `/login?next=…`; anonymous bookings CSV export returns 401.
+
+### Not done / notes
+
+- Live creation of a new Supabase Auth user via `createClientAccount` was not exercised against the hosted Supabase project (would create a real auth user); it uses the service-role Admin API with email confirmation and random password, and the UI/service are wired.
+- Authenticated browser clicks (filters, dialogs, status/notes/move forms, new booking form) were not driven; server paths are integration-tested and all actions call `assertAdmin`.
+- Payment recording/refund pages are M14; M13 links to `/admin/payments?booking=<ref>` and prompts after cancellation.
+- Realtime updates remain M18.

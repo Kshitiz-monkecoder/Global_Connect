@@ -10,10 +10,17 @@ import PrintSummaryButton from "@/components/booking/PrintSummaryButton";
 import CancelBookingDialog from "@/components/booking/CancelBookingDialog";
 import ReviewForm from "@/components/booking/ReviewForm";
 import { getIcon } from "@/lib/icons";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
 import { messages } from "@/lib/messages";
+import { PAYMENT_METHOD_LABELS } from "@/lib/admin/payments";
+import { normalizePaymentInstructions } from "@/lib/payments/instructions";
 import { getCurrentUser } from "@/lib/auth/guards";
+import {
+  balanceDue,
+  computeNetPaid,
+} from "@/server/domain/payments";
 import { getBookingByRefForViewer } from "@/server/queries/bookings";
+import { getSiteSetting } from "@/server/queries/catalog";
 import type { BookingView } from "@/types/booking";
 
 const Check = getIcon("Check");
@@ -69,6 +76,16 @@ export default async function BookingConfirmationPage({
     role: user.role,
   });
   if (!booking) notFound();
+
+  const paymentInstructions = normalizePaymentInstructions(
+    await getSiteSetting<unknown>("payment_instructions")
+  );
+  const howToPay =
+    booking.currency === "INR"
+      ? paymentInstructions.INR
+      : paymentInstructions.JPY;
+  const netPaid = computeNetPaid(booking.payments);
+  const remainingBalance = balanceDue(booking.totalAmount, booking.payments);
 
   const status = STATUS_STYLES[booking.status];
   const activeStep = stepIndexFor(booking.status);
@@ -331,6 +348,63 @@ export default async function BookingConfirmationPage({
 
                 <section className="rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6">
                   <h2 className="font-display text-lg font-bold text-ink">
+                    Payments
+                  </h2>
+                  <p className="mt-2 text-sm font-semibold text-ink">
+                    Paid {formatMoney(netPaid, booking.currency)} · Balance{" "}
+                    {formatMoney(remainingBalance, booking.currency)}
+                  </p>
+                  {booking.payments.length === 0 ? (
+                    <p className="mt-3 text-sm text-body">
+                      No payments recorded yet.
+                    </p>
+                  ) : (
+                    <ul className="mt-3 flex flex-col divide-y divide-line border-t border-line">
+                      {booking.payments.map((payment) => (
+                        <li
+                          key={payment.id}
+                          className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm"
+                        >
+                          <div className="min-w-0">
+                            <p className="font-semibold text-ink">
+                              {payment.kind === "PAYMENT" ? "Payment" : "Refund"}{" "}
+                              · {PAYMENT_METHOD_LABELS[payment.method]}
+                            </p>
+                            <p className="text-xs text-body">
+                              {formatDateTime(payment.paidAt)}
+                              {payment.reference
+                                ? ` · ${payment.reference}`
+                                : ""}
+                            </p>
+                          </div>
+                          <span
+                            className={`shrink-0 font-semibold ${
+                              payment.kind === "REFUND"
+                                ? "text-red-600"
+                                : "text-ink"
+                            }`}
+                          >
+                            {payment.kind === "REFUND" ? "−" : ""}
+                            {formatMoney(payment.amount, payment.currency)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {howToPay && (
+                    <div className="mt-4 rounded-xl bg-cream/60 p-4">
+                      <h3 className="text-xs font-semibold uppercase tracking-wide text-body">
+                        How to pay
+                      </h3>
+                      <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-ink">
+                        {howToPay}
+                      </p>
+                    </div>
+                  )}
+                </section>
+
+                <section className="rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6">
+                  <h2 className="font-display text-lg font-bold text-ink">
                     What happens next
                   </h2>
                   <div className="mt-3 flex items-start gap-2.5 rounded-xl bg-cream/60 p-4 text-sm text-body">
@@ -388,6 +462,10 @@ export default async function BookingConfirmationPage({
                     <p className="text-right text-xs text-body">
                       Charged in {booking.currency} · {totalTravellers}{" "}
                       {totalTravellers === 1 ? "traveller" : "travellers"}
+                    </p>
+                    <p className="mt-3 rounded-xl bg-cream/60 px-3 py-2 text-center text-xs font-semibold text-ink">
+                      Paid {formatMoney(netPaid, booking.currency)} · Balance{" "}
+                      {formatMoney(remainingBalance, booking.currency)}
                     </p>
                   </div>
                   <p className="mt-4 rounded-xl bg-cream/60 p-3 text-xs text-body">

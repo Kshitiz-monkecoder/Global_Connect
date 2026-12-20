@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import BookingNotesPanel from "@/components/admin/bookings/BookingNotesPanel";
 import BookingStatusActions from "@/components/admin/bookings/BookingStatusActions";
 import MoveDepartureForm from "@/components/admin/bookings/MoveDepartureForm";
+import RecordRefundDialog from "@/components/admin/payments/RecordRefundDialog";
 import PageHeader from "@/components/admin/kit/PageHeader";
 import StatusChip from "@/components/admin/kit/StatusChip";
 import UserAvatar from "@/components/auth/UserAvatar";
@@ -43,13 +44,17 @@ function activityLabel(action: string): string {
 
 export default async function AdminBookingDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   await requireAdmin();
   const { id } = await params;
+  const query = await searchParams;
   const booking = await getAdminBookingDetail(id);
   if (!booking) notFound();
+  const refundParam = Array.isArray(query.refund) ? query.refund[0] : query.refund;
 
   const travellerCount = booking.adults + booking.children;
   const canMove =
@@ -313,12 +318,23 @@ export default async function AdminBookingDetailPage({
             <h2 className="font-sans text-base font-bold text-slate-900">
               Payments
             </h2>
-            <Link
-              href={`/admin/payments?booking=${booking.bookingRef}`}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
-            >
-              Record payment
-            </Link>
+            <div className="flex flex-wrap items-center gap-2">
+              {booking.netPaid > 0 && (
+                <RecordRefundDialog
+                  bookingId={booking.id}
+                  bookingRef={booking.bookingRef}
+                  currency={booking.currency}
+                  netPaid={booking.netPaid}
+                  autoOpen={refundParam === "1"}
+                />
+              )}
+              <Link
+                href={`/admin/payments?booking=${booking.bookingRef}`}
+                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+              >
+                Record payment
+              </Link>
+            </div>
           </div>
           <div className="mt-3 flex flex-wrap gap-2 text-xs">
             <span className="rounded-full bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-700">

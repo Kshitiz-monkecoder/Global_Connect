@@ -119,6 +119,21 @@ export const messages = {
     paymentSuccess: (amount: string) =>
       `Payment of ${amount} recorded`,
     paymentFailure: () => "Couldn't record payment",
+    paymentCurrencyMismatch: () =>
+      "Payment currency must match the booking currency",
+    paymentPaid: (ref: string) => `Booking ${ref} is now fully paid`,
+    paymentExcess: (amount: string) =>
+      `This is ${amount} more than the balance due.`,
+    paymentFuture: () => "Payment date cannot be in the future",
+    paymentLookupLoading: () => "Finding booking\u2026",
+    paymentBookingNotFound: () => "Booking not found",
+    paymentRefundLoading: () => "Recording refund\u2026",
+    paymentRefundSuccess: (amount: string) =>
+      `Refund of ${amount} recorded`,
+    paymentRefundFailure: () => "Couldn't record refund",
+    paymentRefundExceeds: (amount: string) =>
+      `Refund cannot exceed ${amount}`,
+    paymentReasonRequired: () => "Choose or enter a refund reason",
     bookingCreated: (ref: string) => `Booking ${ref} created`,
     bookingCreating: () => "Creating booking\u2026",
     bookingMoved: (ref: string, date: string) =>

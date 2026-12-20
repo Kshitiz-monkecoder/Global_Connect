@@ -6,6 +6,10 @@ import {
   buildAdminBookingWhere,
   parseAdminBookingListParams,
 } from "@/lib/admin/bookings";
+import {
+  buildAdminPaymentWhere,
+  parseAdminPaymentListParams,
+} from "@/lib/admin/payments";
 import { formatDate, formatMoney } from "@/lib/format";
 import { messages } from "@/lib/messages";
 import { getPrisma } from "@/lib/prisma";
@@ -70,6 +74,57 @@ async function* bookingRows(
         booking.status,
         booking.paymentStatus,
         formatDate(booking.createdAt),
+      ];
+    }
+
+    if (batch.length < 500) break;
+    cursor = batch[batch.length - 1].id;
+  }
+}
+
+async function* paymentRows(
+  where: Prisma.PaymentWhereInput
+): AsyncGenerator<Array<string | number | null>> {
+  let cursor: string | undefined;
+
+  for (;;) {
+    const batch = await getPrisma().payment.findMany({
+      where,
+      orderBy: { paidAt: "desc" },
+      take: 500,
+      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+      select: {
+        id: true,
+        paidAt: true,
+        amount: true,
+        currency: true,
+        kind: true,
+        method: true,
+        reference: true,
+        note: true,
+        booking: {
+          select: { ref: true, contactName: true, contactEmail: true },
+        },
+        recordedBy: { select: { fullName: true, email: true } },
+      },
+    });
+
+    if (batch.length === 0) break;
+
+    for (const payment of batch) {
+      yield [
+        payment.id,
+        formatDate(payment.paidAt),
+        payment.booking.ref,
+        payment.booking.contactName,
+        payment.booking.contactEmail,
+        payment.kind,
+        payment.method,
+        formatMoney(payment.amount, payment.currency),
+        payment.currency,
+        payment.reference ?? "",
+        payment.note ?? "",
+        payment.recordedBy.fullName ?? payment.recordedBy.email ?? "",
       ];
     }
 
@@ -164,6 +219,34 @@ export async function GET(request: NextRequest): Promise<Response> {
       ],
       bookingRows(where),
       "bookings.csv"
+    );
+  }
+
+  if (dataset === "payments") {
+    const raw: Record<string, string> = {};
+    params.forEach((value, key) => {
+      raw[key] = value;
+    });
+    const listParams = parseAdminPaymentListParams(raw);
+    const where = buildAdminPaymentWhere(listParams);
+
+    return createCsvStream(
+      [
+        "Payment ID",
+        "Date",
+        "Booking Ref",
+        "Customer",
+        "Email",
+        "Kind",
+        "Method",
+        "Amount",
+        "Currency",
+        "Reference",
+        "Note",
+        "Recorded By",
+      ],
+      paymentRows(where),
+      "payments.csv"
     );
   }
 

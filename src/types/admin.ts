@@ -25,8 +25,6 @@ export interface AdminBooking {
   image: string;
 }
 
-export type PaymentStatus = "Paid" | "Pending" | "Failed";
-
 export interface EnquiryStat {
   id: string;
   label: string;
@@ -90,56 +88,6 @@ export interface TransferPackageStat {
   transfers: number;
   revenue: string;
   status: string;
-}
-
-export type PaymentMethod = "UPI" | "Cards" | "Net Banking" | "Wallet";
-export type PaymentRecordStatus =
-  | "Completed"
-  | "Pending"
-  | "Failed"
-  | "Refunded";
-
-/** A segment in the Payment Methods donut. */
-export interface PaymentMethodSlice {
-  label: string;
-  percent: number;
-  amount: string;
-  color: string;
-}
-
-/** A reason in the Top Refund Reasons donut. */
-export interface RefundReason {
-  label: string;
-  percent: number;
-  color: string;
-}
-
-/** A row in the Recent Refunds list. */
-export interface RefundItem {
-  id: string;
-  date: string;
-  method: string;
-  amount: string;
-}
-
-/** The Payment Summary side panel. */
-export interface PaymentSummaryData {
-  totalCollected: string;
-  change: string;
-  direction: TrendDirection;
-  breakdown: { label: string; value: string }[];
-}
-
-/** A transaction row in the admin Payments page. */
-export interface AdminPayment {
-  id: string;
-  bookingId: string;
-  userName: string;
-  userPhone: string;
-  amount: string;
-  method: PaymentMethod;
-  status: PaymentRecordStatus;
-  dateTime: string;
 }
 
 export type PlatformRole = "Customer" | "Agent" | "Manager";

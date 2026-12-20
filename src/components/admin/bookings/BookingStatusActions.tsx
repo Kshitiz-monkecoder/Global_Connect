@@ -67,12 +67,12 @@ export default function BookingStatusActions({
     const refund = await confirm({
       title: "Record a refund?",
       description:
-        "Payments were received for this booking. Open the payments page to record a refund?",
+        "Payments were received for this booking. Open the refund dialog now?",
       confirmLabel: "Record a refund",
       cancelLabel: "Not now",
     });
     if (refund) {
-      router.push(`/admin/payments?booking=${bookingRef}`);
+      router.push(`/admin/bookings/${bookingId}?refund=1`);
     }
   };
 

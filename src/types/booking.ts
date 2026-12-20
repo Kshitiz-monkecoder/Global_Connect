@@ -40,6 +40,16 @@ export interface CheckoutData {
   contact: CheckoutContactDefaults;
 }
 
+export interface BookingPaymentView {
+  id: string;
+  amount: number;
+  kind: "PAYMENT" | "REFUND";
+  method: "CASH" | "UPI" | "BANK_TRANSFER" | "CARD" | "OTHER";
+  currency: Currency;
+  reference: string | null;
+  paidAt: string;
+}
+
 export interface BookingTravellerView {
   id: string;
   fullName: string;
@@ -81,6 +91,7 @@ export interface BookingView {
     countryName: string;
   };
   travellers: BookingTravellerView[];
+  payments: BookingPaymentView[];
   paymentCount: number;
   review: BookingReviewView | null;
 }
