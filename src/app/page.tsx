@@ -7,16 +7,12 @@ import FaqSection from "@/components/sections/FaqSection";
 import ContactSection from "@/components/sections/ContactSection";
 import Footer from "@/components/layout/Footer";
 import { getDisplayCurrency } from "@/lib/currency";
-import {
-  normalizeHeroSettings,
-  normalizeSiteStats,
-} from "@/lib/site-settings";
+import { getSiteSettings } from "@/server/queries/site-settings";
 import {
   getActiveCountries,
   getActiveOffers,
   getFaqs,
   getFeaturedTrips,
-  getSiteSetting,
   getThemesWithCounts,
 } from "@/server/queries/catalog";
 
@@ -30,8 +26,7 @@ export default async function Home() {
     offers,
     faqs,
     themes,
-    heroRaw,
-    statsRaw,
+    settings,
   ] = await Promise.all([
     getActiveCountries(currency),
     getFeaturedTrips(6, currency),
@@ -39,12 +34,10 @@ export default async function Home() {
     getActiveOffers("OFFER", currency),
     getFaqs(),
     getThemesWithCounts(),
-    getSiteSetting<unknown>("hero"),
-    getSiteSetting<unknown>("stats"),
+    getSiteSettings(),
   ]);
 
-  const hero = normalizeHeroSettings(heroRaw);
-  const stats = normalizeSiteStats(statsRaw);
+  const { hero, stats } = settings;
   const countryOptions = countries.map((country) => ({
     slug: country.slug,
     name: country.name,
@@ -57,7 +50,7 @@ export default async function Home() {
 
         <section className="bg-cream py-14">
           <Container>
-            <TrustBar />
+            <TrustBar points={settings.trustBar} />
           </Container>
         </section>
 
@@ -69,7 +62,7 @@ export default async function Home() {
         />
         <TravelOffers offers={offers} />
         <FaqSection faqs={faqs} />
-        <ContactSection />
+        <ContactSection contact={settings.contact} social={settings.social} />
       </main>
       <Footer />
     </>

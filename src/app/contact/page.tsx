@@ -10,6 +10,7 @@ import CountrySupport from "@/components/contact/CountrySupport";
 import HelpStats from "@/components/contact/HelpStats";
 import UrgentHelp from "@/components/contact/UrgentHelp";
 import { getIcon } from "@/lib/icons";
+import { getSiteSettings } from "@/server/queries/site-settings";
 
 const ChevronRight = getIcon("ChevronRight");
 
@@ -19,7 +20,8 @@ export const metadata: Metadata = {
     "Live assistance, anytime, anywhere. Connect with Global Connect travel experts 24x7 by live chat, phone or WhatsApp.",
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const settings = await getSiteSettings();
   return (
     <>
       <Header />
@@ -41,9 +43,9 @@ export default function ContactPage() {
         <ContactHero />
         <HelpTopics />
         <ContactForm />
-        <CountrySupport />
+        <CountrySupport contact={settings.contact} />
         <HelpStats />
-        <UrgentHelp />
+        <UrgentHelp phone={settings.contact.phone} hours={settings.contact.hours} />
       </main>
 
       <Footer />

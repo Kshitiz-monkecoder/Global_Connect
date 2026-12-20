@@ -5,7 +5,10 @@ import { useRouter } from "next/navigation";
 import type { WhyBookPoint } from "@/types/travel";
 import { MONTHS } from "@/lib/trips/filters";
 import { getIcon } from "@/lib/icons";
-import { siteConfig } from "@/data/site";
+import {
+  defaultContactSettings,
+  type ContactSettings,
+} from "@/lib/site-settings";
 
 const MapPin = getIcon("MapPin");
 const Calendar = getIcon("Calendar");
@@ -17,9 +20,11 @@ const ChevronDown = getIcon("ChevronDown");
 export default function PackageSidebar({
   breadcrumbLabel,
   whyBookPoints,
+  contact = defaultContactSettings,
 }: {
   breadcrumbLabel: string;
   whyBookPoints: WhyBookPoint[];
+  contact?: ContactSettings;
 }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
@@ -126,10 +131,19 @@ export default function PackageSidebar({
             <Phone size={16} />
           </span>
           <div>
-            <a href={`tel:${siteConfig.phone}`} className="block text-base font-bold text-ink">
-              {siteConfig.phone}
-            </a>
-            <p className="text-xs text-body">{siteConfig.hours}</p>
+            {contact.phone ? (
+              <a
+                href={`tel:${contact.phone.replace(/[^0-9+]/g, "")}`}
+                className="block text-base font-bold text-ink"
+              >
+                {contact.phone}
+              </a>
+            ) : (
+              <span className="block text-base font-bold text-ink">
+                Contact our team
+              </span>
+            )}
+            {contact.hours && <p className="text-xs text-body">{contact.hours}</p>}
           </div>
         </div>
 

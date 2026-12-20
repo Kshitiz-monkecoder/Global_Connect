@@ -5,8 +5,6 @@ import { getIcon } from "@/lib/icons";
 const Phone = getIcon("Phone");
 const Check = getIcon("Check");
 
-const URGENT_PHONE = "+91 98765 43210";
-
 function TravelWatermark() {
   return (
     <svg
@@ -28,7 +26,13 @@ function TravelWatermark() {
   );
 }
 
-export default function UrgentHelp() {
+export default function UrgentHelp({
+  phone,
+  hours,
+}: {
+  phone: string;
+  hours?: string;
+}) {
   return (
     <section className="relative overflow-hidden bg-white py-16">
       <TravelWatermark />
@@ -49,14 +53,20 @@ export default function UrgentHelp() {
               <Phone size={24} />
             </span>
             <span>
-              <a
-                href={`tel:${URGENT_PHONE.replace(/\s/g, "")}`}
-                className="block font-display text-2xl font-bold text-ink"
-              >
-                {URGENT_PHONE}
-              </a>
+              {phone ? (
+                <a
+                  href={`tel:${phone.replace(/[^0-9+]/g, "")}`}
+                  className="block font-display text-2xl font-bold text-ink"
+                >
+                  {phone}
+                </a>
+              ) : (
+                <span className="block font-display text-2xl font-bold text-ink">
+                  Contact our team
+                </span>
+              )}
               <span className="mt-0.5 block text-sm text-body">
-                Available 24x7
+                {hours || "Available 24x7"}
               </span>
             </span>
           </div>

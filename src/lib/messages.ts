@@ -161,6 +161,15 @@ export const messages = {
     reviewHidden: () => "Review hidden",
     reviewRestored: () => "Review restored to pending",
   },
+  content: {
+    loading: () => "Saving content\u2026",
+    saved: () => "Content saved",
+    offerSaved: () => "Offer saved",
+    offerDeleted: () => "Offer deleted",
+    faqSaved: () => "FAQ saved",
+    faqDeleted: () => "FAQ deleted",
+    reordered: () => "Order updated",
+  },
   upload: {
     loading: () => "Uploading image\u2026",
     success: () => "Image uploaded",

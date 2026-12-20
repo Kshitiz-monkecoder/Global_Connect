@@ -1,0 +1,66 @@
+import "server-only";
+import { isDatabaseConfigured } from "@/lib/env";
+import { getPrisma } from "@/lib/prisma";
+import {
+  defaultSiteSettings,
+  normalizeAnnouncement,
+  normalizeContactSettings,
+  normalizeCurrencySettings,
+  normalizeFxSettings,
+  normalizeHeroSettings,
+  normalizeLegalSettings,
+  normalizePaymentInstructions,
+  normalizeSiteStats,
+  normalizeSocialLinks,
+  normalizeTrustBar,
+  type SiteSettings,
+} from "@/lib/site-settings";
+
+const SETTING_KEYS = [
+  "hero",
+  "stats",
+  "trustBar",
+  "contact",
+  "social",
+  "announcement",
+  "fx",
+  "currency",
+  "payment_instructions",
+  "legal",
+] as const;
+
+export async function getSiteSettings(): Promise<SiteSettings> {
+  if (!isDatabaseConfigured()) return defaultSiteSettings;
+
+  try {
+    const rows = await getPrisma().siteSetting.findMany({
+      where: { key: { in: [...SETTING_KEYS] } },
+      select: { key: true, value: true },
+    });
+    const map = new Map(rows.map((row) => [row.key, row.value]));
+    const announcement = normalizeAnnouncement(map.get("announcement"));
+    if (
+      announcement.active &&
+      announcement.expiresAt &&
+      new Date(announcement.expiresAt).getTime() <= Date.now()
+    ) {
+      announcement.active = false;
+    }
+    return {
+      hero: normalizeHeroSettings(map.get("hero")),
+      stats: normalizeSiteStats(map.get("stats")),
+      trustBar: normalizeTrustBar(map.get("trustBar")),
+      contact: normalizeContactSettings(map.get("contact")),
+      social: normalizeSocialLinks(map.get("social")),
+      announcement,
+      fx: normalizeFxSettings(map.get("fx")),
+      currency: normalizeCurrencySettings(map.get("currency")),
+      paymentInstructions: normalizePaymentInstructions(
+        map.get("payment_instructions")
+      ),
+      legal: normalizeLegalSettings(map.get("legal")),
+    };
+  } catch {
+    return defaultSiteSettings;
+  }
+}

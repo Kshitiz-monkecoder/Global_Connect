@@ -25,7 +25,15 @@ const accountLinks = [
   { label: "Wishlist", href: "/account/wishlist" },
 ];
 
-export default function MobileMenu({ links }: { links: NavLink[] }) {
+export default function MobileMenu({
+  links,
+  phone,
+  showSwitcher = true,
+}: {
+  links: NavLink[];
+  phone?: string;
+  showSwitcher?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const { user, profile, role, loading } = useAuth();
@@ -113,20 +121,24 @@ export default function MobileMenu({ links }: { links: NavLink[] }) {
             )}
 
             <div className="mt-auto flex flex-col gap-4 border-t border-white/10 pt-6">
-              <a
-                href="tel:+1234567890"
-                className="flex items-center gap-2 text-sm text-white/80"
-              >
-                <Phone size={16} />
-                +1 234 567 890
-              </a>
+              {phone && (
+                <a
+                  href={`tel:${phone.replace(/[^0-9+]/g, "")}`}
+                  className="flex items-center gap-2 text-sm text-white/80"
+                >
+                  <Phone size={16} />
+                  {phone}
+                </a>
+              )}
 
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-xs font-semibold uppercase tracking-wide text-white/50">
-                  Currency
-                </span>
-                <CurrencySwitcher onSelect={() => setOpen(false)} />
-              </div>
+              {showSwitcher && (
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-white/50">
+                    Currency
+                  </span>
+                  <CurrencySwitcher onSelect={() => setOpen(false)} />
+                </div>
+              )}
 
               {!loading && user && (
                 <div className="flex items-center gap-3">

@@ -2,18 +2,21 @@ import Link from "next/link";
 import Container from "@/components/layout/Container";
 import SocialLinks from "@/components/ui/SocialLinks";
 import NewsletterForm from "@/components/newsletter/NewsletterForm";
-import { footerColumns, paymentMethods, siteConfig } from "@/data/site";
+import { footerColumns, paymentMethods } from "@/data/site";
 import { getDisplayCurrency } from "@/lib/currency";
 import { getActiveCountries, getTopTrips } from "@/server/queries/catalog";
+import { getSiteSettings } from "@/server/queries/site-settings";
 
 export default async function Footer() {
   const currency = await getDisplayCurrency();
   const popularTours = footerColumns[1];
-  const [countries, topTrips] = await Promise.all([
+  const [countries, topTrips, settings] = await Promise.all([
     getActiveCountries(currency),
     getTopTrips(3, currency),
+    getSiteSettings(),
   ]);
   const year = new Date().getFullYear();
+  const { contact, social } = settings;
 
   const destinationLinks = [
     ...countries.slice(0, 2).map((country) => ({
@@ -38,20 +41,47 @@ export default async function Footer() {
               </svg>
               <span className="flex flex-col leading-none">
                 <span className="whitespace-nowrap font-sans text-lg font-bold tracking-wide">
-                  GLOBAL CONNECT
+                  {contact.name.toUpperCase()}
                 </span>
                 <span className="mt-0.5 text-[9px] font-medium uppercase tracking-[0.25em] text-white/60">
-                  Explore Beyond Limits
+                  {contact.tagline || settings.hero.eyebrow}
                 </span>
               </span>
             </span>
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/65">
-              Global Connect is a boutique travel company crafting handpicked
+              {contact.name} is a boutique travel company crafting handpicked
               journeys across India and Japan, one trip at a time.
             </p>
 
+            {(contact.phone || contact.email || contact.address || contact.hours) && (
+              <ul className="mt-5 flex flex-col gap-1.5 text-sm text-white/65">
+                {contact.phone && (
+                  <li>
+                    <a
+                      href={`tel:${contact.phone.replace(/[^0-9+]/g, "")}`}
+                      className="transition-colors hover:text-brand-gold-light"
+                    >
+                      {contact.phone}
+                    </a>
+                  </li>
+                )}
+                {contact.email && (
+                  <li>
+                    <a
+                      href={`mailto:${contact.email}`}
+                      className="transition-colors hover:text-brand-gold-light"
+                    >
+                      {contact.email}
+                    </a>
+                  </li>
+                )}
+                {contact.address && <li>{contact.address}</li>}
+                {contact.hours && <li>{contact.hours}</li>}
+              </ul>
+            )}
+
             <div className="mt-6">
-              <SocialLinks variant="dark" />
+              <SocialLinks links={social} variant="dark" />
             </div>
 
             <div className="mt-6">
@@ -127,14 +157,17 @@ export default async function Footer() {
       <div className="border-t border-white/10">
         <Container className="flex flex-col items-center justify-between gap-3 py-5 text-xs text-white/55 sm:flex-row">
           <p>
-            &copy; {year} {siteConfig.name} Pvt. Ltd. All Rights Reserved.
+            &copy; {year} {contact.name} Pvt. Ltd. All Rights Reserved.
           </p>
-          <div className="flex items-center gap-5">
+          <div className="flex flex-wrap items-center justify-center gap-5">
             <Link href="/sitemap" className="hover:text-brand-gold-light">
               Sitemap
             </Link>
             <Link href="/careers" className="hover:text-brand-gold-light">
               Careers
+            </Link>
+            <Link href="/cancellation" className="hover:text-brand-gold-light">
+              Cancellation policy
             </Link>
           </div>
         </Container>

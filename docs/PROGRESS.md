@@ -701,3 +701,42 @@ None — no schema changes in M15.
 - Live disable/enable against the hosted Supabase Auth API and authenticated browser interactions (detail drawer, dialogs, status/notes forms, review moderation clicks) were not exercised; server paths are integration-tested up to the auth boundary and all actions call `assertAdmin`. Disabled users are rejected by guards on their next request (`isActive` check).
 - Enquiry internal notes reuse the existing `enquiries.admin_notes` column rather than a separate notes table.
 - Realtime updates remain M18.
+
+## M16 — Admin Dashboard (real, live numbers)
+
+**Status:** done
+
+### What changed
+
+- **Dashboard rewritten** (`/admin/page.tsx`) with DB-backed data via `$queryRaw` aggregates in `src/server/queries/dashboard.ts` (all date bucketing in **Asia/Kolkata**, `date_trunc` day/week, no N+1, loaded with `Promise.all`).
+- **Range control** (`?range=7d|30d|90d|year|custom`, custom `from`/`to` dates) and **currency view** (`?currency=INR|JPY`): all money cards/charts/panels show one currency at a time, never mixed; optional approximate combined-in-₹ figure using `SiteSetting fx` (clearly labelled approximate).
+- **Stat cards** with change vs the previous equal period and sparklines from daily/weekly buckets: Bookings, Confirmed revenue (net payments), Pending bookings, Outstanding dues, New enquiries, Average booking value. All hardcoded dashboard numbers/copy (“16.8% more bookings this week”, fake “This Week” buttons) removed.
+- **Charts:** dynamic dual-axis Bookings + net revenue over time (day buckets for ≤45 days, weekly for longer ranges), Bookings by status donut (Pending/Confirmed/Completed/Cancelled), Bookings by country donut (India vs Japan).
+- **Panels:** Recent bookings (5, links to booking detail), Needs attention (pending >24h, departures within 14 days with unpaid balances, trips with no open departures, departures with ≤3 seats left), Enquiries overview (New/In progress/Resolved counts + recent 5), Top trips by bookings, Recent admin activity from `audit_logs`.
+- **Empty states:** zero-data ranges show friendly messages/zeros and no `NaN`; charts/stat cards/tables all guard empty arrays.
+- **Cleanup:** retired obsolete dashboard demo components (`BookingRevenueChart`, `RankedTable`, `RecentBookings`, `EnquiriesOverview`, `FlagIcon`) and their demo data exports.
+
+### Files added
+
+- `src/lib/admin/dashboard.ts`, `src/types/admin-dashboard.ts`
+- `src/server/queries/dashboard.ts`
+- `src/components/admin/dashboard/DashboardControls.tsx`, `DashboardStatCard.tsx`, `DashboardTrendChart.tsx`
+- `src/lib/admin/__tests__/dashboard.test.ts`
+- `src/server/domain/__tests__/dashboard.integration.test.ts`
+
+### SQL to run
+
+None — no schema changes in M16.
+
+### Verification
+
+- `npm run lint`, `npx tsc --noEmit`, `npm run build` pass; `npm test`: **82 passed**.
+- Unit tests cover Kolkata date boundary/range resolution (7d/30d/90d/year/custom, previous period, daily/weekly buckets) and invalid params.
+- Local-DB integration suite **2/2 passed**: empty range returns zeroed cards with no `NaN`; seeded temporary bookings/payments/enquiry/trip/audit reflect in all 6 stat cards, trend series, status/country slices, recent bookings, top trips, activity, and all four attention groups; JPY view does not include INR amounts; 7d range changes period and buckets. Temp data cleaned up (8 trips / 0 bookings / 48 departures / 2 profiles / 0 payments / 0 enquiries / 0 audit logs).
+- Production-server live check **3/3 passed**: logged-out `/admin` and range/currency query variants redirect to `/login?next=…`.
+
+### Not done / notes
+
+- Authenticated browser interactions (range/currency switching, charts, cards) were not driven; dashboard queries are integration-tested and the page is server-rendered per request with existing admin skeletons.
+- Old `/admin/hotels` and `/admin/transfers` demo pages remain behind their flags (M23/M19).
+- Realtime live refresh remains M18.

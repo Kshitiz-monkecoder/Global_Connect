@@ -7,6 +7,8 @@ import { ConfirmProvider } from "@/components/feedback/ConfirmDialog";
 import { ToastProvider } from "@/components/feedback/ToastProvider";
 import { getDisplayCurrency } from "@/lib/currency";
 import { getWishlistIdsForCurrentUser } from "@/server/queries/account";
+import { getSiteSettings } from "@/server/queries/site-settings";
+import AnnouncementBanner from "@/components/content/AnnouncementBanner";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -36,9 +38,10 @@ export const metadata: Metadata = {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const [currency, wishlistIds] = await Promise.all([
+  const [currency, wishlistIds, settings] = await Promise.all([
     getDisplayCurrency(),
     getWishlistIdsForCurrentUser(),
+    getSiteSettings(),
   ]);
 
   return (
@@ -47,6 +50,7 @@ export default async function RootLayout({
       className={`${jakarta.variable} ${poppins.variable} ${script.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-cream text-ink font-sans">
+        <AnnouncementBanner announcement={settings.announcement} />
         <CurrencyProvider initialCurrency={currency}>
           <AuthProvider>
             <ToastProvider>

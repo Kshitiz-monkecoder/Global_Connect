@@ -1,7 +1,6 @@
 import {
   AuthFeature,
   ContactFeature,
-  CountrySupport,
   Experience,
   ExperienceTypeFilter,
   FooterLinkGroup,
@@ -18,16 +17,6 @@ import {
 } from "@/types/travel";
 import { tourImages } from "@/data/tourImages";
 import { features } from "@/config/features";
-
-export const siteConfig = {
-  name: "Global Connect",
-  tagline: "Explore Beyond Limits",
-  phone: "+1 234 567 890",
-  email: "info@globalconnect.com",
-  supportEmail: "support@globalconnect.com",
-  address: "Global Connect Holidays Pvt. Ltd., B-120, Sector 63, Noida, Uttar Pradesh - 201301, India",
-  hours: "Mon - Sat | 9:30 AM - 6:30 PM",
-};
 
 const allNavLinks: NavLink[] = [
   { label: "Home", href: "/" },
@@ -156,37 +145,6 @@ export const helpTopics: HelpTopic[] = [
     icon: "MessageSquare",
     accent: "#dc2626",
     soft: "#fdeaea",
-  },
-];
-
-export const countrySupport: CountrySupport[] = [
-  {
-    id: "india",
-    country: "India",
-    code: "IN",
-    live: true,
-    description: "Our experts are online and ready to help you.",
-    options: [
-      { id: "chat", title: "Live Chat", detail: "Chat instantly", icon: "MessageSquare" },
-      { id: "call", title: "Call Us", detail: "+91 98765 43210", icon: "Phone" },
-      { id: "whatsapp", title: "WhatsApp", detail: "Chat on WhatsApp", icon: "WhatsApp" },
-    ],
-    action: "Connect Now",
-    accent: "#0e7a3c",
-  },
-  {
-    id: "japan",
-    country: "Japan",
-    code: "JP",
-    live: true,
-    description: "Our experts are online and ready to help you.",
-    options: [
-      { id: "chat", title: "Live Chat", detail: "Chat instantly", icon: "MessageSquare" },
-      { id: "call", title: "Call Us", detail: "+81 3 1234 5678", icon: "Phone" },
-      { id: "email", title: "Email Us", detail: siteConfig.supportEmail, icon: "Mail" },
-    ],
-    action: "Connect Now",
-    accent: "#bc002d",
   },
 ];
 
@@ -660,10 +618,6 @@ export const packageTrustStrip: PackageTrustPoint[] = [
 ];
 
 export const underConstructionPages: Record<string, UnderConstructionPage> = {
-  "/about": {
-    title: "About Us",
-    joke: "Our story is still being written. The copywriter went on a research trip to Bali in March and we have not heard from him since.",
-  },
   "/blog": {
     title: "Travel Blog",
     joke: "Our blog is under construction. The first post was going to be about how to stay calm while a blog is under construction.",
@@ -671,18 +625,6 @@ export const underConstructionPages: Record<string, UnderConstructionPage> = {
   "/visas": {
     title: "Visas",
     joke: "This section is stuck in customs. The paperwork has been submitted and will apparently clear in five to seven working days, which is more than we can promise for your actual visa.",
-  },
-  "/terms": {
-    title: "Terms & Conditions",
-    joke: "Our terms are still with legal. The short version: be kind to the locals, do not feed the monkeys, and we cannot be held responsible for the weather.",
-  },
-  "/privacy": {
-    title: "Privacy Policy",
-    joke: "Our privacy policy is being drafted. We can confirm we do not sell your data, mostly because we have not worked out how to collect it yet.",
-  },
-  "/faq": {
-    title: "Help Centre",
-    joke: "This page is under construction. Fittingly, the most frequently asked question right now is where the FAQ page went.",
   },
   "/careers": {
     title: "Careers",
@@ -694,10 +636,3 @@ export const underConstructionPages: Record<string, UnderConstructionPage> = {
   },
 };
 
-export const socialLinks = [
-  { id: "instagram", icon: "Instagram", href: "#", color: "#E1306C" },
-  { id: "facebook", icon: "Facebook", href: "#", color: "#1877F2" },
-  { id: "youtube", icon: "Youtube", href: "#", color: "#FF0000" },
-  { id: "twitter", icon: "Twitter", href: "#", color: "#1DA1F2" },
-  { id: "linkedin", icon: "Linkedin", href: "#", color: "#0A66C2" },
-];

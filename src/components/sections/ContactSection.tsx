@@ -5,32 +5,15 @@ import Container from "@/components/layout/Container";
 import Button from "@/components/ui/Button";
 import SocialLinks from "@/components/ui/SocialLinks";
 import NewsletterForm from "@/components/newsletter/NewsletterForm";
-import { siteConfig, footerColumns } from "@/data/site";
+import { footerColumns } from "@/data/site";
 import { getIcon } from "@/lib/icons";
+import type { ContactSettings, SocialLinkSetting } from "@/lib/site-settings";
 
 const Phone = getIcon("Phone");
 const Mail = getIcon("Mail");
 const MapPin = getIcon("MapPin");
 const Headphones = getIcon("Headphones");
 const Send = getIcon("Send");
-
-const contactBlocks = [
-  {
-    icon: Phone,
-    title: "Call Us",
-    lines: [siteConfig.phone, siteConfig.hours],
-  },
-  {
-    icon: Mail,
-    title: "Email Us",
-    lines: [siteConfig.email, siteConfig.supportEmail],
-  },
-  {
-    icon: MapPin,
-    title: "Visit Us",
-    lines: [siteConfig.address],
-  },
-];
 
 /** Faint decorative mountain / lake / boat watermark, matching the reference. */
 function ContactWatermark() {
@@ -58,8 +41,31 @@ function ContactWatermark() {
   );
 }
 
-export default function ContactSection() {
+export default function ContactSection({
+  contact,
+  social,
+}: {
+  contact: ContactSettings;
+  social: SocialLinkSetting[];
+}) {
   const quickLinks = footerColumns[0];
+  const contactBlocks = [
+    {
+      icon: Phone,
+      title: "Call Us",
+      lines: [contact.phone, contact.whatsapp ? `WhatsApp: ${contact.whatsapp}` : "", contact.hours].filter(Boolean),
+    },
+    {
+      icon: Mail,
+      title: "Email Us",
+      lines: [contact.email, contact.supportEmail].filter(Boolean),
+    },
+    {
+      icon: MapPin,
+      title: "Visit Us",
+      lines: [contact.address].filter(Boolean),
+    },
+  ];
 
   return (
     <section className="relative overflow-hidden bg-mist py-16">
@@ -106,8 +112,8 @@ export default function ContactSection() {
                   <h3 className="font-display text-base font-semibold text-ink">
                     {block.title}
                   </h3>
-                  {block.lines.map((line) => (
-                    <p key={line} className="mt-0.5 text-sm text-body">
+                  {block.lines.map((line, index) => (
+                    <p key={`${line}-${index}`} className="mt-0.5 text-sm text-body">
                       {line}
                     </p>
                   ))}
@@ -152,7 +158,7 @@ export default function ContactSection() {
                 Follow Us
               </h3>
               <div className="mt-3">
-                <SocialLinks variant="light" />
+                <SocialLinks links={social} variant="light" />
               </div>
             </div>
           </div>

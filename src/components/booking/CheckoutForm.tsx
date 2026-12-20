@@ -621,7 +621,15 @@ export default function CheckoutForm({ data }: { data: CheckoutData }) {
                   target="_blank"
                   className="font-semibold text-tours-purple hover:underline"
                 >
-                  Terms and Cancellation policy
+                  Terms
+                </Link>{" "}
+                and{" "}
+                <Link
+                  href="/cancellation"
+                  target="_blank"
+                  className="font-semibold text-tours-purple hover:underline"
+                >
+                  Cancellation policy
                 </Link>
               </span>
             </label>

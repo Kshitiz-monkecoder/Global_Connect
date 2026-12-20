@@ -14,12 +14,11 @@ import {
   packageTrustStrip,
 } from "@/data/site";
 import { getDisplayCurrency } from "@/lib/currency";
-import { normalizeSiteStats } from "@/lib/site-settings";
 import { parseTripSearchParams } from "@/lib/trips/searchParams";
+import { getSiteSettings } from "@/server/queries/site-settings";
 import type { WhyBookPoint } from "@/types/travel";
 import {
   getActiveCountries,
-  getSiteSetting,
   getThemesWithCounts,
   getTrips,
 } from "@/server/queries/catalog";
@@ -38,7 +37,7 @@ export default async function ToursPage({
   const search = parseTripSearchParams(await searchParams);
   const currency = await getDisplayCurrency();
 
-  const [result, themes, countries, statsRaw] = await Promise.all([
+  const [result, themes, countries, settings] = await Promise.all([
     getTrips({
       currency,
       country: search.country,
@@ -53,10 +52,10 @@ export default async function ToursPage({
     }),
     getThemesWithCounts(),
     getActiveCountries(currency),
-    getSiteSetting<unknown>("stats"),
+    getSiteSettings(),
   ]);
 
-  const stats = normalizeSiteStats(statsRaw);
+  const stats = settings.stats;
   const whyBookPoints: WhyBookPoint[] = [
     ...(stats.topRated
       ? [
@@ -117,6 +116,7 @@ export default async function ToursPage({
                 <PackageSidebar
                   breadcrumbLabel={defaultPackagePageContent.breadcrumbLabel}
                   whyBookPoints={whyBookPoints}
+                  contact={settings.contact}
                 />
               }
             />

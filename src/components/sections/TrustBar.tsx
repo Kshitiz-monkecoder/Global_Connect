@@ -1,11 +1,15 @@
-import { trustPoints } from "@/data/site";
 import { getIcon } from "@/lib/icons";
+import { defaultTrustBar, type TrustBarSetting } from "@/lib/site-settings";
 
-export default function TrustBar() {
+export default function TrustBar({
+  points = defaultTrustBar,
+}: {
+  points?: TrustBarSetting[];
+}) {
   return (
     <div className="w-full">
       <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6 lg:divide-x lg:divide-line">
-        {trustPoints.map((point) => {
+        {points.map((point) => {
           const Icon = getIcon(point.icon);
           return (
             <div key={point.id} className="flex items-start gap-4 lg:pl-6 lg:first:pl-0">
