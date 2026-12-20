@@ -14,6 +14,7 @@ import {
 import { formatDate, formatDuration } from "@/lib/format";
 import { getIcon } from "@/lib/icons";
 import { messages } from "@/lib/messages";
+import { useRealtimeTable } from "@/lib/realtime/useRealtime";
 import { calculateTotal } from "@/server/domain/pricing";
 import type { TourDeparture, TourDetail } from "@/types/travel";
 
@@ -56,9 +57,98 @@ export default function TourBookingCard({
   const router = useRouter();
   const toast = useToast();
   const noticeShownRef = useRef(false);
+  const refreshTimer = useRef<number | null>(null);
+
+  const scheduleRefresh = () => {
+    if (refreshTimer.current !== null) {
+      window.clearTimeout(refreshTimer.current);
+    }
+    refreshTimer.current = window.setTimeout(() => {
+      refreshTimer.current = null;
+      router.refresh();
+    }, 400);
+  };
+
+  useEffect(
+    () => () => {
+      if (refreshTimer.current !== null) {
+        window.clearTimeout(refreshTimer.current);
+        refreshTimer.current = null;
+      }
+    },
+    []
+  );
 
   const [now, setNow] = useState(() => Date.now());
-  const departures = detail.departures;
+  const [seatOverrides, setSeatOverrides] = useState<Record<string, number>>(
+    {}
+  );
+  const [unavailable, setUnavailable] = useState(false);
+
+  useRealtimeTable<{
+    id?: string;
+    seats_total?: number;
+    seats_booked?: number;
+    status?: string;
+  }>({
+    table: "departures",
+    filter: `trip_id=eq.${detail.id}`,
+    events: ["INSERT", "UPDATE", "DELETE"],
+    onEvent: (change) => {
+      const row = change.new;
+      if (
+        change.eventType === "UPDATE" &&
+        row.id &&
+        typeof row.seats_total === "number" &&
+        typeof row.seats_booked === "number"
+      ) {
+        const left =
+          row.status && row.status !== "OPEN"
+            ? 0
+            : Math.max(0, row.seats_total - row.seats_booked);
+        setSeatOverrides((prev) =>
+          prev[row.id!] === left ? prev : { ...prev, [row.id!]: left }
+        );
+        if (row.status && row.status !== "OPEN") scheduleRefresh();
+      } else {
+        scheduleRefresh();
+      }
+    },
+  });
+
+  useRealtimeTable<{ status?: string }>({
+    table: "trips",
+    filter: `id=eq.${detail.id}`,
+    events: ["UPDATE", "DELETE"],
+    onEvent: (change) => {
+      if (
+        change.eventType === "DELETE" ||
+        (typeof change.new.status === "string" &&
+          change.new.status !== "PUBLISHED")
+      ) {
+        setUnavailable(true);
+        return;
+      }
+      scheduleRefresh();
+    },
+  });
+
+  useRealtimeTable({
+    table: "trip_prices",
+    filter: `trip_id=eq.${detail.id}`,
+    events: ["INSERT", "UPDATE", "DELETE"],
+    onEvent: () => scheduleRefresh(),
+  });
+
+  const departures = detail.departures.map((departure) => {
+    const override = seatOverrides[departure.id];
+    if (override === undefined) return departure;
+    return {
+      ...departure,
+      seatsLeft: override,
+      seatsBooked: Math.max(0, departure.seatsTotal - override),
+    };
+  });
   const availableDepartures = departures.filter(
     (departure) => departure.seatsLeft > 0
   );
@@ -180,7 +270,7 @@ export default function TourBookingCard({
   const hasAvailable = availableDepartures.length > 0;
 
   function handleBookNow() {
-    if (!selectedDeparture) return;
+    if (unavailable || !selectedDeparture) return;
     const nextPath = `/tours/${detail.slug}/book?departure=${selectedDeparture.id}&adults=${adults}&children=${children}`;
     if (!isAuthenticated) {
       toast.info(messages.booking.loginRequired());
@@ -192,6 +282,14 @@ export default function TourBookingCard({
 
   return (
     <div className="rounded-2xl border border-line bg-white p-5 shadow-sm">
+      {unavailable && (
+        <div
+          role="alert"
+          className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700"
+        >
+          {messages.realtime.tripUnavailable()}
+        </div>
+      )}
       {showOffer && countdown && (
         <div className="flex items-center justify-between gap-3 rounded-xl bg-tours-purple-soft px-4 py-3">
           <span className="text-sm font-bold text-tours-purple">
@@ -431,7 +529,7 @@ export default function TourBookingCard({
               <div className="mt-4">
                 <button
                   type="button"
-                  disabled={!breakdown}
+                  disabled={!breakdown || unavailable}
                   onClick={handleBookNow}
                   className="w-full rounded-xl bg-gradient-to-r from-tours-purple to-[#b23fc0] px-4 py-3 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60"
                 >

@@ -8,6 +8,7 @@ import PackageCard from "@/components/travel/PackageCard";
 import SectionTitle from "@/components/ui/SectionTitle";
 import EmptyState from "@/components/feedback/EmptyState";
 import PackageTrustStrip from "@/components/sections/PackageTrustStrip";
+import LiveRefresh from "@/components/realtime/LiveRefresh";
 import { packageTrustStrip } from "@/data/site";
 import { getDisplayCurrency } from "@/lib/currency";
 import {
@@ -95,6 +96,15 @@ export default async function DestinationsPage() {
       </main>
 
       <Footer />
+      <LiveRefresh
+        tables={[
+          { table: "trips" },
+          { table: "countries" },
+          { table: "offers" },
+          { table: "faqs" },
+          { table: "site_settings" },
+        ]}
+      />
     </>
   );
 }

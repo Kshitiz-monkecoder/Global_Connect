@@ -1,17 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import UserAvatar from "@/components/auth/UserAvatar";
 import RoleBadge from "@/components/auth/RoleBadge";
 import ActionButton from "@/components/feedback/ActionButton";
+import { useToast } from "@/components/feedback/ToastProvider";
 import AdminSearch from "@/components/admin/AdminSearch";
 import { adminNav } from "@/data/admin";
 import { useSignOut } from "@/lib/hooks/useSignOut";
 import { messages } from "@/lib/messages";
 import { getIcon } from "@/lib/icons";
 import { formatDate } from "@/lib/format";
+import { useRealtimeTable } from "@/lib/realtime/useRealtime";
 import type { AppRole } from "@/types/auth";
 import type { AdminShellCounts } from "@/types/admin";
 
@@ -31,7 +33,7 @@ export interface AdminShellUser {
 
 export default function AdminShell({
   user,
-  counts,
+  counts: initialCounts,
   children,
 }: {
   user: AdminShellUser;
@@ -39,13 +41,159 @@ export default function AdminShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const toast = useToast();
   const { signOut, pending: signingOut } = useSignOut({
     redirectTo: "/login",
   });
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [counts, setCounts] = useState(initialCounts);
+  const [previousInitialCounts, setPreviousInitialCounts] =
+    useState(initialCounts);
   const bellRef = useRef<HTMLDivElement>(null);
+  const refreshTimer = useRef<number | null>(null);
+  const lastLocalActionRef = useRef(0);
+
+  if (previousInitialCounts !== initialCounts) {
+    setPreviousInitialCounts(initialCounts);
+    setCounts(initialCounts);
+  }
+
+  const scheduleRefresh = useCallback(() => {
+    if (refreshTimer.current !== null) {
+      window.clearTimeout(refreshTimer.current);
+    }
+    refreshTimer.current = window.setTimeout(() => {
+      refreshTimer.current = null;
+      router.refresh();
+    }, 400);
+  }, [router]);
+
+  useEffect(
+    () => () => {
+      if (refreshTimer.current !== null) {
+        window.clearTimeout(refreshTimer.current);
+        refreshTimer.current = null;
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    const mark = () => {
+      lastLocalActionRef.current = Date.now();
+    };
+    const handleClick = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("button, a[href]")) mark();
+    };
+    document.addEventListener("submit", mark, true);
+    document.addEventListener("click", handleClick, true);
+    return () => {
+      document.removeEventListener("submit", mark, true);
+      document.removeEventListener("click", handleClick, true);
+    };
+  }, []);
+
+  const isOwnAction = () => Date.now() - lastLocalActionRef.current < 1500;
+
+  const bookingsState = useRealtimeTable<{
+    id?: string;
+    ref?: string;
+    status?: string;
+  }>({
+    table: "bookings",
+    events: ["INSERT", "UPDATE"],
+    onEvent: (change) => {
+      const row = change.new;
+      if (change.eventType === "INSERT") {
+        if (row.status === "PENDING") {
+          setCounts((prev) => ({
+            ...prev,
+            pendingBookings: prev.pendingBookings + 1,
+          }));
+        }
+        if (!isOwnAction() && row.ref) {
+          toast.info(messages.realtime.newBooking(row.ref), {
+            duration: 8000,
+            action: row.id
+              ? { label: "View", href: `/admin/bookings/${row.id}` }
+              : undefined,
+          });
+        }
+      }
+      scheduleRefresh();
+    },
+  });
+
+  const enquiriesState = useRealtimeTable<{ name?: string }>({
+    table: "enquiries",
+    events: ["INSERT"],
+    onEvent: (change) => {
+      setCounts((prev) => ({ ...prev, newEnquiries: prev.newEnquiries + 1 }));
+      if (!isOwnAction()) {
+        toast.info(messages.realtime.newEnquiry(change.new.name), {
+          duration: 8000,
+          action: { label: "View", href: "/admin/enquiries" },
+        });
+      }
+      scheduleRefresh();
+    },
+  });
+
+  const paymentsState = useRealtimeTable({
+    table: "payments",
+    events: ["INSERT"],
+    onEvent: () => {
+      if (!isOwnAction()) {
+        toast.info(messages.realtime.newPayment(), {
+          action: { label: "View", href: "/admin/payments" },
+        });
+      }
+      scheduleRefresh();
+    },
+  });
+
+  const reviewsState = useRealtimeTable({
+    table: "reviews",
+    events: ["INSERT"],
+    onEvent: () => {
+      if (!isOwnAction()) {
+        toast.info(messages.realtime.newReview(), {
+          action: { label: "View", href: "/admin/reviews" },
+        });
+      }
+      scheduleRefresh();
+    },
+  });
+
+  const connectionStates = [
+    bookingsState.status,
+    enquiriesState.status,
+    paymentsState.status,
+    reviewsState.status,
+  ];
+  const connection = connectionStates.every((state) => state === "live")
+    ? "live"
+    : connectionStates.every((state) => state === "offline")
+      ? "offline"
+      : "connecting";
+  const connectionLabel =
+    connection === "live"
+      ? messages.realtime.live()
+      : connection === "connecting"
+        ? messages.realtime.connecting()
+        : messages.realtime.offline();
+
+  useEffect(() => {
+    if (connection !== "offline") return;
+    const id = window.setInterval(() => {
+      if (document.visibilityState === "visible") scheduleRefresh();
+    }, 30_000);
+    return () => window.clearInterval(id);
+  }, [connection, scheduleRefresh]);
 
   const totalAlerts = counts.pendingBookings + counts.newEnquiries;
   const latestAlerts = [
@@ -236,6 +384,31 @@ export default function AdminShell({
             <AdminSearch />
 
             <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
+              <span
+                role="status"
+                aria-live="polite"
+                title={`Realtime: ${connectionLabel}`}
+                className={`hidden items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold sm:inline-flex ${
+                  connection === "live"
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                    : connection === "connecting"
+                      ? "border-amber-200 bg-amber-50 text-amber-700"
+                      : "border-slate-200 bg-slate-50 text-slate-600"
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    connection === "live"
+                      ? "bg-emerald-500"
+                      : connection === "connecting"
+                        ? "animate-pulse bg-amber-500"
+                        : "bg-slate-400"
+                  }`}
+                />
+                {connectionLabel}
+              </span>
+
               <div ref={bellRef} className="relative">
                 <button
                   type="button"

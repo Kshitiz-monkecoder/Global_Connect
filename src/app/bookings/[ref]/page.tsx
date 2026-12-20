@@ -9,6 +9,7 @@ import Price from "@/components/currency/Price";
 import PrintSummaryButton from "@/components/booking/PrintSummaryButton";
 import CancelBookingDialog from "@/components/booking/CancelBookingDialog";
 import ReviewForm from "@/components/booking/ReviewForm";
+import { BookingLiveWatcher } from "@/components/realtime/BookingStatusWatchers";
 import { getIcon } from "@/lib/icons";
 import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
 import { messages } from "@/lib/messages";
@@ -105,6 +106,11 @@ export default async function BookingConfirmationPage({
 
   return (
     <>
+      <BookingLiveWatcher
+        userId={user.id}
+        bookingRef={booking.ref}
+        initialStatus={booking.status}
+      />
       <div className="print:hidden">
         <Header />
       </div>

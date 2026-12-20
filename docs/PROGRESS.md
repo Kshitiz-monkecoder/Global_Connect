@@ -740,3 +740,72 @@ None — no schema changes in M16.
 - Authenticated browser interactions (range/currency switching, charts, cards) were not driven; dashboard queries are integration-tested and the page is server-rendered per request with existing admin skeletons.
 - Old `/admin/hotels` and `/admin/transfers` demo pages remain behind their flags (M23/M19).
 - Realtime live refresh remains M18.
+
+## M17 — Admin Site Content (realtime CMS)
+
+**Status:** done
+
+### What changed
+
+- **Typed settings layer:** `getSiteSettings()` loads all settings in one query and returns a fully typed object with defaults/normalizers (`hero`, `stats`, `trustBar`, `contact`, `social`, `announcement`, `fx`, `currency`, `payment_instructions`, `legal`) so missing or malformed settings never crash a page.
+- **Admin `/admin/content`** with tabs and per-tab audited actions (`assertAdmin`, zod, audit log, `revalidatePath("/", "layout")`): Homepage (hero lines/script/subtitle/image, trust bar, optional stats with "Only enter numbers that are true" hint), Offers & deals (CRUD, linked trip picker vs fixed ₹/¥ prices, badge, dates, active, reorder), FAQs (CRUD, reorder, active), Currency & exchange rate (rate + last-updated + >30-day reminder, default currency, currency switcher toggle), Contact & company (phone, WhatsApp, emails, address, hours, social links with empty hidden), Announcement banner (text, link, tone, active, expiry), Payment instructions (INR/JPY), Legal pages (About/Terms/Privacy/Cancellation markdown).
+- **Public integration:** replaced every `siteConfig`/hardcoded phone use with settings in navbar (phone tooltip + mobile menu), footer (company, contact details, socials, cancellation link), contact page (country support and urgent help), home contact section, tours sidebar help box and trip detail help data. Added `AnnouncementBanner` above the header on public pages (localStorage dismissal in try/catch, hidden on `/admin`), currency switcher toggle/default currency wiring, and typed trust bar/stat claims (empty stats hide claims).
+- **Legal & FAQ pages:** real `/about`, `/terms`, `/privacy`, `/cancellation` and `/faq` pages; legal markdown rendered with `react-markdown` (no raw HTML; `<script>` renders as text); removed these from `underConstructionPages`; checkout checkbox now links Terms and Cancellation policy separately.
+
+### Files added
+
+- `src/server/queries/site-settings.ts`, `src/server/queries/site-content.ts`, `src/server/actions/site-content.ts`
+- `src/types/admin-content.ts`, `src/components/admin/content/ContentForms.tsx`, `src/app/admin/content/page.tsx`
+- `src/components/content/AnnouncementBanner.tsx`, `MarkdownContent.tsx`, `LegalDocument.tsx`
+- `src/app/about/page.tsx`, `terms/page.tsx`, `privacy/page.tsx`, `cancellation/page.tsx`, `faq/page.tsx`
+- Tests: `src/lib/__tests__/site-settings.test.ts`, `src/components/content/__tests__/MarkdownContent.test.tsx`
+
+### SQL to run
+
+None — uses existing `site_settings` table.
+
+### Verification
+
+- `npm run lint`, `npx tsc --noEmit`, `npm run build` pass; `npm test`: **87 passed**.
+- Production-server live check **17/17 passed** with temporary DB settings: changed phone appears on home/navbar/footer, contact page, tours sidebar and trip detail help box; empty stats hide "Trusted by"; announcement banner shows; markdown renders and `<script>` is escaped as text on `/terms`; `/about`, `/privacy`, `/cancellation`, `/faq` return 200. Temporary settings restored.
+- Not verified live: authenticated browser interaction with admin content forms (server actions are guarded/validated; page/form rendered in build).
+
+### Not done / notes
+
+- Realtime propagation of content changes remains M18.
+- Remaining stub pages (`/blog`, `/visas`, `/careers`, `/sitemap`) remain for M19.
+
+## M18 — Realtime layer
+
+**Status:** done
+
+### What changed
+
+- **Shared Realtime layer:** `src/lib/realtime/useRealtime.ts` exposes `useRealtimeTable({ table, filter?, events, onEvent })` with ref-counted shared channels per table+filter, event filtering, connection state (`connecting | live | offline`), automatic reconnect attempts, and full cleanup on unmount (channel count stays bounded). `LiveRefresh` debounces `router.refresh()` by 400 ms and polls every 30 s while visible if a channel is offline (cleared on reconnect).
+- **Public:** Home, `/tours`, `/destinations` and `/destinations/[country]` refresh live on `trips`, `countries`, `offers`, `faqs`, `site_settings`. Trip detail subscribes to the trip row, `departures` (`trip_id=eq.<id>`) and `trip_prices`: seat counts patch in place, unpublished/archived trip shows “This trip is no longer available” and disables Book Now, and other changes refresh. Checkout reacts to `trip_prices` and departure `price_overrides` changes with a “The price was updated” toast and recomputes totals from refreshed server props.
+- **Client bookings:** booking detail subscribes to the signed-in user’s `bookings` (`user_id=eq.<id>`) and `payments`, toasts “Your booking {ref} is now {status}” on status changes, and refreshes chips/details. `/account/bookings` subscribes to the user’s bookings and payments, toasts status changes and refreshes. Both fall back to 30 s visible-tab polling when offline.
+- **Admin:** `AdminShell` subscribes to `bookings`, `enquiries`, `payments`, `reviews` INSERT/UPDATE events, updates bell/mail badges optimistically and after refresh, toasts new bookings with a **View** action (`New booking {ref} just came in`), new enquiries/payments/reviews, debounces list/dashboard refresh (400 ms), ignores toasts caused by local admin actions (1.5 s local-action guard), adds a Live/Connecting/Offline status pill, and falls back to 30 s polling when channels are offline.
+- **Realtime security/migration:** added `20261220000001_realtime_trip_prices.sql` adding `trip_prices` to the `supabase_realtime` publication plus a public read policy limited to prices of `PUBLISHED` trips (applied locally). All publication tables already had RLS enabled; bookings/payments are owner-scoped, enquiries/booking_notes/reviews are admin/approved scoped.
+
+### Files added
+
+- `src/lib/realtime/useRealtime.ts`
+- `src/components/realtime/LiveRefresh.tsx`, `src/components/realtime/BookingStatusWatchers.tsx`
+- `supabase/migrations/20261220000001_realtime_trip_prices.sql`
+
+### SQL to run
+
+- `supabase/migrations/20261220000001_realtime_trip_prices.sql` (already applied to the local database during verification).
+
+### Verification
+
+- `npm run lint`, `npx tsc --noEmit`, `npm run build` pass; `npm test`: **87 passed**.
+- Realtime publication/RLS inspection: all listed publication tables have RLS enabled; anon REST reads return **0 rows** for `bookings`, `payments`, `enquiries`, `booking_notes` while public `site_settings` and published `trip_prices` are readable (**6/6 checks passed**).
+- Live anon Realtime smoke test: received `departures` and `trip_prices` filtered UPDATE events; received **0** events on `bookings`, `payments`, `enquiries` (**3/3 checks passed**); temporary seat/price edits restored.
+- Not verified with two real browsers/authenticated admin session: in-browser toast/bell/pill timing, in-place seat patch rendering, and checkout price toast were not driven end-to-end; the shared hook, subscriptions, server refresh paths and event delivery/RLS are in place and verified at the backend level.
+
+### Not done / notes
+
+- `/bookings/[ref]` payments subscription is unfiltered by booking id (RLS owner policy restricts events to the signed-in user’s payments; page reflects only the current booking).
+- Internal notes remain in admin-only `booking_notes` and are never subscribed to by public/client components.
+- Breakage sweep SEO/link/accessibility checks remain M19.

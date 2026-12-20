@@ -7,6 +7,7 @@ import Price from "@/components/currency/Price";
 import { formatDate } from "@/lib/format";
 import { requireUser } from "@/lib/auth/guards";
 import { getUserBookings } from "@/server/queries/account";
+import { AccountBookingsLiveWatcher } from "@/components/realtime/BookingStatusWatchers";
 import type { AccountBookingView } from "@/types/booking";
 
 export const metadata: Metadata = {
@@ -76,6 +77,7 @@ export default async function AccountBookingsPage({
 
   return (
     <div className="flex flex-col gap-6">
+      <AccountBookingsLiveWatcher userId={user.id} />
       <div>
         <h1 className="font-display text-2xl font-extrabold text-ink sm:text-3xl">
           My bookings

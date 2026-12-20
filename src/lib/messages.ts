@@ -161,6 +161,20 @@ export const messages = {
     reviewHidden: () => "Review hidden",
     reviewRestored: () => "Review restored to pending",
   },
+  realtime: {
+    bookingStatus: (ref: string, status: string) =>
+      `Your booking ${ref} is now ${status}`,
+    newBooking: (ref: string) => `New booking ${ref} just came in`,
+    newEnquiry: (name?: string) =>
+      name ? `New enquiry from ${name}` : "New enquiry received",
+    newPayment: () => "New payment recorded",
+    newReview: () => "New review submitted",
+    priceUpdated: () => "The price was updated",
+    tripUnavailable: () => "This trip is no longer available",
+    live: () => "Live",
+    connecting: () => "Connecting",
+    offline: () => "Offline",
+  },
   content: {
     loading: () => "Saving content\u2026",
     saved: () => "Content saved",
@@ -225,11 +239,6 @@ export const messages = {
     hideConfirm: (name: string, publishedTrips: number) =>
       `This hides ${name} and its ${publishedTrips} published trips from the site.`,
     notFound: () => "Destination not found",
-  },
-  realtime: {
-    newBooking: (ref: string) => `New booking ${ref} just came in`,
-    bookingStatus: (ref: string, status: string) =>
-      `Your booking ${ref} is now ${status}`,
   },
   network: {
     offline: () => "You appear to be offline",

@@ -7,6 +7,7 @@ import CountryHero from "@/components/destinations/CountryHero";
 import CategoryStrip from "@/components/tours/CategoryStrip";
 import TripsExplorer from "@/components/tours/TripsExplorer";
 import PackageTrustStrip from "@/components/sections/PackageTrustStrip";
+import LiveRefresh from "@/components/realtime/LiveRefresh";
 import { packageTrustStrip } from "@/data/site";
 import { getDisplayCurrency } from "@/lib/currency";
 import { parseTripSearchParams } from "@/lib/trips/searchParams";
@@ -99,6 +100,15 @@ export default async function CountryPage({
       </main>
 
       <Footer />
+      <LiveRefresh
+        tables={[
+          { table: "trips" },
+          { table: "countries" },
+          { table: "offers" },
+          { table: "faqs" },
+          { table: "site_settings" },
+        ]}
+      />
     </>
   );
 }

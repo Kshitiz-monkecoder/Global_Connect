@@ -8,6 +8,7 @@ import CategoryStrip from "@/components/tours/CategoryStrip";
 import TripsExplorer from "@/components/tours/TripsExplorer";
 import PackageSidebar from "@/components/sections/PackageSidebar";
 import PackageTrustStrip from "@/components/sections/PackageTrustStrip";
+import LiveRefresh from "@/components/realtime/LiveRefresh";
 import {
   defaultPackagePageContent,
   packageFeatureBadges,
@@ -129,6 +130,15 @@ export default async function ToursPage({
       </main>
 
       <Footer />
+      <LiveRefresh
+        tables={[
+          { table: "trips" },
+          { table: "countries" },
+          { table: "offers" },
+          { table: "faqs" },
+          { table: "site_settings" },
+        ]}
+      />
     </>
   );
 }

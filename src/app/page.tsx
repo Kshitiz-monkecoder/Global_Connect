@@ -6,6 +6,7 @@ import TravelOffers from "@/components/sections/TravelOffers";
 import FaqSection from "@/components/sections/FaqSection";
 import ContactSection from "@/components/sections/ContactSection";
 import Footer from "@/components/layout/Footer";
+import LiveRefresh from "@/components/realtime/LiveRefresh";
 import { getDisplayCurrency } from "@/lib/currency";
 import { getSiteSettings } from "@/server/queries/site-settings";
 import {
@@ -65,6 +66,15 @@ export default async function Home() {
         <ContactSection contact={settings.contact} social={settings.social} />
       </main>
       <Footer />
+      <LiveRefresh
+        tables={[
+          { table: "trips" },
+          { table: "countries" },
+          { table: "offers" },
+          { table: "faqs" },
+          { table: "site_settings" },
+        ]}
+      />
     </>
   );
 }

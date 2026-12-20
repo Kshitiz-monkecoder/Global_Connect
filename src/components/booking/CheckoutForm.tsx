@@ -22,6 +22,7 @@ import { normalizePhone } from "@/lib/booking/phone";
 import { formatDate } from "@/lib/format";
 import { getIcon } from "@/lib/icons";
 import { messages } from "@/lib/messages";
+import { useRealtimeTable } from "@/lib/realtime/useRealtime";
 import { createBooking } from "@/server/actions/bookings";
 import { calculateTotal } from "@/server/domain/pricing";
 import type { CheckoutData } from "@/types/booking";
@@ -77,6 +78,30 @@ export default function CheckoutForm({ data }: { data: CheckoutData }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const submittingRef = useRef(false);
   const idempotencyRef = useRef<string | null>(null);
+
+  useRealtimeTable({
+    table: "trip_prices",
+    filter: `trip_id=eq.${data.trip.id}`,
+    events: ["INSERT", "UPDATE", "DELETE"],
+    onEvent: () => {
+      toast.info(messages.realtime.priceUpdated());
+      router.refresh();
+    },
+  });
+
+  useRealtimeTable<{ price_overrides?: unknown }>({
+    table: "departures",
+    filter: `id=eq.${data.departure.id}`,
+    events: ["UPDATE"],
+    onEvent: (change) => {
+      const nextPrice = change.new.price_overrides ?? null;
+      const currentPrice = data.departure.priceOverrides ?? null;
+      if (JSON.stringify(nextPrice) !== JSON.stringify(currentPrice)) {
+        toast.info(messages.realtime.priceUpdated());
+      }
+      router.refresh();
+    },
+  });
 
   let totals: ReturnType<typeof calculateTotal> | null = null;
   try {
