@@ -15,6 +15,7 @@ import TagInput from "@/components/admin/kit/TagInput";
 import TextInput from "@/components/admin/kit/TextInput";
 import Textarea from "@/components/admin/kit/Textarea";
 import Toggle from "@/components/admin/kit/Toggle";
+import DepartureManager from "@/components/admin/trips/DepartureManager";
 import { useConfirm } from "@/components/feedback/ConfirmDialog";
 import { useToast } from "@/components/feedback/ToastProvider";
 import type { ActionResult } from "@/lib/action";
@@ -47,6 +48,7 @@ import {
 } from "@/server/actions/trips";
 import type {
   AdminCountryOption,
+  AdminDepartureRow,
   AdminTripEditorData,
   AdminTripFaq,
   AdminTripHighlight,
@@ -183,6 +185,8 @@ export interface TripEditorProps {
   trip?: AdminTripEditorData;
   countries: AdminCountryOption[];
   fxJpyPerInr: number | null;
+  departures: AdminDepartureRow[];
+  today: string;
 }
 
 export default function TripEditor({
@@ -190,6 +194,8 @@ export default function TripEditor({
   trip,
   countries,
   fxJpyPerInr,
+  departures,
+  today,
 }: TripEditorProps) {
   const router = useRouter();
   const toast = useToast();
@@ -1431,25 +1437,38 @@ export default function TripEditor({
             </div>
           </section>
 
-          {/* Departures placeholder */}
+          {/* Departures */}
           <section id="trip-departures" className={sectionClass}>
-            <h2 className="font-sans text-base font-bold text-slate-900">
-              Departures
-            </h2>
-            <div className="mt-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center">
-              <p className="text-sm font-semibold text-slate-700">
-                Save the trip first
-              </p>
-              <p className="mt-1 text-xs text-slate-500">
-                Departure dates and seat inventory are managed here once the
-                departures tool is available.
-                {mode === "edit"
-                  ? ` Currently ${openDepartures} open ${
-                      openDepartures === 1 ? "departure" : "departures"
-                    }.`
-                  : ""}
-              </p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-sans text-base font-bold text-slate-900">
+                Departures
+              </h2>
+              {mode === "edit" && trip && (
+                <span className="text-xs text-slate-500">
+                  {openDepartures} open{" "}
+                  {openDepartures === 1 ? "departure" : "departures"}
+                </span>
+              )}
             </div>
+            {mode === "edit" && trip ? (
+              <div className="mt-4">
+                <DepartureManager
+                  tripId={trip.id}
+                  departures={departures}
+                  today={today}
+                />
+              </div>
+            ) : (
+              <div className="mt-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center">
+                <p className="text-sm font-semibold text-slate-700">
+                  Save the trip first
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  Create the trip, then add departure dates and seats from this
+                  tab.
+                </p>
+              </div>
+            )}
           </section>
         </div>
       </FormShell>

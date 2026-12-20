@@ -3,6 +3,7 @@ import Link from "next/link";
 import PageHeader from "@/components/admin/kit/PageHeader";
 import TripEditor from "@/components/admin/trips/TripEditor";
 import { requireAdmin } from "@/lib/auth/guards";
+import { todayDateOnly } from "@/lib/admin/departures";
 import { getIcon } from "@/lib/icons";
 import {
   getAdminCountryOptions,
@@ -44,6 +45,8 @@ export default async function AdminNewTripPage() {
         mode="create"
         countries={countries}
         fxJpyPerInr={fxJpyPerInr}
+        departures={[]}
+        today={todayDateOnly()}
       />
     </div>
   );

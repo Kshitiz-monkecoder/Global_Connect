@@ -547,3 +547,40 @@ None — no schema changes in M11. Existing M3 schema already has `trips`, `trip
 - Authenticated admin browser interactions (form typing, publish button disabled state, confirm dialogs, unsaved-changes `beforeunload`, image/PDF upload UI) were not driven in a real browser session; server rules/services are integration-tested and all actions call `assertAdmin`.
 - Built as one cohesive M11 commit rather than the suggested three commits.
 - Departures tab is intentionally the M12 placeholder; realtime update is M18.
+
+## M12 — Admin Departures & seat inventory
+
+**Status:** done
+
+### What changed
+
+- **Departures tab in the trip editor** (`DepartureManager`): upcoming departures table (Date, Seats total, Booked, Left, Price override, Status, Actions) with mobile cards, "Low seats" chip when ≤ 3 left and "Sold out" when 0, `Open/Closed` status chip, and past dates collapsed under a **Past departures** `<details>` list.
+- **Add date form** and **Bulk add**: start date, seats, optional INR/JPY price overrides; bulk repeat modes weekly on selected weekdays, every N days, or monthly on the same date; until date (max 12 months); live preview `This will create N departures`; duplicates skipped on save; past dates rejected server-side and filtered out by the scheduler.
+- **Edit dialog** (reuses `ConfirmDialog`): seats total cannot go below `seatsBooked` (inline + server `Already {n} booked`), INR/JPY overrides editable, note that changing overrides does not change existing booking snapshots; **Close/Open sales** toggle; **Delete** only when `seatsBooked = 0` and the departure has no bookings (otherwise shows "Close sales instead"); **View bookings** links to `/admin/bookings?departure=<id>`.
+- **Server layer:** `lib/admin/departures.ts` date helpers + `generateDepartureDates` + zod schemas; `server/queries/departures.ts` (`getAdminDeparturesForTrip`); `server/services/departures.ts` transactional mutations with audit + seat guards; `server/actions/departures.ts` (`createDeparture`, `bulkCreateDepartures`, `updateDeparture`, `setDepartureStatus`, `deleteDeparture` — all `assertAdmin` + zod + audit + revalidate trip/listing/admin paths). Messages catalog updated.
+- New trip mode still shows the **Save the trip first** placeholder; edit page now loads and passes the trip's departures.
+
+### Files added
+
+- `src/lib/admin/departures.ts`
+- `src/server/queries/departures.ts`, `src/server/services/departures.ts`, `src/server/actions/departures.ts`
+- `src/components/admin/trips/DepartureManager.tsx`
+- `src/lib/admin/__tests__/departures.test.ts`
+- `src/server/domain/__tests__/departures.service.integration.test.ts`
+
+### SQL to run
+
+None — no schema changes in M12.
+
+### Verification
+
+- `npm run lint`, `npx tsc --noEmit`, `npm run build` pass; `npm test`: **58 passed** (10 new departure scheduler/schema tests).
+- Local-DB integration suite **4/4 passed**: create/duplicate rejection/past-date rejection; bulk every-N schedule created 4 then skipped 4 duplicates; past bulk rejected; seats below booked rejected with `Already 2 booked`; override change kept booking snapshot; delete blocked with bookings; close/open sales; delete unused departure; audit rows written and cleaned up.
+- Existing M6 booking suite: the **never-oversells concurrency test passed** on the local DB; one rate-limit test hit Vitest's 5s default timeout on the local connection (unrelated to seat logic). Its un-cleaned local test rows were removed afterwards; DB restored to 8 trips / 48 departures / 0 bookings / 2 profiles.
+- Production-server live check **8/8 passed** on a temporary published trip + departure: new date appears in the trip date picker with seats left; closing sales removes it and shows "No dates are open right now"; reopen with 4/5 booked shows the low-seat message and price override; increasing seats updates seats left; logged-out admin edit redirects; temp data cleaned up.
+
+### Not done / notes
+
+- Authenticated browser interaction with the Departures tab (clicking Add/Bulk/Edit/Delete, preview text, confirm dialogs) was not driven in a real browser session; the server services are integration-tested and all actions call `assertAdmin`.
+- Bulk add rejects ranges longer than 12 months and skips monthly dates that don't exist in a month (e.g. 31 Feb).
+- Realtime updates remain M18.

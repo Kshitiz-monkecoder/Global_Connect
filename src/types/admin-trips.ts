@@ -104,3 +104,20 @@ export interface AdminCountryOption {
   slug: string;
   name: string;
 }
+
+export interface AdminDeparturePriceOverrides {
+  INR?: number;
+  JPY?: number;
+}
+
+export interface AdminDepartureRow {
+  id: string;
+  tripId: string;
+  startDate: string;
+  seatsTotal: number;
+  seatsBooked: number;
+  seatsLeft: number;
+  priceOverrides: AdminDeparturePriceOverrides | null;
+  status: "OPEN" | "CLOSED";
+  bookingsCount: number;
+}

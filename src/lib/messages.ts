@@ -147,6 +147,26 @@ export const messages = {
     archivedPublish: () => "Restore this trip to drafts before publishing it.",
     notFound: () => "Trip not found",
   },
+  departures: {
+    loading: () => "Saving departure\u2026",
+    created: () => "Departure added",
+    bulkCreated: (count: number) =>
+      `${count} ${count === 1 ? "departure" : "departures"} added`,
+    bulkNone: () => "No new departures added \u2014 duplicates were skipped",
+    updated: () => "Departure updated",
+    opened: () => "Sales opened",
+    closed: () => "Sales closed",
+    deleted: () => "Departure deleted",
+    belowBooked: (booked: number) => `Already ${booked} booked`,
+    hasBookings: () => "This departure has bookings. Close sales instead.",
+    duplicate: (date: string) => `A departure already exists on ${date}`,
+    pastDate: () => "Departures cannot be scheduled in the past",
+    tripNotFound: () => "Trip not found",
+    departureNotFound: () => "Departure not found",
+    noDates: () => "No departures match this schedule",
+    existingBookingsNote: () =>
+      "Changing the price override does not change existing bookings \u2014 they keep their original price.",
+  },
   destinations: {
     loading: () => "Saving destination\u2026",
     saved: () => "Destination saved",
