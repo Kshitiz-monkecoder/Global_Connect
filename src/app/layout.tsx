@@ -9,6 +9,7 @@ import { getDisplayCurrency } from "@/lib/currency";
 import { getWishlistIdsForCurrentUser } from "@/server/queries/account";
 import { getSiteSettings } from "@/server/queries/site-settings";
 import AnnouncementBanner from "@/components/content/AnnouncementBanner";
+import CaretGuard from "@/components/system/CaretGuard";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -76,7 +77,11 @@ export default async function RootLayout({
       lang="en"
       className={`${jakarta.variable} ${poppins.variable} ${script.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-cream text-ink font-sans">
+      <body
+        contentEditable={false}
+        className="min-h-full flex flex-col bg-cream text-ink font-sans"
+      >
+        <CaretGuard />
         <AnnouncementBanner announcement={settings.announcement} />
         <CurrencyProvider initialCurrency={currency}>
           <AuthProvider>

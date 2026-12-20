@@ -14,6 +14,7 @@
     "db:generate": "prisma generate",
     "db:seed": "node --env-file=.env.local prisma/seed.mjs",
     "db:seed:content": "node --env-file=.env.local prisma/seed-content.mjs",
+    "db:seed:demo": "node --env-file=.env.local prisma/seed-demo.mjs",
     "db:studio": "prisma studio",
     "test": "vitest run"
   },

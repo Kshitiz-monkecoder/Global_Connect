@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { isDatabaseConfigured } from "@/lib/env";
 import { getPrisma } from "@/lib/prisma";
 import {
@@ -31,7 +32,7 @@ const SETTING_KEYS = [
   "email_templates",
 ] as const;
 
-export async function getSiteSettings(): Promise<SiteSettings> {
+async function loadSiteSettings(): Promise<SiteSettings> {
   if (!isDatabaseConfigured()) return defaultSiteSettings;
 
   try {
@@ -67,3 +68,5 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     return defaultSiteSettings;
   }
 }
+
+export const getSiteSettings = cache(loadSiteSettings);
