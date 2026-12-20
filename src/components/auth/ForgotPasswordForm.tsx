@@ -45,9 +45,7 @@ export default function ForgotPasswordForm() {
 
     try {
       const supabase = createClient();
-      const siteUrl = (
-        process.env.NEXT_PUBLIC_SITE_URL?.trim() || window.location.origin
-      ).replace(/\/$/, "");
+      const siteUrl = window.location.origin.replace(/\/$/, "");
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(
         parsed.data.email,
         {

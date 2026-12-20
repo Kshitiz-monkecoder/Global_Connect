@@ -58,6 +58,19 @@ export async function proxy(request: NextRequest) {
   const { url, key } = getSupabaseConfig();
   const currentPath = `${request.nextUrl.pathname}${request.nextUrl.search}`;
 
+  // If Supabase falls back to the Site URL root with an auth code, finish the
+  // PKCE exchange through our callback route instead of leaving `?code=` on
+  // the landing page.
+  if (
+    request.nextUrl.pathname === "/" &&
+    request.nextUrl.searchParams.has("code") &&
+    !request.nextUrl.searchParams.has("error")
+  ) {
+    const callbackUrl = request.nextUrl.clone();
+    callbackUrl.pathname = "/auth/callback";
+    return NextResponse.redirect(callbackUrl);
+  }
+
   const destinationMatch = request.nextUrl.pathname.match(
     /^\/destinations\/([^/]+)\/?$/
   );

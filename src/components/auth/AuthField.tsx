@@ -48,10 +48,10 @@ export default function AuthField({
         {label}
       </label>
       <div
-        className={`flex items-center gap-3 rounded-xl border bg-white px-4 py-2.5 transition-colors ${
+        className={`flex items-center gap-3 rounded-xl border bg-white px-4 py-2.5 transition-colors focus-within:ring-2 ${
           error
-            ? "border-red-300 focus-within:border-red-400"
-            : "border-auth-line focus-within:border-auth-forest"
+            ? "border-red-300 focus-within:border-red-400 focus-within:ring-red-100"
+            : "border-auth-line focus-within:border-auth-forest focus-within:ring-auth-forest/15"
         }`}
       >
         <Icon size={17} className="shrink-0 text-auth-faint" />
@@ -61,17 +61,19 @@ export default function AuthField({
           type={isPassword && revealed ? "text" : type}
           placeholder={placeholder}
           autoComplete={autoComplete}
+          autoCapitalize="none"
+          spellCheck={false}
           aria-invalid={error ? true : undefined}
           aria-required={required || undefined}
           aria-describedby={describedBy}
-          className="w-full bg-transparent text-sm text-auth-ink placeholder:text-auth-faint focus:outline-none"
+          className="auth-input min-w-0 flex-1 bg-transparent text-sm text-auth-ink placeholder:text-auth-faint focus:outline-none"
         />
         {isPassword && (
           <button
             type="button"
             onClick={() => setRevealed((v) => !v)}
             aria-label={revealed ? "Hide password" : "Show password"}
-            className="shrink-0 text-auth-faint transition-colors hover:text-auth-ink"
+            className="-mr-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-auth-faint transition-colors hover:bg-auth-line/50 hover:text-auth-ink"
           >
             {revealed ? <EyeOff size={17} /> : <Eye size={17} />}
           </button>
