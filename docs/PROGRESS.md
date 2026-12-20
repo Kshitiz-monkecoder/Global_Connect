@@ -663,3 +663,41 @@ None — no schema changes in M14. `payment_instructions` is an optional `SiteSe
 - Authenticated browser interactions (dialogs, charts, receipt print, client payment history/How to pay) were not driven; server paths are integration-tested and all actions call `assertAdmin`.
 - `SiteSetting payment_instructions` is not seeded (avoids fabricated bank details); M17 adds the editor.
 - Realtime updates remain M18.
+
+## M15 — Admin Users, Enquiries, Reviews
+
+**Status:** done
+
+### What changed
+
+- **Users `/admin/users`** rewritten from DB: real stat cards (total, clients, admins, disabled), `FilterBar` (q on name/email/phone, role Client/Admin, status Active/Disabled), paginated table with avatar, role/status chips, booking count, spend per currency (never summed), last sign-in (Supabase Auth via service role, graceful null) and joined date. Detail drawer (`?user=<id>`) shows profile, spend/bookings, role + access actions, recent bookings and enquiries with links. Demo Agent/Manager roles and Top Roles table removed.
+- **User actions** (`UserActions` + `setUserRole`, `setUserActive`): promote/demote between Client and Admin and disable/enable with `ConfirmDialog` spelling out the effect. Server rules: cannot change your own role, cannot demote the last active admin, cannot disable yourself (and blocks disabling the last active admin); disable sets `profiles.is_active = false` and bans the Supabase auth user (unban on enable); every change audited.
+- **Enquiries `/admin/enquiries`** (new): Inbox tab with stats (total/new/in progress/resolved), filters (status, source Contact/Trip/Plan, q), paginated table and detail panel showing full message, linked trip/user/latest booking links, `Reply by email` mailto, status select (New → In progress → Resolved) and internal notes stored in `enquiries.admin_notes`; every update audited. Newsletter tab lists subscribers with search, pagination and CSV export (`/api/admin/export?dataset=newsletter`).
+- **Reviews `/admin/reviews`** rewritten from DB: real stat cards (total, pending, approved, hidden, average approved rating), filters (status, q), paginated table with rating stars, review text, customer, trip link, booking link, sentiment chip (≥4 Positive, 3 Neutral, ≤2 Negative) and status chip; actions Approve / Hide / Restore; approving/hiding recomputes `trip.ratingAvg`/`reviewCount` from approved reviews inside the same transaction and revalidates trip/listing/home pages; actions audited. Top-rated and most-reviewed trips tables now come from DB.
+- **Cleanup:** removed obsolete demo components (`UsersView`, `UserActivityPanel`, `UserRoleBadge`, `UserStatusBadge`, `TopRolesTable`, `RecentReviewsTable`, `RecentEnquiriesTable`, `TopRatedPackagesTable`, `TopEnquiredPackagesTable`, `StarRating`, `ReviewSentimentBadge`) and their demo data blocks.
+
+### Files added
+
+- `src/types/admin-m15.ts`, `src/lib/admin/management.ts`
+- `src/server/queries/admin-m15.ts`, `src/server/services/admin-m15.ts`, `src/server/actions/admin-m15.ts`
+- `src/components/admin/users/AdminUsersTable.tsx`, `UserActions.tsx`
+- `src/components/admin/enquiries/AdminEnquiriesTable.tsx`, `EnquiryControls.tsx`, `NewsletterTable.tsx`
+- `src/components/admin/reviews/AdminReviewsTable.tsx`
+- `src/app/admin/enquiries/page.tsx`
+- tests: `src/lib/admin/__tests__/management.test.ts`, `src/server/domain/__tests__/admin-m15.service.integration.test.ts`
+
+### SQL to run
+
+None — no schema changes in M15.
+
+### Verification
+
+- `npm run lint`, `npx tsc --noEmit`, `npm run build` pass (routes `/admin/users`, `/admin/enquiries`, `/admin/reviews` build). `npm test`: **77 passed**.
+- Local-DB integration suite **3/3 passed**: promote/demote temp user with audit rows and self-change/self-disable guards + list/stats; enquiry status/notes update + detail/list/stats and newsletter subscriber query; review approve/hide/restore recomputes trip `ratingAvg`/`reviewCount` (5/1 → 0/0 → pending) with audit and list/stats. Temp profiles/auth users/enquiries/reviews/bookings/subscribers cleaned up; DB restored to 8 trips / 0 bookings / 48 departures / 2 profiles.
+- Production-server live check **6/6 passed**: logged-out `/admin/users` (filtered), `/admin/enquiries`, newsletter tab, `/admin/reviews` redirect to login; anonymous newsletter CSV export returns 401.
+
+### Not done / notes
+
+- Live disable/enable against the hosted Supabase Auth API and authenticated browser interactions (detail drawer, dialogs, status/notes forms, review moderation clicks) were not exercised; server paths are integration-tested up to the auth boundary and all actions call `assertAdmin`. Disabled users are rejected by guards on their next request (`isActive` check).
+- Enquiry internal notes reuse the existing `enquiries.admin_notes` column rather than a separate notes table.
+- Realtime updates remain M18.

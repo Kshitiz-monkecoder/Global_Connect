@@ -1,17 +1,13 @@
 import { tourImages } from "@/data/tourImages";
 import { features } from "@/config/features";
 import type {
-  AdminBooking,
   AdminHotel,
   AdminNavGroup,
   AdminStat,
   AdminTransfer,
   ChartSeries,
-  EnquiryStat,
   HotelType,
-  PerformanceRow,
   RouteStat,
-  SeriesPoint,
   StatusSlice,
   TransferPackageStat,
   TransferType,
@@ -70,189 +66,6 @@ export const adminNav: AdminNavGroup[] = allAdminNav
     }),
   }))
   .filter((group) => group.items.length > 0);
-
-export const adminStats: AdminStat[] = [
-  {
-    id: "bookings",
-    label: "Total Bookings",
-    value: "1,248",
-    change: "18.6%",
-    direction: "up",
-    icon: "Package",
-    tone: "green",
-    spark: [820, 900, 860, 980, 1040, 1120, 1248],
-  },
-  {
-    id: "revenue",
-    label: "Total Revenue",
-    value: "\u20b924,58,320",
-    change: "22.4%",
-    direction: "up",
-    icon: "CircleDollarSign",
-    tone: "blue",
-    spark: [16, 18, 17, 19, 21, 22, 24.6],
-  },
-  {
-    id: "users",
-    label: "Total Users",
-    value: "8,652",
-    change: "12.5%",
-    direction: "up",
-    icon: "Users",
-    tone: "purple",
-    spark: [7.1, 7.4, 7.6, 7.9, 8.2, 8.4, 8.65],
-  },
-  {
-    id: "enquiries",
-    label: "Total Enquiries",
-    value: "532",
-    change: "8.3%",
-    direction: "up",
-    icon: "MessageSquare",
-    tone: "orange",
-    spark: [430, 455, 470, 489, 501, 516, 532],
-  },
-];
-
-export const bookingRevenueSeries: SeriesPoint[] = [
-  { label: "12 May", bookings: 620, revenue: 22000 },
-  { label: "13 May", bookings: 780, revenue: 28500 },
-  { label: "14 May", bookings: 700, revenue: 26000 },
-  { label: "15 May", bookings: 980, revenue: 41000 },
-  { label: "16 May", bookings: 1120, revenue: 47500 },
-  { label: "17 May", bookings: 1040, revenue: 43000 },
-  { label: "18 May", bookings: 1248, revenue: 52000 },
-];
-
-export const bookingStatusSlices: StatusSlice[] = [
-  { label: "Confirmed", value: 820, color: "#22c55e" },
-  { label: "Pending", value: 210, color: "#f59e0b" },
-  { label: "Cancelled", value: 128, color: "#ef4444" },
-  { label: "Refunded", value: 90, color: "#94a3b8" },
-];
-
-export const topDestinations: PerformanceRow[] = [
-  { name: "Europe", bookings: 324, revenue: "\u20b96,45,000", flag: "eu" },
-  { name: "Dubai & UAE", bookings: 278, revenue: "\u20b95,62,000", flag: "ae" },
-  { name: "Thailand", bookings: 196, revenue: "\u20b93,85,000", flag: "th" },
-  { name: "Singapore", bookings: 154, revenue: "\u20b92,95,000", flag: "sg" },
-  { name: "Maldives", bookings: 102, revenue: "\u20b91,76,000", flag: "mv" },
-];
-
-export const topSellingPackages: PerformanceRow[] = [
-  {
-    name: "Europe Grand Tour",
-    bookings: 142,
-    revenue: "\u20b92,84,000",
-    image: tourImages.alpineVillage,
-  },
-  {
-    name: "Dubai Luxury Experience",
-    bookings: 118,
-    revenue: "\u20b92,36,000",
-    image: tourImages.dubaiSkyline,
-  },
-  {
-    name: "Andaman Escape",
-    bookings: 96,
-    revenue: "\u20b91,44,000",
-    image: tourImages.mistyLake,
-  },
-  {
-    name: "Kerala Backwaters",
-    bookings: 88,
-    revenue: "\u20b91,23,000",
-    image: tourImages.monasteryLake,
-  },
-  {
-    name: "Goa Beach Holiday",
-    bookings: 76,
-    revenue: "\u20b991,000",
-    image: tourImages.santoriniCliff,
-  },
-];
-
-export const recentBookings: AdminBooking[] = [
-  {
-    id: "#BK-94562",
-    title: "Europe Grand Tour",
-    date: "15 May, 2025",
-    status: "Confirmed",
-    amount: "\u20b91,25,000",
-    image: tourImages.santoriniDomes,
-  },
-  {
-    id: "#BK-94561",
-    title: "Dubai Luxury Experience",
-    date: "15 May, 2025",
-    status: "Pending",
-    amount: "\u20b985,000",
-    image: tourImages.dubaiSkyline,
-  },
-  {
-    id: "#BK-94560",
-    title: "Goa Beach Holiday",
-    date: "14 May, 2025",
-    status: "Confirmed",
-    amount: "\u20b922,500",
-    image: tourImages.mistyLake,
-  },
-  {
-    id: "#BK-94559",
-    title: "Singapore Explorer",
-    date: "14 May, 2025",
-    status: "Cancelled",
-    amount: "\u20b965,000",
-    image: tourImages.alpineVillage,
-  },
-  {
-    id: "#BK-94558",
-    title: "Kerala Backwaters",
-    date: "13 May, 2025",
-    status: "Confirmed",
-    amount: "\u20b918,500",
-    image: tourImages.monasteryLake,
-  },
-];
-
-export const enquiryStats: EnquiryStat[] = [
-  {
-    id: "new",
-    label: "New Enquiries",
-    count: 212,
-    change: "15.3%",
-    direction: "up",
-    icon: "FileText",
-    tone: "blue",
-  },
-  {
-    id: "progress",
-    label: "In Progress",
-    count: 189,
-    change: "9.2%",
-    direction: "up",
-    icon: "Clock",
-    tone: "orange",
-  },
-  {
-    id: "resolved",
-    label: "Resolved",
-    count: 98,
-    change: "12.1%",
-    direction: "up",
-    icon: "Check",
-    tone: "green",
-  },
-  {
-    id: "closed",
-    label: "Closed",
-    count: 33,
-    change: "5.6%",
-    direction: "down",
-    icon: "Calendar",
-    tone: "purple",
-  },
-];
 
 export const hotelTypes: HotelType[] = [
   "Luxury",
