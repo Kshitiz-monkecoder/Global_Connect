@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseConfig } from "@/lib/supabase/env";
 import { isDatabaseConfigured } from "@/lib/env";
+import { getPublicOrigin } from "@/lib/auth/origin";
 import { getPrisma } from "@/lib/prisma";
 
 const KNOWN_COUNTRY_SLUGS = new Set(["india", "japan"]);
@@ -66,8 +67,8 @@ export async function proxy(request: NextRequest) {
     request.nextUrl.searchParams.has("code") &&
     !request.nextUrl.searchParams.has("error")
   ) {
-    const callbackUrl = request.nextUrl.clone();
-    callbackUrl.pathname = "/auth/callback";
+    const callbackUrl = new URL("/auth/callback", getPublicOrigin(request));
+    callbackUrl.search = request.nextUrl.search;
     return NextResponse.redirect(callbackUrl);
   }
 
@@ -144,9 +145,7 @@ export async function proxy(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   if (!user && isProtectedPath(request.nextUrl.pathname)) {
-    const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = "/login";
-    loginUrl.search = "";
+    const loginUrl = new URL("/login", getPublicOrigin(request));
     loginUrl.searchParams.set("next", currentPath);
 
     const redirectResponse = NextResponse.redirect(loginUrl);

@@ -159,6 +159,14 @@ body {
   outline-offset: 2px;
 }
 
+/* Auth fields show focus on their rounded wrapper, so suppress the inner
+ * browser/global focus rectangle on the bare input itself. */
+input.auth-input:focus,
+input.auth-input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
 /* Keep the auth field design intact when browsers autofill or inject their
  * own password reveal/clear icons (we already render our own eye toggle). */
 input.auth-input:-webkit-autofill,
