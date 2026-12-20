@@ -25,6 +25,8 @@ export interface FormShellProps
   discardLabel?: string;
   onDiscard?: () => void;
   saveDisabled?: boolean;
+  /** External dirty flag for forms whose state is controlled outside DOM inputs. */
+  hasChanges?: boolean;
   className?: string;
   barClassName?: string;
 }
@@ -110,12 +112,14 @@ export default function FormShell({
   discardLabel = "Discard",
   onDiscard,
   saveDisabled = false,
+  hasChanges,
   className = "",
   barClassName = "",
   ...formProps
 }: FormShellProps) {
   const formRef = useRef<HTMLFormElement>(null);
-  const [dirty, setDirty] = useState(false);
+  const [touched, setTouched] = useState(false);
+  const dirty = hasChanges ?? touched;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -145,7 +149,7 @@ export default function FormShell({
     setError(null);
     try {
       await onSubmit(formData);
-      setDirty(false);
+      setTouched(false);
     } catch (caught) {
       setError(
         caught instanceof Error && caught.message
@@ -159,7 +163,7 @@ export default function FormShell({
 
   const handleDiscard = () => {
     formRef.current?.reset();
-    setDirty(false);
+    setTouched(false);
     setError(null);
     onDiscard?.();
   };
@@ -171,10 +175,10 @@ export default function FormShell({
       action={action}
       onSubmit={handleSubmit}
       onChange={() => {
-        if (!dirty) setDirty(true);
+        if (!touched) setTouched(true);
       }}
       onInput={() => {
-        if (!dirty) setDirty(true);
+        if (!touched) setTouched(true);
       }}
       className={className}
     >

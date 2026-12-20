@@ -125,6 +125,15 @@ export const messages = {
     success: () => "Image uploaded",
     failure: () => "Image must be JPG/PNG/WebP under 5 MB",
   },
+  destinations: {
+    loading: () => "Saving destination\u2026",
+    saved: () => "Destination saved",
+    hidden: (name: string) => `${name} is now hidden from the site`,
+    live: (name: string) => `${name} is now live`,
+    hideConfirm: (name: string, publishedTrips: number) =>
+      `This hides ${name} and its ${publishedTrips} published trips from the site.`,
+    notFound: () => "Destination not found",
+  },
   realtime: {
     newBooking: (ref: string) => `New booking ${ref} just came in`,
     bookingStatus: (ref: string, status: string) =>

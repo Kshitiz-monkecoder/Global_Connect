@@ -464,3 +464,40 @@ Run `supabase/migrations/20261219000004_admin_foundation.sql` in the Supabase SQ
 - Live authenticated UI checks (bell dropdown counts, global search dropdown in the browser, real Supabase Storage upload/delete, CSV route with an admin session) were not exercised because no admin session / seeded bookings exist here; unit tests cover magic-byte validation and all server paths guard with `assertAdmin`.
 - Nav links for Destinations/Trips/Enquiries/Site content are in place per M9; those pages are built in M10–M17. Existing `/admin/packages` demo page remains on disk (removed from nav) and existing `*View` demo components still use demo data, as instructed.
 - Did not apply the migration to any remote Supabase project. `docs/BUILD_PROMPTS.md` had a pre-existing modified state and was not part of this module.
+
+## M10 — Admin Destinations (India / Japan)
+
+**Status:** done
+
+### What changed
+
+- Added `features.addCountries = false`; no Add/Delete destination UI is rendered while it is off (both countries are permanent).
+- Added admin destination queries (`getAdminDestinations`, `getAdminDestinationBySlug`) returning both countries with published/draft trip counts.
+- Added `src/lib/admin/destinations.ts` zod schemas (`countryUpdateSchema` with fixed slug/name not accepted, copy length limits, image path checks, sort-order handling; `countryActiveSchema`), server service `src/server/services/destinations.ts` (transactional updates + `writeAudit`), and actions `updateCountry` / `setCountryActive` (`assertAdmin`, zod, audit, revalidate `/`, `/destinations`, `/destinations/[slug]`, `/tours`, trip pages and admin destination paths).
+- `/admin/destinations`: two destination cards with card image, live/hidden chip, published/draft trip counts, visibility Toggle and Edit button; deactivating shows a confirm dialog with `This hides {country} and its {n} published trips from the site.` and toasts `{Country} is now hidden from the site` / `{Country} is now live`.
+- `/admin/destinations/[slug]`: `DestinationForm` built with the M9 kit (`FormShell` sticky save bar, `Field`/`TextInput`/`Textarea`/`Toggle`/`ImageUploader`, `PageHeader`) covering locked name/slug, tagline, description, best time, visa note, hero/card images, sort order and active state (with the same deactivation confirm). Save toasts `Destination saved`; `FormShell` gained an optional `hasChanges` prop so controlled image removal/toggle changes enable Save.
+- `proxy.ts` now rewrites `/destinations/<inactive-or-unknown>` to a real 404 before streaming; public picker and trip queries already filtered `isActive`, so hidden countries and their trips disappear.
+
+### Files added
+
+- `src/lib/admin/destinations.ts`
+- `src/server/services/destinations.ts`, `src/server/queries/destinations.ts`, `src/server/actions/destinations.ts`
+- `src/components/admin/DestinationAdminCard.tsx`, `src/components/admin/DestinationForm.tsx`
+- `src/app/admin/destinations/page.tsx`, `src/app/admin/destinations/[slug]/page.tsx`
+- `src/lib/admin/__tests__/destinations.test.ts`
+- `src/server/domain/__tests__/destinations.service.integration.test.ts`
+
+### SQL to run
+
+None — no schema changes in M10.
+
+### Verification
+
+- `npm run lint`, `npx tsc --noEmit`, `npm run build` pass; `npm test`: **35 passed** (7 new destination schema tests); integration suite against local DB: **3/3 passed** (editable fields only + audit row + name/slug untouched, deactivate/reactivate audit, unknown slug rejected; original values restored in `afterAll`).
+- Production server live check **10/10 passed**: Japan tagline edit appears on `/destinations` and `/destinations/japan`; deactivating hides Japan from `/destinations` and `/tours`; `/destinations/japan` returns real 404; logged-out admin destination routes redirect to `/login?next=…`; anonymous export route 401; original tagline restored.
+- Not exercised live: authenticated admin UI clicks (toggle confirm, form save, image upload) because no browser admin session was driven; underlying service/audit paths are integration-tested and all actions use `assertAdmin`.
+
+### Not done / notes
+
+- "Add destination" / "Delete" are intentionally absent (the `addCountries` flag is off).
+- Did not add a realtime refresh yet (M18).

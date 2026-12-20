@@ -294,6 +294,23 @@ export interface AdminSearchResults {
   enquiries: AdminSearchItem[];
 }
 
+export interface AdminDestination {
+  id: string;
+  slug: string;
+  name: string;
+  code: string;
+  tagline: string;
+  description: string;
+  heroImage: string;
+  cardImage: string;
+  bestTime: string;
+  visaNote: string;
+  isActive: boolean;
+  sortOrder: number;
+  publishedTrips: number;
+  draftTrips: number;
+}
+
 export interface AdminNavGroup {
   title: string | null;
   items: AdminNavItem[];

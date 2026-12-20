@@ -8,6 +8,20 @@ const KNOWN_COUNTRY_SLUGS = new Set(["india", "japan"]);
 
 type TripVisibility = { exists: boolean; public: boolean };
 
+async function isCountryPublic(slug: string): Promise<boolean> {
+  if (!isDatabaseConfigured()) return true;
+
+  try {
+    const country = await getPrisma().country.findUnique({
+      where: { slug },
+      select: { isActive: true },
+    });
+    return Boolean(country?.isActive);
+  } catch {
+    return true;
+  }
+}
+
 async function getTripVisibility(slug: string): Promise<TripVisibility> {
   if (!isDatabaseConfigured()) return { exists: true, public: true };
 
@@ -54,7 +68,7 @@ export async function proxy(request: NextRequest) {
     } catch {
       // keep the raw slug
     }
-    if (!KNOWN_COUNTRY_SLUGS.has(slug)) {
+    if (!KNOWN_COUNTRY_SLUGS.has(slug) || !(await isCountryPublic(slug))) {
       return NextResponse.rewrite(new URL("/_not-found", request.url), {
         status: 404,
       });
