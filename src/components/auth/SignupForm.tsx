@@ -141,7 +141,7 @@ export default function SignupForm() {
           label="Phone (optional)"
           icon="Phone"
           type="tel"
-          placeholder="+91 98765 43210"
+          placeholder="Include country code"
           autoComplete="tel"
           error={fieldErrors.phone}
         />

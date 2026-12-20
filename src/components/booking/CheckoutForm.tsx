@@ -371,7 +371,7 @@ export default function CheckoutForm({ data }: { data: CheckoutData }) {
                 name="contactPhone"
                 type="tel"
                 autoComplete="tel"
-                placeholder="+91 98765 43210 or +81 90 1234 5678"
+                placeholder="Include country code"
                 value={contactPhone}
                 onChange={(event) => setContactPhone(event.target.value)}
                 aria-invalid={errors.contactPhone ? true : undefined}

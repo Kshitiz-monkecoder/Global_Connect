@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Forgot Password | Global Connect",
   description:
     "Request a password reset link for your Global Connect account.",
+  robots: { index: false, follow: false },
 };
 
 export default function ForgotPasswordPage() {

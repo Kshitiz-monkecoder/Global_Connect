@@ -4,15 +4,12 @@ import {
   Experience,
   ExperienceTypeFilter,
   FooterLinkGroup,
-  HelpStat,
   HelpTopic,
   LiveRegion,
   NavLink,
   PackageFeatureBadge,
   PackagePageContent,
   PackageTrustPoint,
-  TrustPoint,
-  UnderConstructionPage,
   WhyBookPoint,
 } from "@/types/travel";
 import { tourImages } from "@/data/tourImages";
@@ -24,40 +21,12 @@ const allNavLinks: NavLink[] = [
   { label: "Tours", href: "/tours" },
   { label: "Experiences", href: "/experiences" },
   { label: "About Us", href: "/about" },
-  { label: "Blog", href: "/blog" },
   { label: "Contact", href: "/contact" },
 ];
 
 export const navLinks: NavLink[] = allNavLinks.filter(
   (link) => link.href !== "/experiences" || features.experiences
 );
-
-export const trustPoints: TrustPoint[] = [
-  {
-    id: "best-price",
-    title: "Best Price Guarantee",
-    description: "We offer the best prices for unforgettable journeys.",
-    icon: "Award",
-  },
-  {
-    id: "handpicked",
-    title: "Handpicked Experiences",
-    description: "Curated tours and experiences just for you.",
-    icon: "Map",
-  },
-  {
-    id: "support",
-    title: "24/7 Customer Support",
-    description: "We're here to help you anytime, anywhere.",
-    icon: "Headphones",
-  },
-  {
-    id: "safe-booking",
-    title: "Safe & Secure Booking",
-    description: "Your safety and satisfaction are our top priority.",
-    icon: "ShieldCheck",
-  },
-];
 
 export const authFeatures: AuthFeature[] = [
   {
@@ -148,17 +117,10 @@ export const helpTopics: HelpTopic[] = [
   },
 ];
 
-export const helpStats: HelpStat[] = [
-  { id: "experts", value: "500+", label: "Travel Experts", icon: "Users" },
-  { id: "assistance", value: "24x7", label: "Live Assistance", icon: "Clock" },
-  { id: "countries", value: "2", label: "Countries Covered", icon: "Globe" },
-  { id: "satisfaction", value: "4.8/5", label: "Customer Satisfaction", icon: "Star" },
-];
-
 export const urgentHelpPoints = [
-  "Instant Response",
-  "Secure & Confidential",
-  "Trusted by Millions",
+  "Call during working hours",
+  "Email us anytime",
+  "Share your booking reference",
 ];
 
 export const experienceTypeFilters: ExperienceTypeFilter[] = [
@@ -510,11 +472,9 @@ export const footerColumns: FooterLinkGroup[] = [
       { label: "About Us", href: "/about" },
       { label: "Holiday Packages", href: "/tours" },
       { label: "Theme Tours", href: "/tours" },
-      { label: "Visas", href: "/visas" },
-      { label: "Travel Guide", href: "/blog" },
-      { label: "Blog", href: "/blog" },
       { label: "Terms & Conditions", href: "/terms" },
       { label: "Privacy Policy", href: "/privacy" },
+      { label: "Cancellation Policy", href: "/cancellation" },
       { label: "FAQ's", href: "/faq" },
     ],
   },
@@ -617,22 +577,4 @@ export const packageTrustStrip: PackageTrustPoint[] = [
   },
 ];
 
-export const underConstructionPages: Record<string, UnderConstructionPage> = {
-  "/blog": {
-    title: "Travel Blog",
-    joke: "Our blog is under construction. The first post was going to be about how to stay calm while a blog is under construction.",
-  },
-  "/visas": {
-    title: "Visas",
-    joke: "This section is stuck in customs. The paperwork has been submitted and will apparently clear in five to seven working days, which is more than we can promise for your actual visa.",
-  },
-  "/careers": {
-    title: "Careers",
-    joke: "We are not hiring yet. But if you can explain to a customer why a 4am airport transfer counts as a feature, we will find you a desk.",
-  },
-  "/sitemap": {
-    title: "Sitemap",
-    joke: "The sitemap is still being mapped. Yes, we appreciate the irony of a travel company getting lost.",
-  },
-};
 

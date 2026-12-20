@@ -8,6 +8,7 @@ import { requireUser } from "@/lib/auth/guards";
 export const metadata: Metadata = {
   title: "My account | Global Connect",
   description: "Manage your Global Connect profile, bookings and wishlist.",
+  robots: { index: false, follow: false },
 };
 
 export default async function AccountLayout({

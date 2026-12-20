@@ -7,31 +7,6 @@ import { tourImages } from "@/data/tourImages";
 import { getIcon } from "@/lib/icons";
 
 const ChevronRight = getIcon("ChevronRight");
-const SlidersHorizontal = getIcon("SlidersHorizontal");
-const MapPin = getIcon("MapPin");
-const Calendar = getIcon("Calendar");
-const ArrowRight = getIcon("ArrowRight");
-
-const fields = [
-  {
-    id: "type",
-    label: "Experience Type",
-    icon: SlidersHorizontal,
-    placeholder: "Adventure, Culinary, Wellness\u2026",
-  },
-  {
-    id: "destination",
-    label: "Destination",
-    icon: MapPin,
-    placeholder: "Where would you like to go?",
-  },
-  {
-    id: "date",
-    label: "Travel Date",
-    icon: Calendar,
-    placeholder: "Select Date",
-  },
-];
 
 export default function ExperiencesHero() {
   return (
@@ -62,43 +37,8 @@ export default function ExperiencesHero() {
           Experiences
         </h1>
         <p className="mt-3 text-base text-white/85">
-          Unforgettable things to do &mdash; safaris, reef dives, food trails and
-          scenic rail journeys, all handpicked
+          Handpicked experiences across India and Japan
         </p>
-
-        <form
-          onSubmit={(e) => e.preventDefault()}
-          className="mt-8 flex flex-col overflow-hidden rounded-2xl bg-white shadow-xl shadow-black/25 lg:flex-row lg:items-stretch lg:divide-x lg:divide-line"
-        >
-          {fields.map((field) => (
-            <label
-              key={field.id}
-              className="flex min-w-0 flex-1 items-center gap-3 px-5 py-3.5"
-            >
-              <field.icon size={19} className="shrink-0 text-brand-gold-dark" />
-              <span className="min-w-0 flex-1">
-                <span className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-body">
-                  {field.label}
-                </span>
-                <input
-                  type="text"
-                  placeholder={field.placeholder}
-                  className="w-full bg-transparent text-sm text-ink placeholder:text-body/70 focus:outline-none"
-                />
-              </span>
-            </label>
-          ))}
-
-          <div className="p-3">
-            <button
-              type="submit"
-              className="flex h-full w-full items-center justify-center gap-2 rounded-xl bg-brand-dark px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-dark-2 lg:w-auto"
-            >
-              Find Experiences
-              <ArrowRight size={16} />
-            </button>
-          </div>
-        </form>
       </Container>
     </section>
   );

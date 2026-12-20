@@ -9,6 +9,8 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
+    "check:guards": "node scripts/check-guards.mjs",
+    "check:links": "node scripts/check-links.mjs",
     "db:generate": "prisma generate",
     "db:seed": "node --env-file=.env.local prisma/seed.mjs",
     "db:seed:content": "node --env-file=.env.local prisma/seed-content.mjs",

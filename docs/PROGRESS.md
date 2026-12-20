@@ -809,3 +809,43 @@ None — uses existing `site_settings` table.
 - `/bookings/[ref]` payments subscription is unfiltered by booking id (RLS owner policy restricts events to the signed-in user’s payments; page reflects only the current booking).
 - Internal notes remain in admin-only `booking_notes` and are never subscribed to by public/client components.
 - Breakage sweep SEO/link/accessibility checks remain M19.
+
+## M19 — Breakage sweep
+
+**Status:** done
+
+### Checklist (all ticked)
+
+- [x] **Dead buttons/inputs:** audited every `preventDefault()` occurrence (all remaining forms submit to real handlers; removed the unused experiences hero dead search form); removed disabled “Coming soon” demo pages/components; remaining disabled controls are conditional/busy states with real behaviour; no `href="#"` dead links.
+- [x] **Stub pages:** removed Blog from nav and Visas/Travel Guide/Blog from footer; removed `/sitemap`/`/careers` footer links; deleted `underConstructionPages`, the `[...slug]` catch-all route and `UnderConstruction` component; friendly `/not-found.tsx` returns 404 for `/blog`, `/visas`, `/careers`, `/sitemap`; real pages exist for `/about`, `/terms`, `/privacy`, `/faq`, `/cancellation`, `/contact`.
+- [x] **Links:** no internal `<a href="/…">` remain (internal navigation uses `Link`); added `scripts/check-links.mjs` (crawls built sitemap + discovered public links, skips private prefixes, fails on non-200).
+- [x] **Leftover demo data:** deleted `src/data/admin.ts`, demo admin `*View.tsx`/hotel/transfer/stat components and `/admin/hotels` + `/admin/transfers` pages; moved sidebar nav to `src/config/admin-nav.ts`; `grep "@/data/admin"` is empty; removed unused `site.ts` exports (`trustPoints`, `helpStats`, `underConstructionPages`) and unused admin/travel types.
+- [x] **SEO:** added `src/app/sitemap.ts` (static pages + active countries + published trips) and `src/app/robots.ts` (disallow `/admin`, `/account`, `/bookings`, `/api`, sitemap link); root metadata has `metadataBase`, OpenGraph and Twitter cards; added unique descriptions for legal/FAQ/auth pages; added `noindex` to admin, account, booking/checkout, auth and 404 pages.
+- [x] **A11y:** audited form controls (all have labels/aria-labels; honeypots hidden); added global `:focus-visible` outline; retained dialog focus handling and `aria-live`/`role=status` on async feedback and the admin live pill; overlays already cover text on hero images.
+- [x] **Responsive:** headless browser checks at 360 / 768 / 1280 px on home, destinations, country, tours, trip, contact, FAQ, about, login and plan-your-trip found **0 horizontal overflow**; touch targets/layout use existing responsive classes; admin tables scroll inside DataTable.
+- [x] **Performance:** `next/image` usages use `sizes` or explicit width/height (hero priority); cards use responsive image config; admin tables paginated; data pages use `Promise.all` where parallel; added route `loading.tsx` skeletons for tours, trip/day, destinations, account, bookings, contact, FAQ and plan-your-trip (root/admin loading already existed).
+- [x] **Console:** headless browser run on built pages reported **0 page errors and 0 console entries**; no `console.*` remain in `src`; date formatting in admin/content moved to fixed `formatDate` to avoid hydration timezone drift.
+- [x] **Content hygiene:** removed fabricated stats (“500+”, “4.8/5”, “Trusted by Millions”, sample traveler count strings), replaced phone placeholders with “Include country code”, removed hotels/experiences wording from auth metadata, and kept contact/CTA copy India/Japan-focused.
+- [x] **Security re-check:** added `scripts/check-guards.mjs`; **54/54** server actions pass. It verifies the first await in every exported `"use server"` action is `assertUser`/`assertAdmin`, with an explicit allowlist only for the three intentionally anonymous public actions (`createEnquiry`, `subscribeNewsletter`, `setDisplayCurrency` — spam/rate-limit guarded, no auth).
+
+### Files added
+
+- `src/config/admin-nav.ts`, `src/app/sitemap.ts`, `src/app/robots.ts`, `src/components/feedback/PageLoading.tsx`
+- Route `loading.tsx` files for tours, trip detail, checkout, destinations, country, contact, FAQ, plan-your-trip
+- `scripts/check-guards.mjs`, `scripts/check-links.mjs`
+- `.github/workflows/ci.yml` (lint, typecheck, guard check, tests, build, link checker)
+
+### SQL to run
+
+None — no database changes in M19.
+
+### Verification
+
+- `npm run lint`, `npx tsc --noEmit` pass; `npm test`: **87 passed**; guard checker **54/54**; link checker **23/23 links returned 200**; stub routes `/blog`, `/visas`, `/careers`, `/sitemap` return **404**; robots/sitemap return valid output.
+- `npx next build` passes and produces all routes including `/robots.txt` and `/sitemap.xml`. (`npm run build`'s `prisma generate` step hit a Windows EPERM lock on `query_engine-windows.dll.node` because an existing `npm run dev` process is running in the workspace; the Next production build itself passes.)
+- Headless browser checks at 360/768/1280 px: **0 overflow issues**, 0 console messages, 0 page errors on the public routes tested.
+
+### Not done / notes
+
+- Authenticated checkout/account/admin responsive pages and keyboard-only end-to-end booking were not driven in a browser in this sweep; they were covered by code/layout audit and existing flows.
+- CI workflow uses `npm ci`; production env secrets are not required for build/tests. Vercel/Supabase deployment steps remain M20.

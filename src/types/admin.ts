@@ -1,164 +1,31 @@
-export type TrendDirection = "up" | "down";
-export type StatTone = "green" | "blue" | "purple" | "orange" | "red";
-
-export interface AdminStat {
-  id: string;
-  label: string;
-  value: string;
-  change: string;
-  direction: TrendDirection;
-  /** Override the trend colour (e.g. red for a rising "bad" metric). */
-  trendTone?: "green" | "orange" | "red";
-  icon: string;
-  tone: StatTone;
-  spark: number[];
-}
-
-export type BookingStatus = "Confirmed" | "Pending" | "Cancelled" | "Refunded";
-
-export interface AdminBooking {
-  id: string;
-  title: string;
-  date: string;
-  status: BookingStatus;
-  amount: string;
-  image: string;
-}
-
-export interface EnquiryStat {
-  id: string;
-  label: string;
-  count: number;
-  change: string;
-  direction: TrendDirection;
-  icon: string;
-  tone: StatTone;
-}
-
-export type HotelType = "Luxury" | "Premium" | "Mid-range" | "Budget";
-export type HotelStatus = "Active" | "Pending" | "Inactive";
-
-/** A hotel listing in the admin Hotels page. */
-export interface AdminHotel {
-  id: string;
-  name: string;
-  location: string;
-  city: string;
-  type: HotelType;
-  rating: number;
-  reviews: number;
-  price: string;
-  priceValue: number;
-  status: HotelStatus;
-  image: string;
-}
-
-export type TransferType =
-  | "Airport Transfer"
-  | "Hotel Transfer"
-  | "Local Transfer";
-export type TransferStatus = "Completed" | "Pending" | "Cancelled";
-
-/** A transfer booking row in the admin Transfers page. */
-export interface AdminTransfer {
-  id: string;
-  image: string;
-  customerName: string;
-  customerEmail: string;
-  route: string;
-  type: TransferType;
-  dateTime: string;
-  status: TransferStatus;
-}
-
-/** A row in the Popular Routes table. */
-export interface RouteStat {
-  route: string;
-  icon: string;
-  transfers: number;
-  revenue: string;
-  change: string;
-  direction: TrendDirection;
-}
-
-/** A row in the Top Transfer Packages table. */
-export interface TransferPackageStat {
-  name: string;
-  image: string;
-  transfers: number;
-  revenue: string;
-  status: string;
-}
-
-export type PlatformRole = "Customer" | "Agent" | "Manager";
-export type UserAccountStatus = "Active" | "Pending" | "Inactive";
-
-/** A platform user row in the admin Users page. */
-export interface AdminUser {
-  id: string;
-  name: string;
-  email: string;
-  role: PlatformRole;
-  status: UserAccountStatus;
-  joinedOn: string;
-}
-
-/** A metric in the User Activity panel. */
-export interface ActivityStat {
-  id: string;
-  label: string;
-  value: string;
-  change: string;
-  direction: TrendDirection;
-}
-
-/** A row in the Top Roles by Users table. */
-export interface RoleCount {
-  role: string;
-  users: number;
-  percentage: string;
-}
-
-export interface SeriesPoint {
-  label: string;
-  bookings: number;
-  revenue: number;
-}
-
-export interface StatusSlice {
+export type StatusSlice = {
   label: string;
   value: number;
   color: string;
-}
+};
 
 /** One line in a multi-series chart. */
-export interface ChartSeries {
+export type ChartSeries = {
   label: string;
   color: string;
   values: number[];
-}
-
-/** A ranked row (top destinations / top packages). */
-export interface PerformanceRow {
-  name: string;
-  bookings: number;
-  revenue: string;
-  /** Country flag code for the leading badge (destinations). */
-  flag?: string;
-  /** Thumbnail image for the leading badge (packages). */
-  image?: string;
-}
+};
 
 export type AdminBadgeKey = "pendingBookings" | "newEnquiries";
 
-export interface AdminNavItem {
+export type AdminNavItem = {
   label: string;
   href: string;
   icon: string;
   badgeKey?: AdminBadgeKey;
-}
+};
 
-export interface AdminAlertItem {
+export type AdminNavGroup = {
+  title: string | null;
+  items: AdminNavItem[];
+};
+
+export type AdminAlertItem = {
   id: string;
   kind: "booking" | "enquiry";
   title: string;
@@ -166,30 +33,30 @@ export interface AdminAlertItem {
   href: string;
   /** ISO timestamp, formatted in the client. */
   createdAt: string;
-}
+};
 
-export interface AdminShellCounts {
+export type AdminShellCounts = {
   pendingBookings: number;
   newEnquiries: number;
   latestPendingBookings: AdminAlertItem[];
   latestNewEnquiries: AdminAlertItem[];
-}
+};
 
-export interface AdminSearchItem {
+export type AdminSearchItem = {
   id: string;
   label: string;
   sublabel: string;
   href: string;
-}
+};
 
-export interface AdminSearchResults {
+export type AdminSearchResults = {
   bookings: AdminSearchItem[];
   trips: AdminSearchItem[];
   users: AdminSearchItem[];
   enquiries: AdminSearchItem[];
-}
+};
 
-export interface AdminDestination {
+export type AdminDestination = {
   id: string;
   slug: string;
   name: string;
@@ -204,45 +71,6 @@ export interface AdminDestination {
   sortOrder: number;
   publishedTrips: number;
   draftTrips: number;
-}
-
-export interface AdminNavGroup {
-  title: string | null;
-  items: AdminNavItem[];
-}
-
-export type ReviewSentiment = "Positive" | "Neutral" | "Negative";
-
-/** A row in the Recent Reviews table. */
-export interface AdminReview {
-  customer: string;
-  packageName: string;
-  rating: number;
-  text: string;
-  date: string;
-  sentiment: ReviewSentiment;
-}
+};
 
 export type EnquiryStatus = "New" | "In Progress" | "Resolved" | "Pending";
-
-/** A row in the Recent Enquiries table. */
-export interface AdminEnquiry {
-  customer: string;
-  interestedIn: string;
-  status: EnquiryStatus;
-  date: string;
-}
-
-/** A row in the Top Rated Packages table. */
-export interface RatedPackage {
-  name: string;
-  reviews: number;
-  rating: number;
-}
-
-/** A row in the Top Enquired Packages table. */
-export interface EnquiredPackage {
-  name: string;
-  enquiries: number;
-  conversion: string;
-}

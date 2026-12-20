@@ -14,6 +14,7 @@ import {
 } from "@/components/admin/kit";
 import { useToast } from "@/components/feedback/ToastProvider";
 import type { ActionResult } from "@/lib/action";
+import { formatDate } from "@/lib/format";
 import { messages } from "@/lib/messages";
 import {
   isFxStale,
@@ -269,7 +270,7 @@ export function HomepageForm({ settings }: { settings: SiteSettings }) {
               <TextInput
                 value={stats.travelers}
                 maxLength={40}
-                placeholder="e.g. 10,000+"
+                placeholder="Only if accurate"
                 onChange={(e) =>
                   draft.setValue({
                     ...draft.value,
@@ -564,13 +565,7 @@ export function CurrencyForm({
     showSwitcher: currency.showSwitcher,
   });
   const v = draft.value;
-  const updatedLabel = fx.updatedAt
-    ? new Date(fx.updatedAt).toLocaleDateString("en-IN", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-      })
-    : "never";
+  const updatedLabel = fx.updatedAt ? formatDate(fx.updatedAt) : "never";
   const stale = isFxStale(fx);
 
   return (

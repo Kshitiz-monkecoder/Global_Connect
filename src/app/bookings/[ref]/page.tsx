@@ -31,6 +31,7 @@ const Star = getIcon("Star");
 export const metadata: Metadata = {
   title: "Booking request received | Global Connect",
   description: "Your Global Connect booking request summary.",
+  robots: { index: false, follow: false },
 };
 
 const STATUS_STYLES: Record<

@@ -160,11 +160,8 @@ export default async function Footer() {
             &copy; {year} {contact.name} Pvt. Ltd. All Rights Reserved.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-5">
-            <Link href="/sitemap" className="hover:text-brand-gold-light">
-              Sitemap
-            </Link>
-            <Link href="/careers" className="hover:text-brand-gold-light">
-              Careers
+            <Link href="/contact" className="hover:text-brand-gold-light">
+              Contact
             </Link>
             <Link href="/cancellation" className="hover:text-brand-gold-light">
               Cancellation policy

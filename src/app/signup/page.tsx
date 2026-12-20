@@ -6,7 +6,8 @@ import SignupForm from "@/components/auth/SignupForm";
 export const metadata: Metadata = {
   title: "Sign Up | Global Connect",
   description:
-    "Create your Global Connect account to start booking handpicked journeys and experiences.",
+    "Create your Global Connect account to start booking handpicked India and Japan journeys.",
+  robots: { index: false, follow: false },
 };
 
 export default function SignupPage() {

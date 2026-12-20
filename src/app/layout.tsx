@@ -29,10 +29,37 @@ const script = Dancing_Script({
   weight: ["600", "700"],
 });
 
+const siteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
+).replace(/\/$/, "");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "Global Connect | Explore Beyond Limits",
   description:
-    "Handpicked journeys to the world's most breathtaking places. Discover tours, destinations and experiences with Global Connect.",
+    "Handpicked journeys across India and Japan. Discover tours, destinations and transparent pricing with Global Connect.",
+  openGraph: {
+    title: "Global Connect | Explore Beyond Limits",
+    description:
+      "Handpicked journeys across India and Japan. Discover tours, destinations and transparent pricing with Global Connect.",
+    url: "/",
+    siteName: "Global Connect",
+    locale: "en_IN",
+    type: "website",
+    images: [
+      {
+        url: "/images/hero-boat.jpg",
+        alt: "Global Connect handpicked journeys across India and Japan",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Global Connect | Explore Beyond Limits",
+    description:
+      "Handpicked journeys across India and Japan. Discover tours, destinations and transparent pricing with Global Connect.",
+    images: ["/images/hero-boat.jpg"],
+  },
 };
 
 export default async function RootLayout({

@@ -424,7 +424,7 @@ export default function NewBookingForm({
               type="tel"
               value={contactPhone}
               onChange={(event) => setContactPhone(event.target.value)}
-              placeholder="+91 98765 43210 or +81 90 1234 5678"
+              placeholder="Include country code"
               maxLength={30}
               invalid={Boolean(errors.contactPhone)}
             />

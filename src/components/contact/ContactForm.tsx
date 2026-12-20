@@ -202,7 +202,7 @@ export default function ContactForm() {
                   name="phone"
                   type="tel"
                   autoComplete="tel"
-                  placeholder="+91 98765 43210 or +81 90 1234 5678"
+                  placeholder="Include country code"
                   value={phone}
                   onChange={(event) => setPhone(event.target.value)}
                   aria-invalid={errors.phone ? true : undefined}

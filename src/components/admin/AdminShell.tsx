@@ -8,7 +8,7 @@ import RoleBadge from "@/components/auth/RoleBadge";
 import ActionButton from "@/components/feedback/ActionButton";
 import { useToast } from "@/components/feedback/ToastProvider";
 import AdminSearch from "@/components/admin/AdminSearch";
-import { adminNav } from "@/data/admin";
+import { adminNav } from "@/config/admin-nav";
 import { useSignOut } from "@/lib/hooks/useSignOut";
 import { messages } from "@/lib/messages";
 import { getIcon } from "@/lib/icons";

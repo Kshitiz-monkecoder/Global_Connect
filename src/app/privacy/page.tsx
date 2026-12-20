@@ -4,6 +4,8 @@ import { getSiteSettings } from "@/server/queries/site-settings";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | Global Connect",
+  description:
+    "How Global Connect collects, uses and protects the personal information you share with us.",
 };
 
 export default async function PrivacyPage() {

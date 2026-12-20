@@ -5,13 +5,6 @@ export type NavLink = {
   href: string;
 };
 
-export type TrustPoint = {
-  id: string;
-  title: string;
-  description: string;
-  icon: string; // lucide-react icon name
-};
-
 export type AuthFeature = {
   id: string;
   title: string;
@@ -62,13 +55,6 @@ export type CountrySupport = {
   options: CountryOption[];
   action: string;
   accent: string; // hex colour theming the card
-};
-
-export type HelpStat = {
-  id: string;
-  value: string;
-  label: string;
-  icon: string; // lucide-react icon name
 };
 
 export type TourInclusion = {
@@ -227,11 +213,6 @@ export type Faq = {
   id: string;
   question: string;
   answer: string;
-};
-
-export type UnderConstructionPage = {
-  title: string;
-  joke: string;
 };
 
 export type TourDetail = {

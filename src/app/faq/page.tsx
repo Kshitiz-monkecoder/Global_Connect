@@ -11,6 +11,8 @@ const ChevronRight = getIcon("ChevronRight");
 
 export const metadata: Metadata = {
   title: "Frequently Asked Questions | Global Connect",
+  description:
+    "Answers to common questions about booking, payments, departures and support for Global Connect trips.",
 };
 
 export default async function FaqPage() {

@@ -7,7 +7,6 @@ import ContactHero from "@/components/contact/ContactHero";
 import HelpTopics from "@/components/contact/HelpTopics";
 import ContactForm from "@/components/contact/ContactForm";
 import CountrySupport from "@/components/contact/CountrySupport";
-import HelpStats from "@/components/contact/HelpStats";
 import UrgentHelp from "@/components/contact/UrgentHelp";
 import { getIcon } from "@/lib/icons";
 import { getSiteSettings } from "@/server/queries/site-settings";
@@ -44,7 +43,6 @@ export default async function ContactPage() {
         <HelpTopics />
         <ContactForm />
         <CountrySupport contact={settings.contact} />
-        <HelpStats />
         <UrgentHelp phone={settings.contact.phone} hours={settings.contact.hours} />
       </main>
 

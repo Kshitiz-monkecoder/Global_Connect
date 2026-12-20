@@ -24,6 +24,7 @@ export const metadata: Metadata = {
   title: "Complete your booking | Global Connect",
   description:
     "Enter traveller details and send your booking request for your Global Connect trip.",
+  robots: { index: false, follow: false },
 };
 
 const querySchema = z.object({

@@ -25,8 +25,8 @@ describe("site settings normalizers", () => {
 
   it("hides empty stats and social links", () => {
     expect(normalizeSiteStats({ travelers: "  ", topRated: "" })).toEqual({});
-    expect(normalizeSiteStats({ travelers: "10,000+" })).toEqual({
-      travelers: "10,000+",
+    expect(normalizeSiteStats({ travelers: "1,200+" })).toEqual({
+      travelers: "1,200+",
     });
     expect(
       normalizeSocialLinks([

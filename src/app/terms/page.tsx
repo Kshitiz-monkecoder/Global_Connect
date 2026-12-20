@@ -4,6 +4,8 @@ import { getSiteSettings } from "@/server/queries/site-settings";
 
 export const metadata: Metadata = {
   title: "Terms & Conditions | Global Connect",
+  description:
+    "Read the booking terms and conditions for trips and services provided by Global Connect.",
 };
 
 export default async function TermsPage() {
