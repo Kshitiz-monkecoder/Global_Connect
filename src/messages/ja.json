@@ -8,7 +8,8 @@
     "contact": "お問い合わせ",
     "planTrip": "旅を計画する",
     "callUs": "お電話は",
-    "language": "言語"
+    "language": "言語",
+    "activities": "アクティビティ"
   },
   "mobile": {
     "myAccount": "マイアカウント",
@@ -41,22 +42,38 @@
       "Family Tours": "ファミリーツアー",
       "Adventure Tours": "アドベンチャーツアー",
       "Culture & Heritage": "文化・歴史ツアー",
-      "Beach Holidays": "ビーチリゾート"
+      "Beach Holidays": "ビーチリゾート",
+      "Activities": "アクティビティ"
     }
   },
   "hero": {
     "eyebrow": "世界があなたを待っている",
-    "headlineLines": ["探検しよう。", "夢を見よう。"],
+    "headlineLines": [
+      "探検しよう。",
+      "夢を見よう。"
+    ],
     "scriptWord": "発見しよう。",
     "subtitle": "インドと日本を巡る厳選された旅。",
     "exploreDestinations": "目的地を見る",
     "trustedBy": "{value}人の旅行者に選ばれています"
   },
   "trustBar": [
-    { "title": "最安値保証", "description": "忘れられない旅をベストな価格でご提供します。" },
-    { "title": "厳選された体験", "description": "あなただけのために厳選したツアーと体験。" },
-    { "title": "24時間365日サポート", "description": "いつでもどこでもサポートいたします。" },
-    { "title": "安全で安心な予約", "description": "お客様の安全と満足を最優先にしています。" }
+    {
+      "title": "最安値保証",
+      "description": "忘れられない旅をベストな価格でご提供します。"
+    },
+    {
+      "title": "厳選された体験",
+      "description": "あなただけのために厳選したツアーと体験。"
+    },
+    {
+      "title": "24時間365日サポート",
+      "description": "いつでもどこでもサポートいたします。"
+    },
+    {
+      "title": "安全で安心な予約",
+      "description": "お客様の安全と満足を最優先にしています。"
+    }
   ],
   "home": {
     "eyebrow": "あなたへのおすすめ",
@@ -65,7 +82,7 @@
     "featuredTrips": "おすすめツアー",
     "exploreThemes": "テーマから探す",
     "limitedTime": "期間限定",
-    "travelOffers": "Global Connectのお得な旅行プラン",
+    "travelOffers": "MGR Global Connectのお得な旅行プラン",
     "startingFrom": "料金",
     "viewDetails": "詳細を見る",
     "tAndC": "諸条件はこちら",
@@ -139,7 +156,7 @@
   "contact": {
     "liveAssistance": "ライブサポート",
     "title": "お問い合わせ",
-    "description": "いつでもどこでもライブサポート。チャット、電話、WhatsAppでGlobal Connectの旅行専門家にご相談ください。"
+    "description": "いつでもどこでもライブサポート。チャット、電話、WhatsAppでMGR Global Connectの旅行専門家にご相談ください。"
   },
   "legal": {
     "information": "情報",
@@ -167,5 +184,35 @@
     "continueWith": "または以下で続ける",
     "googleSignIn": "Googleでログイン",
     "googleSignUp": "Googleで新規登録"
+  },
+  "activities": {
+    "eyebrow": "厳選された体験",
+    "title": "旅する価値のあるアクティビティ",
+    "subtitle": "インドと日本の旅から厳選した瞬間——バックウォータークルーズ、茶畑の散策、寺院巡り、ストリートフード、絶景列車の旅。気になるアクティビティをタップすると、そのツアーページへ移動します。",
+    "explore": "アクティビティを見る",
+    "searchPlaceholder": "アクティビティ・ツアー・場所を検索…",
+    "searchLabel": "アクティビティを検索",
+    "allCountries": "すべての目的地",
+    "allCategories": "すべてのアクティビティ",
+    "resultCount": "{count}件のアクティビティ",
+    "resultCountSingular": "{count}件のアクティビティ",
+    "viewTrip": "ツアーを見る",
+    "includedIn": "含まれるツアー",
+    "emptyTitle": "条件に合うアクティビティがありません",
+    "emptyBody": "カテゴリ、目的地、検索ワードを変更してみてください。",
+    "clearFilters": "フィルターをクリア",
+    "statsActivities": "アクティビティ",
+    "statsTrips": "ツアー",
+    "statsCountries": "国",
+    "days": "{days}日 / {nights}泊",
+    "categories": {
+      "water": "水辺・クルーズ",
+      "nature": "自然・野生動物",
+      "culture": "文化・歴史",
+      "food": "食・グルメ",
+      "adventure": "アドベンチャー・鉄道",
+      "relax": "リラクゼーション",
+      "other": "その他の体験"
+    }
   }
 }

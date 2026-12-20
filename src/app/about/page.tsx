@@ -4,9 +4,9 @@ import { getI18n } from "@/lib/i18n/server";
 import { getSiteSettings } from "@/server/queries/site-settings";
 
 export const metadata: Metadata = {
-  title: "About Us | Global Connect",
+  title: "About Us | MGR Global Connect",
   description:
-    "Learn about Global Connect, a boutique travel company crafting handpicked journeys across India and Japan.",
+    "Learn about MGR Global Connect, a boutique travel company crafting handpicked journeys across India and Japan.",
 };
 
 export default async function AboutPage() {

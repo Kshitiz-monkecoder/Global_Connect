@@ -21,7 +21,7 @@ import {
 } from "@/server/queries/admin-m15";
 
 export const metadata: Metadata = {
-  title: "Users | Global Connect Admin",
+  title: "Users | MGR Global Connect Admin",
   robots: { index: false, follow: false },
 };
 

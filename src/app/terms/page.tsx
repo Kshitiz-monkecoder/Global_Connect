@@ -4,9 +4,9 @@ import { getI18n } from "@/lib/i18n/server";
 import { getSiteSettings } from "@/server/queries/site-settings";
 
 export const metadata: Metadata = {
-  title: "Terms & Conditions | Global Connect",
+  title: "Terms & Conditions | MGR Global Connect",
   description:
-    "Read the booking terms and conditions for trips and services provided by Global Connect.",
+    "Read the booking terms and conditions for trips and services provided by MGR Global Connect.",
 };
 
 export default async function TermsPage() {

@@ -1,4 +1,4 @@
-// Idempotent content seed for Global Connect (India + Japan).
+// Idempotent content seed for MGR Global Connect (India + Japan).
 //
 //   npm run db:seed:content
 //
@@ -550,7 +550,7 @@ const japanTrips = [
 
 const generalFaqs = [
   {
-    question: "How do I book a tour with Global Connect?",
+    question: "How do I book a tour with MGR Global Connect?",
     answer:
       "Pick the package you like and share your travel dates and room preferences. We confirm availability and pricing within 24 hours, then hold your seats against a booking advance.",
   },
@@ -644,7 +644,7 @@ const siteSettings = [
       email: "info@globalconnect.com",
       supportEmail: "support@globalconnect.com",
       address:
-        "Global Connect Holidays Pvt. Ltd., B-120, Sector 63, Noida, Uttar Pradesh - 201301, India",
+        "MGR Global Connect Holidays Pvt. Ltd., B-120, Sector 63, Noida, Uttar Pradesh - 201301, India",
       hours: "Mon - Sat | 9:30 AM - 6:30 PM",
     },
   },

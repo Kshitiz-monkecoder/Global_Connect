@@ -26,7 +26,7 @@ export async function generateMetadata({
   const country = await getCountryBySlug(slug);
   if (!country) notFound();
   return {
-    title: `${country.name} Trips | Global Connect`,
+    title: `${country.name} Trips | MGR Global Connect`,
     description: country.description,
   };
 }
@@ -94,7 +94,7 @@ export default async function CountryPage({
         <Container className="pb-14">
           <PackageTrustStrip
             points={packageTrustStrip}
-            heading={`Why book ${country.name} with Global Connect?`}
+            heading={`Why book ${country.name} with MGR Global Connect?`}
           />
         </Container>
       </main>

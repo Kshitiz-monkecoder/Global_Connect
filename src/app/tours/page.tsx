@@ -25,7 +25,7 @@ import {
 } from "@/server/queries/catalog";
 
 export const metadata: Metadata = {
-  title: "Holiday Packages | Global Connect",
+  title: "Holiday Packages | MGR Global Connect",
   description:
     "Browse handpicked trips across India and Japan, filter by country, budget, duration and theme, and compare real prices.",
 };

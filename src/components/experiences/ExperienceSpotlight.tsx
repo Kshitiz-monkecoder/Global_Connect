@@ -91,7 +91,7 @@ export default function ExperienceSpotlight() {
 
           <div className="flex flex-col justify-center gap-5 rounded-2xl border border-line bg-white p-6 shadow-sm">
             <h3 className="font-display text-lg font-bold text-ink">
-              Why book with Global Connect?
+              Why book with MGR Global Connect?
             </h3>
             <ul className="flex flex-col gap-4">
               {whyBookPoints.map((point) => {

@@ -7,7 +7,7 @@ import { getIcon } from "@/lib/icons";
 import { getAdminBookableTrips } from "@/server/queries/admin-bookings";
 
 export const metadata: Metadata = {
-  title: "New booking | Global Connect Admin",
+  title: "New booking | MGR Global Connect Admin",
   robots: { index: false, follow: false },
 };
 

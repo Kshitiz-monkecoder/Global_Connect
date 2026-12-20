@@ -49,7 +49,7 @@ describe("email templates", () => {
       const rendered = renderEmailTemplate(id, payloads[id]);
       expect(rendered).not.toBeNull();
       expect(rendered?.subject.length).toBeGreaterThan(3);
-      expect(rendered?.html).toContain("GLOBAL CONNECT");
+      expect(rendered?.html).toContain("MGR GLOBAL CONNECT");
       expect(rendered?.text.length).toBeGreaterThan(10);
     }
   });

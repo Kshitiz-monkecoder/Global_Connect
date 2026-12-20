@@ -6,8 +6,8 @@ import AccountNav from "@/components/account/AccountNav";
 import { requireUser } from "@/lib/auth/guards";
 
 export const metadata: Metadata = {
-  title: "My account | Global Connect",
-  description: "Manage your Global Connect profile, bookings and wishlist.",
+  title: "My account | MGR Global Connect",
+  description: "Manage your MGR Global Connect profile, bookings and wishlist.",
   robots: { index: false, follow: false },
 };
 

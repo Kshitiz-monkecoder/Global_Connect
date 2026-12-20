@@ -109,7 +109,7 @@ function brandedHtml(title: string, paragraphs: string[]): string {
   <body style="margin:0;padding:24px;background:#f8f6f1;font-family:Arial,Helvetica,sans-serif;color:#16241c;">
     <div style="max-width:600px;margin:0 auto;overflow:hidden;border-radius:16px;background:#ffffff;border:1px solid #e5e1d6;">
       <div style="background:#123322;padding:20px 28px;">
-        <div style="font-size:18px;font-weight:700;letter-spacing:1px;color:#ffffff;">GLOBAL CONNECT</div>
+        <div style="font-size:18px;font-weight:700;letter-spacing:1px;color:#ffffff;">MGR GLOBAL CONNECT</div>
         <div style="margin-top:4px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#f3c37a;">Explore Beyond Limits</div>
       </div>
       <div style="padding:28px;">
@@ -117,7 +117,7 @@ function brandedHtml(title: string, paragraphs: string[]): string {
         ${body}
       </div>
       <div style="border-top:1px solid #e5e1d6;padding:16px 28px;font-size:12px;color:#5c685f;">
-        Global Connect &middot; Handpicked journeys across India and Japan
+        MGR Global Connect &middot; Handpicked journeys across India and Japan
       </div>
     </div>
   </body>
@@ -180,7 +180,7 @@ function renderJapaneseEmail(
         copy.intro,
         ...lines,
         copy.outro,
-        "Global Connect",
+        "MGR Global Connect",
       ].join("\n"),
       html: brandedHtml(copy.title, [
         `${escapeHtml(data.contactName)}様`,
@@ -199,7 +199,7 @@ function renderJapaneseEmail(
     ];
     return {
       subject: `ご入金を記録しました — ${data.bookingRef}`,
-      text: [`${data.contactName}様`, "ご入金を記録いたしました。", ...lines, "Global Connect"].join("\n"),
+      text: [`${data.contactName}様`, "ご入金を記録いたしました。", ...lines, "MGR Global Connect"].join("\n"),
       html: brandedHtml("ご入金を記録しました", [
         `${escapeHtml(data.contactName)}様`,
         "ご入金を記録いたしました。",
@@ -235,7 +235,7 @@ function renderJapaneseEmail(
     ].filter(Boolean);
     return {
       subject: `レビューが公開されました — ${data.tripTitle}`,
-      text: [`${data.contactName}様`, "レビューが公開されました。ご投稿ありがとうございます。", ...lines, "Global Connect"].join("\n"),
+      text: [`${data.contactName}様`, "レビューが公開されました。ご投稿ありがとうございます。", ...lines, "MGR Global Connect"].join("\n"),
       html: brandedHtml("レビューが公開されました", [
         `${escapeHtml(data.contactName)}様`,
         "レビューが公開されました。ご投稿ありがとうございます。",
@@ -263,7 +263,7 @@ export function renderEmailTemplate(
         "We received your booking request. Here are the details:",
         ...lines,
         "Our team will review your request and confirm availability shortly.",
-        "Global Connect",
+        "MGR Global Connect",
       ].join("\n"),
       html: brandedHtml(
         "Booking request received",
@@ -287,7 +287,7 @@ export function renderEmailTemplate(
         "Good news — your booking is confirmed.",
         ...lines,
         "We'll be in touch with any final travel notes before departure.",
-        "Global Connect",
+        "MGR Global Connect",
       ].join("\n"),
       html: brandedHtml(
         "Booking confirmed",
@@ -311,7 +311,7 @@ export function renderEmailTemplate(
         "Your booking has been cancelled.",
         ...lines,
         "If you have questions or want to rebook, reply to this email or contact our team.",
-        "Global Connect",
+        "MGR Global Connect",
       ].join("\n"),
       html: brandedHtml(
         "Booking cancelled",
@@ -339,7 +339,7 @@ export function renderEmailTemplate(
         "We have recorded your payment:",
         ...lines,
         "Thank you. Your booking page will show the updated balance.",
-        "Global Connect",
+        "MGR Global Connect",
       ].join("\n"),
       html: brandedHtml(
         "Payment recorded",
@@ -389,7 +389,7 @@ export function renderEmailTemplate(
         `Hi ${data.contactName},`,
         "Thanks for sharing your experience. Your review is now published on the trip page.",
         ...lines,
-        "Global Connect",
+        "MGR Global Connect",
       ].join("\n"),
       html: brandedHtml(
         "Your review is live",

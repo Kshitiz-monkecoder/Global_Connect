@@ -60,7 +60,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </ul>
 
         <p className="hidden text-xs text-white/45 lg:block">
-          &copy; {year} Global Connect. All rights reserved.
+          &copy; {year} MGR Global Connect. All rights reserved.
         </p>
       </section>
 

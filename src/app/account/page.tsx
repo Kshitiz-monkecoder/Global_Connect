@@ -8,8 +8,8 @@ import { requireUser } from "@/lib/auth/guards";
 import { getDisplayCurrency } from "@/lib/currency";
 
 export const metadata: Metadata = {
-  title: "Profile | Global Connect",
-  description: "Manage your Global Connect profile and account security.",
+  title: "Profile | MGR Global Connect",
+  description: "Manage your MGR Global Connect profile and account security.",
 };
 
 export default async function AccountProfilePage() {

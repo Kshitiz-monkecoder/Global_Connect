@@ -8,7 +8,8 @@
     "contact": "Contact",
     "planTrip": "Plan Your Trip",
     "callUs": "Call us on",
-    "language": "Language"
+    "language": "Language",
+    "activities": "Activities"
   },
   "mobile": {
     "myAccount": "My account",
@@ -41,22 +42,38 @@
       "Family Tours": "Family Tours",
       "Adventure Tours": "Adventure Tours",
       "Culture & Heritage": "Culture & Heritage",
-      "Beach Holidays": "Beach Holidays"
+      "Beach Holidays": "Beach Holidays",
+      "Activities": "Activities"
     }
   },
   "hero": {
     "eyebrow": "The World Awaits You",
-    "headlineLines": ["Explore.", "Dream."],
+    "headlineLines": [
+      "Explore.",
+      "Dream."
+    ],
     "scriptWord": "Discover.",
     "subtitle": "Handpicked journeys across India and Japan.",
     "exploreDestinations": "Explore Destinations",
     "trustedBy": "Trusted by {value} Travelers"
   },
   "trustBar": [
-    { "title": "Best Price Guarantee", "description": "We offer the best prices for unforgettable journeys." },
-    { "title": "Handpicked Experiences", "description": "Curated tours and experiences just for you." },
-    { "title": "24/7 Customer Support", "description": "We're here to help you anytime, anywhere." },
-    { "title": "Safe & Secure Booking", "description": "Your safety and satisfaction are our top priority." }
+    {
+      "title": "Best Price Guarantee",
+      "description": "We offer the best prices for unforgettable journeys."
+    },
+    {
+      "title": "Handpicked Experiences",
+      "description": "Curated tours and experiences just for you."
+    },
+    {
+      "title": "24/7 Customer Support",
+      "description": "We're here to help you anytime, anywhere."
+    },
+    {
+      "title": "Safe & Secure Booking",
+      "description": "Your safety and satisfaction are our top priority."
+    }
   ],
   "home": {
     "eyebrow": "Handpicked For You",
@@ -65,7 +82,7 @@
     "featuredTrips": "Featured trips",
     "exploreThemes": "Explore by Theme",
     "limitedTime": "Limited Time",
-    "travelOffers": "Travel Offers by Global Connect",
+    "travelOffers": "Travel Offers by MGR Global Connect",
     "startingFrom": "Starting From",
     "viewDetails": "View Details",
     "tAndC": "T&C applies",
@@ -139,7 +156,7 @@
   "contact": {
     "liveAssistance": "Live Assistance",
     "title": "Contact Us",
-    "description": "Live assistance, anytime, anywhere. Connect with Global Connect travel experts 24x7 by live chat, phone or WhatsApp."
+    "description": "Live assistance, anytime, anywhere. Connect with MGR Global Connect travel experts 24x7 by live chat, phone or WhatsApp."
   },
   "legal": {
     "information": "Information",
@@ -167,5 +184,35 @@
     "continueWith": "Or continue with",
     "googleSignIn": "Sign in with Google",
     "googleSignUp": "Sign up with Google"
+  },
+  "activities": {
+    "eyebrow": "Curated Things To Do",
+    "title": "Activities Worth Travelling For",
+    "subtitle": "Handpicked moments from our India and Japan journeys — backwater cruises, tea-country walks, temples, street food and scenic rail rides. Tap any activity to jump straight to the trip it belongs to.",
+    "explore": "Explore Activities",
+    "searchPlaceholder": "Search activities, trips or places…",
+    "searchLabel": "Search activities",
+    "allCountries": "All destinations",
+    "allCategories": "All activities",
+    "resultCount": "{count} activities",
+    "resultCountSingular": "{count} activity",
+    "viewTrip": "View trip",
+    "includedIn": "Included in",
+    "emptyTitle": "No activities match your filters",
+    "emptyBody": "Try another category, destination or search term.",
+    "clearFilters": "Clear filters",
+    "statsActivities": "Activities",
+    "statsTrips": "Trips",
+    "statsCountries": "Countries",
+    "days": "{days}D / {nights}N",
+    "categories": {
+      "water": "Water & Boats",
+      "nature": "Nature & Wildlife",
+      "culture": "Culture & Heritage",
+      "food": "Food & Flavors",
+      "adventure": "Adventure & Rail",
+      "relax": "Relaxation",
+      "other": "More Experiences"
+    }
   }
 }

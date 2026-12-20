@@ -469,7 +469,7 @@ export async function getAdminPaymentReceipt(
       netPaid,
       balanceDue: Math.max(0, payment.booking.totalAmount - netPaid),
       company: {
-        name: "Global Connect",
+        name: "MGR Global Connect",
         email: asString(contact.email) || asString(contact.supportEmail),
         phone: asString(contact.phone),
         address: asString(contact.address),

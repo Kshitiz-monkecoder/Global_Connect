@@ -24,7 +24,7 @@ import {
 } from "@/server/queries/admin-m15";
 
 export const metadata: Metadata = {
-  title: "Enquiries | Global Connect Admin",
+  title: "Enquiries | MGR Global Connect Admin",
   robots: { index: false, follow: false },
 };
 
@@ -268,7 +268,7 @@ export default async function AdminEnquiriesPage({
               <div className="mt-4 flex flex-wrap items-center gap-2 text-xs font-semibold">
                 <a
                   href={`mailto:${detail.email}?subject=${encodeURIComponent(
-                    `Re: your Global Connect enquiry${detail.ref ? ` ${detail.ref}` : ""}`
+                    `Re: your MGR Global Connect enquiry${detail.ref ? ` ${detail.ref}` : ""}`
                   )}`}
                   className="rounded-xl bg-brand-dark px-3.5 py-2 text-white transition-colors hover:bg-brand-dark-2"
                 >

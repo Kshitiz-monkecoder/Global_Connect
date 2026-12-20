@@ -13,7 +13,7 @@ import {
 import type { AdminTripRatingRow } from "@/types/admin-m15";
 
 export const metadata: Metadata = {
-  title: "Reviews | Global Connect Admin",
+  title: "Reviews | MGR Global Connect Admin",
   robots: { index: false, follow: false },
 };
 

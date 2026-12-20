@@ -247,8 +247,8 @@ export default function AdminShell({
           <path d="M17 9L26 26H21L17 18.5L13 26H8L17 9Z" fill="var(--color-brand-gold)" />
         </svg>
         <span className="flex flex-col leading-none">
-          <span className="font-sans text-base font-bold tracking-wide">
-            GLOBAL CONNECT
+          <span className="font-sans text-sm font-bold tracking-wide">
+            MGR GLOBAL CONNECT
           </span>
           <span className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.2em] text-white/50">
             Travel Admin

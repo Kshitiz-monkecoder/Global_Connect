@@ -11,7 +11,7 @@ import { AccountBookingsLiveWatcher } from "@/components/realtime/BookingStatusW
 import type { AccountBookingView } from "@/types/booking";
 
 export const metadata: Metadata = {
-  title: "My bookings | Global Connect",
+  title: "My bookings | MGR Global Connect",
   description: "View your upcoming, completed and cancelled trip bookings.",
 };
 

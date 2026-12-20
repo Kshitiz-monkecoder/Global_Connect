@@ -38,9 +38,9 @@ const siteUrl = (
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Global Connect | Explore Beyond Limits",
+  title: "MGR Global Connect | Explore Beyond Limits",
   description:
-    "Handpicked journeys across India and Japan. Discover tours, destinations and transparent pricing with Global Connect.",
+    "Handpicked journeys across India and Japan. Discover tours, destinations and transparent pricing with MGR Global Connect.",
   alternates: {
     canonical: "/",
     languages: {
@@ -50,25 +50,25 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Global Connect | Explore Beyond Limits",
+    title: "MGR Global Connect | Explore Beyond Limits",
     description:
-      "Handpicked journeys across India and Japan. Discover tours, destinations and transparent pricing with Global Connect.",
+      "Handpicked journeys across India and Japan. Discover tours, destinations and transparent pricing with MGR Global Connect.",
     url: "/",
-    siteName: "Global Connect",
+    siteName: "MGR Global Connect",
     locale: "en_IN",
     type: "website",
     images: [
       {
         url: "/images/hero-boat.jpg",
-        alt: "Global Connect handpicked journeys across India and Japan",
+        alt: "MGR Global Connect handpicked journeys across India and Japan",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Global Connect | Explore Beyond Limits",
+    title: "MGR Global Connect | Explore Beyond Limits",
     description:
-      "Handpicked journeys across India and Japan. Discover tours, destinations and transparent pricing with Global Connect.",
+      "Handpicked journeys across India and Japan. Discover tours, destinations and transparent pricing with MGR Global Connect.",
     images: ["/images/hero-boat.jpg"],
   },
 };

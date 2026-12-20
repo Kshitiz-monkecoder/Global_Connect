@@ -10,9 +10,9 @@ import { getIcon } from "@/lib/icons";
 const ChevronRight = getIcon("ChevronRight");
 
 export const metadata: Metadata = {
-  title: "Frequently Asked Questions | Global Connect",
+  title: "Frequently Asked Questions | MGR Global Connect",
   description:
-    "Answers to common questions about booking, payments, departures and support for Global Connect trips.",
+    "Answers to common questions about booking, payments, departures and support for MGR Global Connect trips.",
 };
 
 export default async function FaqPage() {

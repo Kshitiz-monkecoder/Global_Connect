@@ -48,7 +48,7 @@ export default function TourSidebar({
 
       <div className="rounded-2xl border border-line bg-white p-5 shadow-sm">
         <h3 className="font-display text-base font-bold text-ink">
-          Why book with Global Connect?
+          Why book with MGR Global Connect?
         </h3>
         <ul className="mt-4 flex flex-col gap-3">
           {packageTrustStrip.map((point, index) => {

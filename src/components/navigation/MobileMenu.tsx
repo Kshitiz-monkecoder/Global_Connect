@@ -68,8 +68,8 @@ export default function MobileMenu({
           />
           <div className="flex h-full w-[82%] max-w-sm flex-col bg-brand-dark px-6 py-6">
             <div className="flex items-center justify-between">
-              <span className="whitespace-nowrap font-sans text-xl font-bold text-white">
-                Global Connect
+              <span className="whitespace-nowrap font-sans text-lg font-bold text-white">
+                MGR Global Connect
               </span>
               <button
                 aria-label="Close menu"

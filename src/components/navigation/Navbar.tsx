@@ -7,6 +7,7 @@ import MobileMenu from "@/components/navigation/MobileMenu";
 import NavLinks from "@/components/navigation/NavLinks";
 import LanguageSwitcher from "@/components/navigation/LanguageSwitcher";
 import { getIcon } from "@/lib/icons";
+import { localizedPath } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
 import { getSiteSettings } from "@/server/queries/site-settings";
 
@@ -14,7 +15,7 @@ const Phone = getIcon("Phone");
 const ArrowRight = getIcon("ArrowRight");
 
 export default async function Navbar() {
-  const [settings, { t }] = await Promise.all([
+  const [settings, { locale, t }] = await Promise.all([
     getSiteSettings(),
     getI18n(),
   ]);
@@ -24,12 +25,14 @@ export default async function Navbar() {
     "/": t.nav.home,
     "/destinations": t.nav.destinations,
     "/tours": t.nav.tours,
+    "/activities": t.nav.activities,
     "/experiences": t.nav.experiences,
     "/about": t.nav.about,
     "/contact": t.nav.contact,
   };
   const translatedLinks = navLinks.map((link) => ({
     ...link,
+    href: localizedPath(locale, link.href),
     label: labelByHref[link.href] ?? link.label,
   }));
 
@@ -52,8 +55,8 @@ export default async function Navbar() {
           <path d="M17 9L26 26H21L17 18.5L13 26H8L17 9Z" fill="var(--color-brand-gold)" />
         </svg>
         <span className="flex flex-col leading-none">
-          <span className="whitespace-nowrap font-sans text-xl font-bold tracking-wide text-white">
-            GLOBAL CONNECT
+          <span className="whitespace-nowrap font-sans text-lg font-bold tracking-wide text-white">
+            MGR GLOBAL CONNECT
           </span>
           <span className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.2em] text-white/70">
             Explore Beyond Limits

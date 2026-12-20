@@ -29,8 +29,8 @@ const Lock = getIcon("Lock");
 const Star = getIcon("Star");
 
 export const metadata: Metadata = {
-  title: "Booking request received | Global Connect",
-  description: "Your Global Connect booking request summary.",
+  title: "Booking request received | MGR Global Connect",
+  description: "Your MGR Global Connect booking request summary.",
   robots: { index: false, follow: false },
 };
 

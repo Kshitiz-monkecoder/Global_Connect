@@ -19,6 +19,7 @@ const allNavLinks: NavLink[] = [
   { label: "Home", href: "/" },
   { label: "Destinations", href: "/destinations" },
   { label: "Tours", href: "/tours" },
+  { label: "Activities", href: "/activities" },
   { label: "Experiences", href: "/experiences" },
   { label: "About Us", href: "/about" },
   { label: "Contact", href: "/contact" },
@@ -471,6 +472,7 @@ export const footerColumns: FooterLinkGroup[] = [
     links: [
       { label: "About Us", href: "/about" },
       { label: "Holiday Packages", href: "/tours" },
+      { label: "Activities", href: "/activities" },
       { label: "Theme Tours", href: "/tours" },
       { label: "Terms & Conditions", href: "/terms" },
       { label: "Privacy Policy", href: "/privacy" },

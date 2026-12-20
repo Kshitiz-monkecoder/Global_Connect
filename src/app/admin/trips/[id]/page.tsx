@@ -16,7 +16,7 @@ import { getAdminDeparturesForTrip } from "@/server/queries/departures";
 import { getTripTranslation } from "@/server/queries/trip-translations";
 
 export const metadata: Metadata = {
-  title: "Edit trip | Global Connect Admin",
+  title: "Edit trip | MGR Global Connect Admin",
   robots: { index: false, follow: false },
 };
 

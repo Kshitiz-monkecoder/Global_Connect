@@ -8,7 +8,7 @@ import { getIcon } from "@/lib/icons";
 import { getAdminDestinationBySlug } from "@/server/queries/destinations";
 
 export const metadata: Metadata = {
-  title: "Edit destination | Global Connect Admin",
+  title: "Edit destination | MGR Global Connect Admin",
   robots: { index: false, follow: false },
 };
 

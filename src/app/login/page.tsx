@@ -4,9 +4,9 @@ import AuthLayout from "@/components/auth/AuthLayout";
 import LoginForm from "@/components/auth/LoginForm";
 
 export const metadata: Metadata = {
-  title: "Log In | Global Connect",
+  title: "Log In | MGR Global Connect",
   description:
-    "Log in to your Global Connect account to manage bookings and your wishlist.",
+    "Log in to your MGR Global Connect account to manage bookings and your wishlist.",
   robots: { index: false, follow: false },
 };
 

@@ -21,9 +21,9 @@ import {
 const MapPin = getIcon("MapPin");
 
 export const metadata: Metadata = {
-  title: "Experiences | Global Connect",
+  title: "Experiences | MGR Global Connect",
   description:
-    "Curated experiences around the world — hot-air ballooning, safaris, reef dives, food trails and scenic rail journeys, all bookable with Global Connect.",
+    "Curated experiences around the world — hot-air ballooning, safaris, reef dives, food trails and scenic rail journeys, all bookable with MGR Global Connect.",
 };
 
 export default function ExperiencesPage() {
@@ -89,7 +89,7 @@ export default function ExperiencesPage() {
         <Container className="pb-14">
           <PackageTrustStrip
             points={packageTrustStrip}
-            heading="Why book experiences with Global Connect?"
+            heading="Why book experiences with MGR Global Connect?"
           />
         </Container>
       </main>

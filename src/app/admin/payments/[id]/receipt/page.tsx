@@ -11,7 +11,7 @@ import { getIcon } from "@/lib/icons";
 import { getAdminPaymentReceipt } from "@/server/queries/admin-payments";
 
 export const metadata: Metadata = {
-  title: "Payment receipt | Global Connect Admin",
+  title: "Payment receipt | MGR Global Connect Admin",
   robots: { index: false, follow: false },
 };
 

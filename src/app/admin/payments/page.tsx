@@ -24,7 +24,7 @@ import {
 } from "@/server/queries/admin-payments";
 
 export const metadata: Metadata = {
-  title: "Payments | Global Connect Admin",
+  title: "Payments | MGR Global Connect Admin",
   robots: { index: false, follow: false },
 };
 

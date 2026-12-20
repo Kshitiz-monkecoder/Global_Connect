@@ -34,7 +34,7 @@ export async function generateMetadata({
   });
 
   if (!result || result.trip.status !== "PUBLISHED") {
-    return { title: "Trip not found | Global Connect" };
+    return { title: "Trip not found | MGR Global Connect" };
   }
 
   const trip = result.trip;
@@ -46,7 +46,7 @@ export async function generateMetadata({
     : trip.heroImage;
 
   return {
-    title: `${trip.title} | Global Connect`,
+    title: `${trip.title} | MGR Global Connect`,
     description: trip.summary,
     alternates: canonical ? { canonical } : undefined,
     openGraph: {

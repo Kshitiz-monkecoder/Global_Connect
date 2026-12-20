@@ -6,7 +6,7 @@ import { requireAdmin } from "@/lib/auth/guards";
 import { getAdminShellCounts } from "@/server/queries/admin";
 
 export const metadata: Metadata = {
-  title: "Admin Dashboard | Global Connect",
+  title: "Admin Dashboard | MGR Global Connect",
   robots: { index: false, follow: false },
 };
 

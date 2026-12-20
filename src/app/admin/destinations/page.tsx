@@ -6,7 +6,7 @@ import { requireAdmin } from "@/lib/auth/guards";
 import { getAdminDestinations } from "@/server/queries/destinations";
 
 export const metadata: Metadata = {
-  title: "Destinations | Global Connect Admin",
+  title: "Destinations | MGR Global Connect Admin",
   robots: { index: false, follow: false },
 };
 

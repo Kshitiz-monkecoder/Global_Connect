@@ -7,7 +7,7 @@ import { getDisplayCurrency } from "@/lib/currency";
 import { getUserWishlist } from "@/server/queries/account";
 
 export const metadata: Metadata = {
-  title: "Wishlist | Global Connect",
+  title: "Wishlist | MGR Global Connect",
   description: "Trips you have saved for later.",
 };
 

@@ -14,9 +14,9 @@ import { getSiteSettings } from "@/server/queries/site-settings";
 const ChevronRight = getIcon("ChevronRight");
 
 export const metadata: Metadata = {
-  title: "Contact Us | Global Connect",
+  title: "Contact Us | MGR Global Connect",
   description:
-    "Live assistance, anytime, anywhere. Connect with Global Connect travel experts 24x7 by live chat, phone or WhatsApp.",
+    "Live assistance, anytime, anywhere. Connect with MGR Global Connect travel experts 24x7 by live chat, phone or WhatsApp.",
 };
 
 export default async function ContactPage() {

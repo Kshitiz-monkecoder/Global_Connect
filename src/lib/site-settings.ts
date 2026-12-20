@@ -86,7 +86,7 @@ export const defaultHeroSettings: HeroSettings = {
 };
 
 export const defaultContactSettings: ContactSettings = {
-  name: "Global Connect",
+  name: "MGR Global Connect",
   tagline: "Explore Beyond Limits",
   phone: "",
   whatsapp: "",
@@ -105,7 +105,7 @@ export const defaultTrustBar: TrustBarSetting[] = [
 
 export const defaultLegalSettings: LegalSettings = {
   about:
-    "Global Connect is a boutique travel company crafting handpicked journeys across India and Japan, one trip at a time.",
+    "MGR Global Connect is a boutique travel company crafting handpicked journeys across India and Japan, one trip at a time.",
   terms:
     "By requesting a booking you agree to our booking conditions. A booking request is not confirmed until our team confirms availability and shares payment details.",
   privacy:
@@ -116,7 +116,7 @@ export const defaultLegalSettings: LegalSettings = {
 
 export const defaultLegalSettingsJa: LegalSettings = {
   about:
-    "Global Connectは、インドと日本の厳選された旅を一つずつ丁寧に企画するブティック旅行会社です。",
+    "MGR Global Connectは、インドと日本の厳選された旅を一つずつ丁寧に企画するブティック旅行会社です。",
   terms:
     "予約リクエストの送信により、当社の予約条件に同意したものとみなされます。空席確認とお支払い案内の連絡後に予約が確定します。",
   privacy:

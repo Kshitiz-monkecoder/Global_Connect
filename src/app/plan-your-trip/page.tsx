@@ -5,7 +5,7 @@ import Container from "@/components/layout/Container";
 import PlanTripForm from "@/components/plan/PlanTripForm";
 
 export const metadata: Metadata = {
-  title: "Plan Your Trip | Global Connect",
+  title: "Plan Your Trip | MGR Global Connect",
   description:
     "Tell us where you'd like to go, when and who's travelling, and our travel experts will craft a custom India or Japan trip.",
 };

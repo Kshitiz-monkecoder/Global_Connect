@@ -21,9 +21,9 @@ import type { CheckoutData } from "@/types/booking";
 const ArrowRight = getIcon("ArrowRight");
 
 export const metadata: Metadata = {
-  title: "Complete your booking | Global Connect",
+  title: "Complete your booking | MGR Global Connect",
   description:
-    "Enter traveller details and send your booking request for your Global Connect trip.",
+    "Enter traveller details and send your booking request for your MGR Global Connect trip.",
   robots: { index: false, follow: false },
 };
 

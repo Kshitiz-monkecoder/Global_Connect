@@ -24,7 +24,7 @@ import {
 import { listEmailOutboxRows } from "@/server/services/email-outbox";
 
 export const metadata: Metadata = {
-  title: "Site Content | Admin | Global Connect",
+  title: "Site Content | Admin | MGR Global Connect",
   robots: { index: false, follow: false },
 };
 

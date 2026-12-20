@@ -4,9 +4,9 @@ import AuthLayout from "@/components/auth/AuthLayout";
 import ForgotPasswordForm from "@/components/auth/ForgotPasswordForm";
 
 export const metadata: Metadata = {
-  title: "Forgot Password | Global Connect",
+  title: "Forgot Password | MGR Global Connect",
   description:
-    "Request a password reset link for your Global Connect account.",
+    "Request a password reset link for your MGR Global Connect account.",
   robots: { index: false, follow: false },
 };
 

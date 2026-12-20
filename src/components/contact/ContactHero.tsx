@@ -59,7 +59,7 @@ export default function ContactHero() {
             <div className="relative aspect-[2/1] w-full">
               <Image
                 src="/images/world-map-dots.svg"
-                alt="Global Connect live assistance coverage around the world"
+                alt="MGR Global Connect live assistance coverage around the world"
                 fill
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 620px"
                 className="object-contain"

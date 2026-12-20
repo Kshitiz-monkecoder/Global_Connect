@@ -14,7 +14,7 @@ import {
 } from "@/server/queries/admin-trips";
 
 export const metadata: Metadata = {
-  title: "Trips | Global Connect Admin",
+  title: "Trips | MGR Global Connect Admin",
   robots: { index: false, follow: false },
 };
 

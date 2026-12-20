@@ -9,7 +9,7 @@ const ArrowRight = getIcon("ArrowRight");
 const MapPin = getIcon("MapPin");
 
 export const metadata: Metadata = {
-  title: "Page not found | Global Connect",
+  title: "Page not found | MGR Global Connect",
   description: "The page you are looking for could not be found.",
   robots: { index: false, follow: false },
 };

@@ -4,9 +4,9 @@ import AuthLayout from "@/components/auth/AuthLayout";
 import SignupForm from "@/components/auth/SignupForm";
 
 export const metadata: Metadata = {
-  title: "Sign Up | Global Connect",
+  title: "Sign Up | MGR Global Connect",
   description:
-    "Create your Global Connect account to start booking handpicked India and Japan journeys.",
+    "Create your MGR Global Connect account to start booking handpicked India and Japan journeys.",
   robots: { index: false, follow: false },
 };
 

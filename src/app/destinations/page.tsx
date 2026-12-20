@@ -17,7 +17,7 @@ import {
 } from "@/server/queries/catalog";
 
 export const metadata: Metadata = {
-  title: "Destinations | Global Connect",
+  title: "Destinations | MGR Global Connect",
   description:
     "Choose India or Japan and explore handpicked trips, itineraries and departure dates.",
 };
@@ -90,7 +90,7 @@ export default async function DestinationsPage() {
         <Container className="pb-14">
           <PackageTrustStrip
             points={packageTrustStrip}
-            heading="Why book with Global Connect?"
+            heading="Why book with MGR Global Connect?"
           />
         </Container>
       </main>

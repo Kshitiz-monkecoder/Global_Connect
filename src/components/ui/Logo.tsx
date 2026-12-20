@@ -10,13 +10,13 @@ interface LogoProps {
 }
 
 /**
- * The Global Connect brand lockup (mark + wordmark + tagline) as used in the
+ * The MGR Global Connect brand lockup (mark + wordmark + tagline) as used in the
  * site header and footer, sized via props so it can sit on the auth screens.
  */
 export default function Logo({
   className = "",
   width = 34,
-  wordmarkClassName = "text-xl",
+  wordmarkClassName = "text-lg",
   taglineClassName = "text-[10px]",
   accent = "var(--color-brand-gold)",
 }: LogoProps) {
@@ -41,7 +41,7 @@ export default function Logo({
         <span
           className={`whitespace-nowrap font-sans font-bold tracking-wide text-white ${wordmarkClassName}`}
         >
-          GLOBAL CONNECT
+          MGR GLOBAL CONNECT
         </span>
         <span
           className={`mt-0.5 font-medium uppercase tracking-[0.2em] text-white/70 ${taglineClassName}`}
