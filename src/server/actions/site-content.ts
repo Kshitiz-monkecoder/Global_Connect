@@ -306,11 +306,15 @@ export async function updatePaymentInstructions(
   return ok({ saved: true });
 }
 
-const legalSchema = z.object({
+const legalContentSchema = z.object({
   about: z.string().trim().max(30000).default(""),
   terms: z.string().trim().max(30000).default(""),
   privacy: z.string().trim().max(30000).default(""),
   cancellation: z.string().trim().max(30000).default(""),
+});
+
+const legalSchema = legalContentSchema.extend({
+  ja: legalContentSchema.optional(),
 });
 
 export async function updateLegalPages(
@@ -320,9 +324,13 @@ export async function updateLegalPages(
   if (!guard.ok) return fail(guard.error, guard.fieldErrors);
   const parsed = parseInput(legalSchema, rawInput);
   if (!parsed.success) return fail(parsed.error, parsed.fieldErrors);
+  const { ja, ...english } = parsed.data;
 
   await getPrisma().$transaction(async (tx) => {
-    await upsertSetting(tx, "legal", parsed.data, guard.data.id);
+    await upsertSetting(tx, "legal", english, guard.data.id);
+    if (ja) {
+      await upsertSetting(tx, "legal_ja", ja, guard.data.id);
+    }
     await writeAudit(
       {
         actorId: guard.data.id,

@@ -73,6 +73,7 @@ export interface SiteSettings {
   currency: CurrencySetting;
   paymentInstructions: PaymentInstructionsSetting;
   legal: LegalSettings;
+  legalJa: LegalSettings;
   emailTemplates: EmailTemplatesSetting;
 }
 
@@ -113,6 +114,17 @@ export const defaultLegalSettings: LegalSettings = {
     "Cancellation requests must be submitted from your bookings page. Seats are released once a booking is cancelled. Refunds are reviewed by our team and recorded against the booking.",
 };
 
+export const defaultLegalSettingsJa: LegalSettings = {
+  about:
+    "Global Connectは、インドと日本の厳選された旅を一つずつ丁寧に企画するブティック旅行会社です。",
+  terms:
+    "予約リクエストの送信により、当社の予約条件に同意したものとみなされます。空席確認とお支払い案内の連絡後に予約が確定します。",
+  privacy:
+    "当社は予約とお問い合わせの管理に必要な情報のみを収集し、お客様の個人情報を第三者に販売することはありません。",
+  cancellation:
+    "キャンセルは予約一覧ページから申請してください。キャンセル後、座席は解放されます。返金は担当者が確認し、予約に記録します。",
+};
+
 export const defaultEmailTemplates: EmailTemplatesSetting = {
   booking_received: true,
   booking_confirmed: true,
@@ -139,6 +151,7 @@ export const defaultSiteSettings: SiteSettings = {
   currency: { defaultCurrency: "INR", showSwitcher: true },
   paymentInstructions: { INR: "", JPY: "" },
   legal: defaultLegalSettings,
+  legalJa: defaultLegalSettingsJa,
   emailTemplates: defaultEmailTemplates,
 };
 
@@ -278,6 +291,19 @@ export function normalizeLegalSettings(value: unknown): LegalSettings {
     terms: text(value.terms, defaultLegalSettings.terms),
     privacy: text(value.privacy, defaultLegalSettings.privacy),
     cancellation: text(value.cancellation, defaultLegalSettings.cancellation),
+  };
+}
+
+export function normalizeLegalSettingsJa(value: unknown): LegalSettings {
+  if (!isRecord(value)) return defaultLegalSettingsJa;
+  return {
+    about: text(value.about, defaultLegalSettingsJa.about),
+    terms: text(value.terms, defaultLegalSettingsJa.terms),
+    privacy: text(value.privacy, defaultLegalSettingsJa.privacy),
+    cancellation: text(
+      value.cancellation,
+      defaultLegalSettingsJa.cancellation
+    ),
   };
 }
 

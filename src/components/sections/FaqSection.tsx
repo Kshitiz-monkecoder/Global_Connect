@@ -5,6 +5,7 @@ import Container from "@/components/layout/Container";
 import SectionTitle from "@/components/ui/SectionTitle";
 import Button from "@/components/ui/Button";
 import type { Faq } from "@/types/travel";
+import { useLocaleContext } from "@/components/i18n/LocaleProvider";
 import { getIcon } from "@/lib/icons";
 
 const Plus = getIcon("Plus");
@@ -13,6 +14,7 @@ const Headphones = getIcon("Headphones");
 
 export default function FaqSection({ faqs }: { faqs: Faq[] }) {
   const [openId, setOpenId] = useState<string | null>(faqs[0]?.id ?? null);
+  const { t } = useLocaleContext();
 
   if (faqs.length === 0) return null;
 
@@ -22,9 +24,9 @@ export default function FaqSection({ faqs }: { faqs: Faq[] }) {
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-14">
           <div className="lg:sticky lg:top-6 lg:self-start">
             <SectionTitle
-              eyebrow="Need To Know"
-              title="Frequently Asked Questions"
-              description="The things travellers ask us most before booking — payments, inclusions, changes and support on the road."
+              eyebrow={t.faq.eyebrow}
+              title={t.faq.title}
+              description={t.faq.description}
             />
             <Button
               href="/contact"
@@ -34,7 +36,7 @@ export default function FaqSection({ faqs }: { faqs: Faq[] }) {
               icon={<Headphones size={16} />}
               className="mt-6"
             >
-              Talk to a Travel Expert
+              {t.faq.talkToExpert}
             </Button>
           </div>
 

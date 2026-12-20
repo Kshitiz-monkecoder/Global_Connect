@@ -1,6 +1,7 @@
 import type { Currency } from "@/config/currency";
 import { formatDate, formatDuration } from "@/lib/format";
 import type { TripDetailRow } from "@/server/queries/_select";
+import type { TripTranslationPayload } from "@/server/queries/trip-translations";
 import type {
   Faq,
   TourDay,
@@ -89,9 +90,29 @@ function parsePriceOverride(
 
 export function toTourDetail(
   trip: TripDetailRow,
-  extras: { currency: Currency; needHelp?: NeedHelpSettings }
+  extras: {
+    currency: Currency;
+    needHelp?: NeedHelpSettings;
+    translation?: TripTranslationPayload | null;
+    locale?: "en" | "ja";
+  }
 ): TourDetail {
   const currency = extras.currency;
+  const isJa = extras.locale === "ja";
+  const tr = isJa ? extras.translation ?? null : null;
+  const textOr = (translated: unknown, fallback: string) =>
+    typeof translated === "string" && translated.trim()
+      ? translated.trim()
+      : fallback;
+  const title = textOr(tr?.title, trip.title);
+  const route = textOr(tr?.route, trip.route);
+  const summary = textOr(tr?.summary, trip.summary);
+  const about = textOr(tr?.about, trip.about);
+  const rawHighlights = Array.isArray(tr?.highlights) && tr.highlights.length > 0 ? tr.highlights : trip.highlights;
+  const rawItinerary = Array.isArray(tr?.itinerary) && tr.itinerary.length > 0 ? tr.itinerary : trip.itinerary;
+  const rawFaqs = Array.isArray(tr?.faqs) && tr.faqs.length > 0 ? tr.faqs : trip.faqs;
+  const inclusions = Array.isArray(tr?.inclusions) && tr.inclusions.length > 0 ? tr.inclusions : trip.inclusions;
+  const exclusions = Array.isArray(tr?.exclusions) && tr.exclusions.length > 0 ? tr.exclusions : trip.exclusions;
   const selectedPrice = trip.prices.find((price) => price.currency === currency);
 
   const today = new Date();
@@ -129,15 +150,19 @@ export function toTourDetail(
   if (trip.bestMonths.length > 0) {
     facts.push({
       icon: "Clock",
-      label: `Best: ${trip.bestMonths.join(", ")}`,
+      label: isJa
+        ? `ベストシーズン：${trip.bestMonths.join("、")}`
+        : `Best: ${trip.bestMonths.join(", ")}`,
     });
   }
 
   facts.push({
     icon: "Users",
-    label: `${departures.length} group ${
-      departures.length === 1 ? "departure" : "departures"
-    }`,
+    label: isJa
+      ? `${departures.length}件の出発日`
+      : `${departures.length} group ${
+          departures.length === 1 ? "departure" : "departures"
+        }`,
   });
 
   const gallery = trip.gallery.filter((image) => image.trim().length > 0);
@@ -161,47 +186,53 @@ export function toTourDetail(
   return {
     id: trip.id,
     slug: trip.slug,
-    title: trip.title,
-    route: trip.route,
-    summary: trip.summary,
+    title,
+    route,
+    summary,
     nights: trip.nights,
     days: trip.days,
     heroImage: trip.heroImage,
     heroBadge: trip.badge,
-    heroTitle: trip.title,
+    heroTitle: title,
     flag: trip.country.code,
     breadcrumb: [
-      { label: "Home", href: "/" },
-      { label: "Destinations", href: "/destinations" },
+      { label: isJa ? "ホーム" : "Home", href: "/" },
+      { label: isJa ? "目的地" : "Destinations", href: "/destinations" },
       {
         label: trip.country.name,
         href: `/destinations/${trip.country.slug}`,
       },
-      { label: trip.title },
+      { label: title },
     ],
     facts,
     heroMedia,
-    aboutHeading: `About ${trip.title}`,
-    about: trip.about,
-    highlights: parseHighlights(trip.highlights),
-    itinerary: parseItinerary(trip.itinerary),
+    aboutHeading: isJa ? `${title}について` : `About ${title}`,
+    about,
+    highlights: parseHighlights(rawHighlights),
+    itinerary: parseItinerary(rawItinerary),
     offerEndsAt: trip.offerEndsAt ? trip.offerEndsAt.toISOString() : null,
     brochureUrl: trip.brochureUrl,
-    inclusions: trip.inclusions,
-    exclusions: trip.exclusions,
+    inclusions,
+    exclusions,
     gallery,
     reviewSummary: {
       rating: trip.ratingAvg,
       reviewCount: trip.reviewCount,
     },
     reviews,
-    faqs: parseFaqs(trip.faqs),
+    faqs: parseFaqs(rawFaqs),
     needHelp: {
-      title: asString(needHelp?.title) || "Need help with this trip?",
-      subtitle: asString(needHelp?.subtitle) || "Talk to our travel expert",
+      title:
+        asString(needHelp?.title) ||
+        (isJa ? "このツアーについて質問がありますか？" : "Need help with this trip?"),
+      subtitle:
+        asString(needHelp?.subtitle) ||
+        (isJa ? "旅行の専門家にご相談ください" : "Talk to our travel expert"),
       phone: asString(needHelp?.phone),
       hours: asString(needHelp?.hours),
     },
+    contentLocale: isJa ? "ja" : "en",
+    translationMissing: isJa && !tr,
     price: selectedPrice
       ? {
           currency,

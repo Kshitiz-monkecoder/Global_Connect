@@ -69,5 +69,34 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     return entries;
   }
 
-  return entries;
+  const japanese = entries.map((entry) => {
+    const url = entry.url;
+    const path = url.startsWith(base) ? url.slice(base.length) || "/" : "/";
+    if (path.startsWith("/ja")) return entry;
+    const jaUrl = `${base}${path === "/" ? "/ja" : `/ja${path}`}`;
+    return {
+      ...entry,
+      url: jaUrl,
+      alternates: {
+        languages: {
+          en: url,
+          ja: jaUrl,
+        },
+      },
+    };
+  });
+  return [
+    ...entries.map((entry) => ({
+      ...entry,
+      alternates: {
+        languages: {
+          en: entry.url,
+          ja: entry.url.startsWith(base)
+            ? `${base}${entry.url.slice(base.length) === "" ? "/ja" : `/ja${entry.url.slice(base.length)}`}`
+            : entry.url,
+        },
+      },
+    })),
+    ...japanese,
+  ];
 }

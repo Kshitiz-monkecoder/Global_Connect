@@ -16,6 +16,7 @@ import { messages } from "@/lib/messages";
 import { assertUser } from "@/lib/auth/guards";
 import { createBookingRequest } from "@/server/services/bookings";
 import { notifyBookingByRef } from "@/server/services/email-outbox";
+import { getLocale } from "@/lib/i18n/server";
 
 const travellerSchema = z.object({
   fullName: z
@@ -156,8 +157,9 @@ export async function createBooking(
   revalidatePath("/admin");
 
   const ref = result.data.ref;
+  const locale = await getLocale();
   after(async () => {
-    await notifyBookingByRef(ref, "booking_received");
+    await notifyBookingByRef(ref, "booking_received", locale);
   });
 
   return result;

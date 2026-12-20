@@ -8,6 +8,7 @@ import ContactSection from "@/components/sections/ContactSection";
 import Footer from "@/components/layout/Footer";
 import LiveRefresh from "@/components/realtime/LiveRefresh";
 import { getDisplayCurrency } from "@/lib/currency";
+import { getI18n } from "@/lib/i18n/server";
 import { getSiteSettings } from "@/server/queries/site-settings";
 import {
   getActiveCountries,
@@ -28,6 +29,7 @@ export default async function Home() {
     faqs,
     themes,
     settings,
+    { locale },
   ] = await Promise.all([
     getActiveCountries(currency),
     getFeaturedTrips(6, currency),
@@ -36,7 +38,9 @@ export default async function Home() {
     getFaqs(),
     getThemesWithCounts(),
     getSiteSettings(),
+    getI18n(),
   ]);
+  void locale;
 
   const { hero, stats } = settings;
   const countryOptions = countries.map((country) => ({

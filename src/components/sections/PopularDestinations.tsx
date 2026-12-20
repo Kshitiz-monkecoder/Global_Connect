@@ -6,8 +6,9 @@ import DealCard from "@/components/travel/DealCard";
 import PackageCard from "@/components/travel/PackageCard";
 import type { CountryView, OfferView, TripCardView } from "@/types/catalog";
 import type { TourTheme } from "@/types/travel";
+import { getI18n } from "@/lib/i18n/server";
 
-export default function PopularDestinations({
+export default async function PopularDestinations({
   countries,
   featured,
   themes,
@@ -18,6 +19,7 @@ export default function PopularDestinations({
   themes: TourTheme[];
   deals: OfferView[];
 }) {
+  const { t } = await getI18n();
   const hasMain =
     countries.length > 0 || featured.length > 0 || themes.length > 0;
 
@@ -40,8 +42,8 @@ export default function PopularDestinations({
               {countries.length > 0 && (
                 <div>
                   <SectionTitle
-                    eyebrow="Handpicked For You"
-                    title="Popular Destinations"
+                    eyebrow={t.home.eyebrow}
+                    title={t.home.popularDestinations}
                   />
                   <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
                     {countries.map((country) => (
@@ -58,8 +60,8 @@ export default function PopularDestinations({
               {featured.length > 0 && (
                 <div>
                   <SectionTitle
-                    eyebrow="Featured Journeys"
-                    title="Featured trips"
+                    eyebrow={t.home.featuredJourneys}
+                    title={t.home.featuredTrips}
                   />
                   <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
                     {featured.map((trip) => (

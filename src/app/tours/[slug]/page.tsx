@@ -17,8 +17,10 @@ import { packageTrustStrip } from "@/data/site";
 import { getCurrentUser } from "@/lib/auth/guards";
 import { getDisplayCurrency } from "@/lib/currency";
 import { getPublicEnv } from "@/lib/env";
+import { getI18n } from "@/lib/i18n/server";
 import { toTourDetail } from "@/lib/tours/detail";
 import { getSiteSetting, getTripBySlug } from "@/server/queries/catalog";
+import { getTripTranslation } from "@/server/queries/trip-translations";
 
 export async function generateMetadata({
   params,
@@ -96,8 +98,14 @@ export default async function TourDetailPage({
       ? (contactRaw as Record<string, unknown>)
       : null;
 
+  const { locale, t } = await getI18n();
+  const translation =
+    locale === "ja" ? await getTripTranslation(result.trip.id, "ja") : null;
+
   const detail = toTourDetail(result.trip, {
     currency,
+    locale,
+    translation,
     needHelp: {
       phone: typeof contact?.phone === "string" ? contact.phone : undefined,
       hours: typeof contact?.hours === "string" ? contact.hours : undefined,
@@ -115,6 +123,11 @@ export default async function TourDetailPage({
       )}
 
       <main className="flex-1 bg-white">
+        {detail.translationMissing && (
+          <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-xs font-medium text-amber-800">
+            {t.trip.englishOnlyNotice}
+          </div>
+        )}
         <TourHero detail={detail} />
 
         <Container className="py-8 sm:py-10">

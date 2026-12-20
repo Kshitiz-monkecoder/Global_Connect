@@ -5,16 +5,33 @@ import AccountMenu from "@/components/navigation/AccountMenu";
 import CurrencySwitcher from "@/components/navigation/CurrencySwitcher";
 import MobileMenu from "@/components/navigation/MobileMenu";
 import NavLinks from "@/components/navigation/NavLinks";
+import LanguageSwitcher from "@/components/navigation/LanguageSwitcher";
 import { getIcon } from "@/lib/icons";
+import { getI18n } from "@/lib/i18n/server";
 import { getSiteSettings } from "@/server/queries/site-settings";
 
 const Phone = getIcon("Phone");
 const ArrowRight = getIcon("ArrowRight");
 
 export default async function Navbar() {
-  const settings = await getSiteSettings();
+  const [settings, { t }] = await Promise.all([
+    getSiteSettings(),
+    getI18n(),
+  ]);
   const phone = settings.contact.phone;
   const phoneHref = phone.replace(/[^0-9+]/g, "");
+  const labelByHref: Record<string, string> = {
+    "/": t.nav.home,
+    "/destinations": t.nav.destinations,
+    "/tours": t.nav.tours,
+    "/experiences": t.nav.experiences,
+    "/about": t.nav.about,
+    "/contact": t.nav.contact,
+  };
+  const translatedLinks = navLinks.map((link) => ({
+    ...link,
+    label: labelByHref[link.href] ?? link.label,
+  }));
 
   return (
     <div className="flex items-center justify-between py-6">
@@ -44,7 +61,7 @@ export default async function Navbar() {
         </span>
       </Link>
 
-      <NavLinks links={navLinks} />
+      <NavLinks links={translatedLinks} />
 
       <div className="hidden items-center gap-4 lg:flex">
         {phone && (
@@ -65,14 +82,15 @@ export default async function Navbar() {
           </div>
         )}
         {settings.currency.showSwitcher && <CurrencySwitcher />}
+        <LanguageSwitcher />
         <AccountMenu />
         <Button href="/plan-your-trip" variant="gold" size="sm" icon={<ArrowRight size={15} />}>
-          Plan Your Trip
+          {t.nav.planTrip}
         </Button>
       </div>
 
       <MobileMenu
-        links={navLinks}
+        links={translatedLinks}
         phone={phone}
         showSwitcher={settings.currency.showSwitcher}
       />

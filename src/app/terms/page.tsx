@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import LegalDocument from "@/components/content/LegalDocument";
+import { getI18n } from "@/lib/i18n/server";
 import { getSiteSettings } from "@/server/queries/site-settings";
 
 export const metadata: Metadata = {
@@ -9,8 +10,13 @@ export const metadata: Metadata = {
 };
 
 export default async function TermsPage() {
-  const settings = await getSiteSettings();
-  return (
-    <LegalDocument title="Terms & Conditions" content={settings.legal.terms} />
-  );
+  const [settings, { locale, t }] = await Promise.all([
+    getSiteSettings(),
+    getI18n(),
+  ]);
+  const content =
+    locale === "ja"
+      ? settings.legalJa.terms || settings.legal.terms
+      : settings.legal.terms;
+  return <LegalDocument title={t.legal.terms} content={content} />;
 }

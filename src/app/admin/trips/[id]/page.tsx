@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import PageHeader from "@/components/admin/kit/PageHeader";
 import TripEditor from "@/components/admin/trips/TripEditor";
+import TripTranslationEditor from "@/components/admin/trips/TripTranslationEditor";
 import { requireAdmin } from "@/lib/auth/guards";
 import { todayDateOnly } from "@/lib/admin/departures";
 import { getIcon } from "@/lib/icons";
@@ -12,6 +13,7 @@ import {
   getAdminTripById,
 } from "@/server/queries/admin-trips";
 import { getAdminDeparturesForTrip } from "@/server/queries/departures";
+import { getTripTranslation } from "@/server/queries/trip-translations";
 
 export const metadata: Metadata = {
   title: "Edit trip | Global Connect Admin",
@@ -30,10 +32,11 @@ export default async function AdminEditTripPage({
   const trip = await getAdminTripById(id);
   if (!trip) notFound();
 
-  const [countries, fxJpyPerInr, departures] = await Promise.all([
+  const [countries, fxJpyPerInr, departures, translation] = await Promise.all([
     getAdminCountryOptions(),
     getAdminFxJpyPerInr(),
     getAdminDeparturesForTrip(id),
+    getTripTranslation(id, "ja"),
   ]);
 
   return (
@@ -61,6 +64,8 @@ export default async function AdminEditTripPage({
         departures={departures}
         today={todayDateOnly()}
       />
+
+      <TripTranslationEditor tripId={trip.id} initial={translation} />
     </div>
   );
 }

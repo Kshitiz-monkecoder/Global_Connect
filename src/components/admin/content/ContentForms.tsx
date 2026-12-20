@@ -684,42 +684,66 @@ const legalPages: Array<{ key: keyof LegalSettings; label: string }> = [
   { key: "cancellation", label: "Cancellation Policy" },
 ];
 
-export function LegalContentForm({ legal }: { legal: LegalSettings }) {
+export function LegalContentForm({
+  legal,
+  legalJa,
+}: {
+  legal: LegalSettings;
+  legalJa: LegalSettings;
+}) {
   const run = useActionRunner();
-  const draft = useDraft(legal);
+  const draft = useDraft({ en: legal, ja: legalJa });
   const [page, setPage] = useState<keyof LegalSettings>("about");
+  const [lang, setLang] = useState<"en" | "ja">("en");
 
   return (
     <FormShell
       hasChanges={draft.dirty}
       onDiscard={draft.reset}
       onSubmit={async () => {
-        await run(updateLegalPages(draft.value), messages.content.saved());
+        await run(
+          updateLegalPages({ ...draft.value.en, ja: draft.value.ja }),
+          messages.content.saved()
+        );
       }}
     >
       <section className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5">
-        <Field label="Page">
-          <Select
-            value={page}
-            onChange={(e) => setPage(e.target.value as keyof LegalSettings)}
-          >
-            {legalPages.map((item) => (
-              <option key={item.key} value={item.key}>
-                {item.label}
-              </option>
-            ))}
-          </Select>
-        </Field>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field label="Page">
+            <Select
+              value={page}
+              onChange={(e) => setPage(e.target.value as keyof LegalSettings)}
+            >
+              {legalPages.map((item) => (
+                <option key={item.key} value={item.key}>
+                  {item.label}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Language">
+            <Select
+              value={lang}
+              onChange={(e) => setLang(e.target.value as "en" | "ja")}
+            >
+              <option value="en">English</option>
+              <option value="ja">日本語</option>
+            </Select>
+          </Field>
+        </div>
         <Field
-          label={`${legalPages.find((item) => item.key === page)?.label ?? ""} content`}
+          label={`${legalPages.find((item) => item.key === page)?.label ?? ""} content (${lang === "ja" ? "日本語" : "English"})`}
           hint="Simple markdown. Raw HTML is not rendered — tags such as <script> show as text."
         >
           <Textarea
             rows={18}
-            value={draft.value[page]}
+            value={draft.value[lang][page]}
             maxLength={30000}
             onChange={(e) =>
-              draft.setValue({ ...draft.value, [page]: e.target.value })
+              draft.setValue({
+                ...draft.value,
+                [lang]: { ...draft.value[lang], [page]: e.target.value },
+              })
             }
           />
         </Field>

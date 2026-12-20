@@ -5,18 +5,22 @@ import NewsletterForm from "@/components/newsletter/NewsletterForm";
 import { footerColumns, paymentMethods } from "@/data/site";
 import { getDisplayCurrency } from "@/lib/currency";
 import { getActiveCountries, getTopTrips } from "@/server/queries/catalog";
+import { getI18n } from "@/lib/i18n/server";
 import { getSiteSettings } from "@/server/queries/site-settings";
 
 export default async function Footer() {
   const currency = await getDisplayCurrency();
   const popularTours = footerColumns[1];
-  const [countries, topTrips, settings] = await Promise.all([
+  const [countries, topTrips, settings, { t }] = await Promise.all([
     getActiveCountries(currency),
     getTopTrips(3, currency),
     getSiteSettings(),
+    getI18n(),
   ]);
   const year = new Date().getFullYear();
   const { contact, social } = settings;
+  const translateLink = (label: string) =>
+    t.footer.links[label as keyof typeof t.footer.links] ?? label;
 
   const destinationLinks = [
     ...countries.slice(0, 2).map((country) => ({
@@ -49,8 +53,7 @@ export default async function Footer() {
               </span>
             </span>
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/65">
-              {contact.name} is a boutique travel company crafting handpicked
-              journeys across India and Japan, one trip at a time.
+              {contact.name} {t.footer.blurb}
             </p>
 
             {(contact.phone || contact.email || contact.address || contact.hours) && (
@@ -86,10 +89,10 @@ export default async function Footer() {
 
             <div className="mt-6">
               <h3 className="font-display text-sm font-semibold uppercase tracking-wide text-white/90">
-                Stay Updated
+                {t.footer.stayUpdated}
               </h3>
               <p className="mt-2 text-xs leading-relaxed text-white/60">
-                Trip ideas and offers in your inbox.
+                {t.footer.newsletterBlurb}
               </p>
               <div className="mt-3">
                 <NewsletterForm variant="dark" />
@@ -99,7 +102,7 @@ export default async function Footer() {
 
           <div>
             <h3 className="font-display text-sm font-semibold uppercase tracking-wide text-white/90">
-              Top Destinations
+              {t.footer.topDestinations}
             </h3>
             <ul className="mt-4 flex flex-col gap-2.5">
               {destinationLinks.map((link) => (
@@ -109,7 +112,7 @@ export default async function Footer() {
                     className="flex items-center gap-2 text-sm text-white/65 transition-colors hover:text-brand-gold-light"
                   >
                     <span className="text-brand-gold">&#9679;</span>
-                    {link.label}
+                    {translateLink(link.label)}
                   </Link>
                 </li>
               ))}
@@ -118,7 +121,7 @@ export default async function Footer() {
 
           <div>
             <h3 className="font-display text-sm font-semibold uppercase tracking-wide text-white/90">
-              {popularTours.title}
+              {t.footer.links[popularTours.title as keyof typeof t.footer.links] ?? popularTours.title}
             </h3>
             <ul className="mt-4 flex flex-col gap-2.5">
               {popularTours.links.map((link) => (
@@ -128,7 +131,7 @@ export default async function Footer() {
                     className="flex items-center gap-2 text-sm text-white/65 transition-colors hover:text-brand-gold-light"
                   >
                     <span className="text-brand-gold">&#9679;</span>
-                    {link.label}
+                    {translateLink(link.label)}
                   </Link>
                 </li>
               ))}
@@ -137,7 +140,7 @@ export default async function Footer() {
 
           <div>
             <h3 className="font-display text-sm font-semibold uppercase tracking-wide text-white/90">
-              We Accept
+              {t.footer.weAccept}
             </h3>
             <div className="mt-4 grid grid-cols-3 gap-2.5">
               {paymentMethods.map((method) => (
@@ -157,14 +160,14 @@ export default async function Footer() {
       <div className="border-t border-white/10">
         <Container className="flex flex-col items-center justify-between gap-3 py-5 text-xs text-white/55 sm:flex-row">
           <p>
-            &copy; {year} {contact.name} Pvt. Ltd. All Rights Reserved.
+            &copy; {year} {contact.name} Pvt. Ltd. {t.footer.allRights}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-5">
             <Link href="/contact" className="hover:text-brand-gold-light">
-              Contact
+              {t.footer.contact}
             </Link>
             <Link href="/cancellation" className="hover:text-brand-gold-light">
-              Cancellation policy
+              {t.footer.cancellation}
             </Link>
           </div>
         </Container>

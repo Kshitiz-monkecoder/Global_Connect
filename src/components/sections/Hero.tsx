@@ -6,6 +6,7 @@ import Button from "@/components/ui/Button";
 import SearchBox from "@/components/travel/SearchBox";
 import type { CountryOption } from "@/components/travel/TravelFields";
 import type { HeroSettings, SiteStats } from "@/types/catalog";
+import { getI18n } from "@/lib/i18n/server";
 import { getIcon } from "@/lib/icons";
 
 const ArrowRight = getIcon("ArrowRight");
@@ -17,7 +18,7 @@ const avatars = [
   "/images/avatars/traveler-3.svg",
 ];
 
-export default function Hero({
+export default async function Hero({
   hero,
   stats,
   countries,
@@ -26,6 +27,17 @@ export default function Hero({
   stats: SiteStats;
   countries: CountryOption[];
 }) {
+  const { locale, t } = await getI18n();
+  const displayHero =
+    locale === "ja"
+      ? {
+          ...hero,
+          eyebrow: t.hero.eyebrow,
+          headlineLines: t.hero.headlineLines,
+          scriptWord: t.hero.scriptWord,
+          subtitle: t.hero.subtitle,
+        }
+      : hero;
   return (
     <section className="relative overflow-hidden">
       <div className="absolute inset-0 -z-10">
@@ -47,30 +59,30 @@ export default function Hero({
           <div className="max-w-xl">
             <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-brand-gold/60 px-4 py-2 text-xs font-semibold uppercase tracking-[0.15em] text-white">
               <Star size={14} className="text-brand-gold-light" fill="currentColor" />
-              {hero.eyebrow}
+              {displayHero.eyebrow}
             </span>
 
             <h1 className="font-display text-5xl font-extrabold leading-[1.05] text-white sm:text-6xl lg:text-[4.2rem]">
-              {hero.headlineLines.map((line, index) => (
+              {displayHero.headlineLines.map((line, index) => (
                 <Fragment key={`${line}-${index}`}>
                   {line}
                   <br />
                 </Fragment>
               ))}
               <span className="font-script text-6xl font-bold leading-none text-brand-gold-light sm:text-7xl lg:text-[5rem]">
-                {hero.scriptWord}
+                {displayHero.scriptWord}
               </span>
             </h1>
 
             <span className="mt-5 block h-1 w-16 rounded-full bg-brand-gold" />
 
             <p className="mt-5 max-w-md text-base leading-relaxed text-white/85 sm:text-lg">
-              {hero.subtitle}
+              {displayHero.subtitle}
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-6">
               <Button href="/destinations" variant="gold" size="lg" icon={<ArrowRight size={18} />}>
-                Explore Destinations
+                {t.hero.exploreDestinations}
               </Button>
 
               {stats.travelers && (
@@ -87,7 +99,7 @@ export default function Hero({
                     ))}
                   </div>
                   <span className="text-sm font-medium text-white/90">
-                    Trusted by {stats.travelers} Travelers
+                    {t.hero.trustedBy.replace("{value}", stats.travelers ?? "")}
                   </span>
                 </div>
               )}

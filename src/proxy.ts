@@ -3,6 +3,11 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseConfig } from "@/lib/supabase/env";
 import { isDatabaseConfigured } from "@/lib/env";
 import { getPublicOrigin } from "@/lib/auth/origin";
+import {
+  LOCALE_COOKIE,
+  localizedPath,
+  parseLocalePath,
+} from "@/lib/i18n/config";
 import { getPrisma } from "@/lib/prisma";
 
 const KNOWN_COUNTRY_SLUGS = new Set(["india", "japan"]);
@@ -58,21 +63,27 @@ function isProtectedPath(pathname: string): boolean {
 export async function proxy(request: NextRequest) {
   const { url, key } = getSupabaseConfig();
   const currentPath = `${request.nextUrl.pathname}${request.nextUrl.search}`;
+  const parsedLocale = parseLocalePath(request.nextUrl.pathname);
+  const locale = parsedLocale.locale;
+  const internalPathname = parsedLocale.pathname;
 
   // If Supabase falls back to the Site URL root with an auth code, finish the
   // PKCE exchange through our callback route instead of leaving `?code=` on
   // the landing page.
   if (
-    request.nextUrl.pathname === "/" &&
+    internalPathname === "/" &&
     request.nextUrl.searchParams.has("code") &&
     !request.nextUrl.searchParams.has("error")
   ) {
-    const callbackUrl = new URL("/auth/callback", getPublicOrigin(request));
+    const callbackUrl = new URL(
+      localizedPath(locale, "/auth/callback"),
+      getPublicOrigin(request)
+    );
     callbackUrl.search = request.nextUrl.search;
     return NextResponse.redirect(callbackUrl);
   }
 
-  const destinationMatch = request.nextUrl.pathname.match(
+  const destinationMatch = internalPathname.match(
     /^\/destinations\/([^/]+)\/?$/
   );
   if (destinationMatch) {
@@ -89,7 +100,7 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  const tourMatch = request.nextUrl.pathname.match(/^\/tours\/([^/]+)\/?$/);
+  const tourMatch = internalPathname.match(/^\/tours\/([^/]+)\/?$/);
   if (tourMatch) {
     let slug = tourMatch[1];
     try {
@@ -113,7 +124,21 @@ export async function proxy(request: NextRequest) {
   const next = () => {
     const headers = new Headers(request.headers);
     headers.set("x-pathname", currentPath);
-    return NextResponse.next({ request: { headers } });
+    headers.set("x-locale", locale);
+    const response = parsedLocale.hasLocalePrefix
+      ? NextResponse.rewrite(
+          Object.assign(request.nextUrl.clone(), { pathname: internalPathname }),
+          { request: { headers } }
+        )
+      : NextResponse.next({ request: { headers } });
+    if (parsedLocale.hasLocalePrefix) {
+      response.cookies.set(LOCALE_COOKIE, locale, {
+        path: "/",
+        maxAge: 60 * 60 * 24 * 365,
+        sameSite: "lax",
+      });
+    }
+    return response;
   };
 
   // Keep the app usable (signed-out) when Supabase isn't configured yet.
@@ -144,8 +169,11 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user && isProtectedPath(request.nextUrl.pathname)) {
-    const loginUrl = new URL("/login", getPublicOrigin(request));
+  if (!user && isProtectedPath(internalPathname)) {
+    const loginUrl = new URL(
+      localizedPath(locale, "/login"),
+      getPublicOrigin(request)
+    );
     loginUrl.searchParams.set("next", currentPath);
 
     const redirectResponse = NextResponse.redirect(loginUrl);

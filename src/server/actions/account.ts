@@ -19,6 +19,7 @@ import {
   updateProfileForUser,
 } from "@/server/services/account";
 import { notifyBookingByRef } from "@/server/services/email-outbox";
+import { getLocale } from "@/lib/i18n/server";
 
 export async function updateProfile(
   rawInput: unknown
@@ -100,8 +101,9 @@ export async function cancelBooking(
   revalidatePath("/admin");
   revalidatePath(`/tours/${result.data.slug}`);
   const bookingRef = result.data.ref;
+  const locale = await getLocale();
   after(async () => {
-    await notifyBookingByRef(bookingRef, "booking_cancelled");
+    await notifyBookingByRef(bookingRef, "booking_cancelled", locale);
   });
   return result;
 }

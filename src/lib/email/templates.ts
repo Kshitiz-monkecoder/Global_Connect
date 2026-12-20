@@ -66,11 +66,12 @@ export interface ReviewEmailPayload {
   reviewTitle: string;
 }
 
-export type EmailTemplatePayload =
+export type EmailTemplatePayload = (
   | BookingEmailPayload
   | PaymentEmailPayload
   | EnquiryEmailPayload
-  | ReviewEmailPayload;
+  | ReviewEmailPayload
+) & { locale?: "en" | "ja" };
 
 export interface RenderedEmail {
   subject: string;
@@ -138,11 +139,119 @@ function bookingLines(payload: BookingEmailPayload): string[] {
   ];
 }
 
+function renderJapaneseEmail(
+  template: string,
+  payload: Record<string, unknown>
+): RenderedEmail | null {
+  if (template === "booking_received" || template === "booking_confirmed" || template === "booking_cancelled") {
+    const data = payload as unknown as BookingEmailPayload;
+    const lines = [
+      `予約番号：${data.bookingRef}`,
+      `ツアー：${data.tripTitle}`,
+      `出発日：${formatDate(data.departureDate)}`,
+      `人数：大人${data.adults}名${data.children > 0 ? `・子ども${data.children}名` : ""}`,
+      `合計：${formatMoney(data.totalAmount, data.currency)}`,
+    ];
+    const copy =
+      template === "booking_received"
+        ? {
+            subject: `予約リクエストを受け付けました — ${data.bookingRef}`,
+            title: "予約リクエストを受け付けました",
+            intro: "ご予約リクエストを受け付けました。内容は以下の通りです。",
+            outro: "担当者が空席を確認し、追ってご連絡いたします。",
+          }
+        : template === "booking_confirmed"
+          ? {
+              subject: `予約が確定しました — ${data.bookingRef}`,
+              title: "予約が確定しました",
+              intro: "ご予約が確定しました。内容は以下の通りです。",
+              outro: "出発前に最新のご案内をお送りいたします。",
+            }
+          : {
+              subject: `予約がキャンセルされました — ${data.bookingRef}`,
+              title: "予約がキャンセルされました",
+              intro: "ご予約がキャンセルされました。内容は以下の通りです。",
+              outro: "ご不明な点や再予約のご相談はお気軽にご連絡ください。",
+            };
+    return {
+      subject: copy.subject,
+      text: [
+        `${data.contactName}様`,
+        copy.intro,
+        ...lines,
+        copy.outro,
+        "Global Connect",
+      ].join("\n"),
+      html: brandedHtml(copy.title, [
+        `${escapeHtml(data.contactName)}様`,
+        copy.intro,
+        ...lines.map(escapeHtml),
+        copy.outro,
+      ]),
+    };
+  }
+  if (template === "payment_recorded") {
+    const data = payload as unknown as PaymentEmailPayload;
+    const lines = [
+      `予約番号：${data.bookingRef}`,
+      `ツアー：${data.tripTitle}`,
+      `ご入金：${formatMoney(data.amount, data.currency)}（${data.methodLabel}）`,
+    ];
+    return {
+      subject: `ご入金を記録しました — ${data.bookingRef}`,
+      text: [`${data.contactName}様`, "ご入金を記録いたしました。", ...lines, "Global Connect"].join("\n"),
+      html: brandedHtml("ご入金を記録しました", [
+        `${escapeHtml(data.contactName)}様`,
+        "ご入金を記録いたしました。",
+        ...lines.map(escapeHtml),
+      ]),
+    };
+  }
+  if (template === "enquiry_received") {
+    const data = payload as unknown as EnquiryEmailPayload;
+    const lines = [
+      `お問い合わせ番号：${data.reference || "—"}`,
+      `お名前：${data.name} <${data.email}>`,
+      `電話番号：${data.phone || "—"}`,
+      `種別：${data.source}`,
+      `内容：${data.message}`,
+    ];
+    return {
+      subject: `新しいお問い合わせ${data.reference ? ` ${data.reference}` : ""} — ${data.name}`,
+      text: ["新しいお問い合わせが届きました：", ...lines, "管理画面からご確認ください。"].join("\n"),
+      html: brandedHtml("新しいお問い合わせ", [
+        "新しいお問い合わせが届きました：",
+        ...lines.map(escapeHtml),
+        "管理画面からご確認ください。",
+      ]),
+    };
+  }
+  if (template === "review_approved") {
+    const data = payload as unknown as ReviewEmailPayload;
+    const lines = [
+      `ツアー：${data.tripTitle}`,
+      `評価：${data.rating}/5`,
+      data.reviewTitle ? `タイトル：${data.reviewTitle}` : "",
+    ].filter(Boolean);
+    return {
+      subject: `レビューが公開されました — ${data.tripTitle}`,
+      text: [`${data.contactName}様`, "レビューが公開されました。ご投稿ありがとうございます。", ...lines, "Global Connect"].join("\n"),
+      html: brandedHtml("レビューが公開されました", [
+        `${escapeHtml(data.contactName)}様`,
+        "レビューが公開されました。ご投稿ありがとうございます。",
+        ...lines.map(escapeHtml),
+      ]),
+    };
+  }
+  return null;
+}
+
 export function renderEmailTemplate(
   template: string,
   rawPayload: unknown
 ): RenderedEmail | null {
   const payload = (rawPayload ?? {}) as Record<string, unknown>;
+  if (payload.locale === "ja") return renderJapaneseEmail(template, payload);
 
   if (template === "booking_received") {
     const data = payload as unknown as BookingEmailPayload;

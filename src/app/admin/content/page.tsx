@@ -115,7 +115,9 @@ export default async function AdminContentPage({
       {tab === "payment" && (
         <PaymentInstructionsForm settings={settings.paymentInstructions} />
       )}
-      {tab === "legal" && <LegalContentForm legal={settings.legal} />}
+      {tab === "legal" && (
+        <LegalContentForm legal={settings.legal} legalJa={settings.legalJa} />
+      )}
       {tab === "emails" && (
         <EmailTemplatesForm templates={settings.emailTemplates} />
       )}

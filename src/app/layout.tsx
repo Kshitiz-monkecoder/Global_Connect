@@ -10,6 +10,8 @@ import { getWishlistIdsForCurrentUser } from "@/server/queries/account";
 import { getSiteSettings } from "@/server/queries/site-settings";
 import AnnouncementBanner from "@/components/content/AnnouncementBanner";
 import CaretGuard from "@/components/system/CaretGuard";
+import LocaleProvider from "@/components/i18n/LocaleProvider";
+import { getI18n } from "@/lib/i18n/server";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -39,6 +41,14 @@ export const metadata: Metadata = {
   title: "Global Connect | Explore Beyond Limits",
   description:
     "Handpicked journeys across India and Japan. Discover tours, destinations and transparent pricing with Global Connect.",
+  alternates: {
+    canonical: "/",
+    languages: {
+      en: `${siteUrl}`,
+      ja: `${siteUrl}/ja`,
+      "x-default": `${siteUrl}`,
+    },
+  },
   openGraph: {
     title: "Global Connect | Explore Beyond Limits",
     description:
@@ -66,32 +76,35 @@ export const metadata: Metadata = {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const [currency, wishlistIds, settings] = await Promise.all([
+  const [currency, wishlistIds, settings, { locale, t }] = await Promise.all([
     getDisplayCurrency(),
     getWishlistIdsForCurrentUser(),
     getSiteSettings(),
+    getI18n(),
   ]);
 
   return (
     <html
-      lang="en"
+      lang={locale}
       className={`${jakarta.variable} ${poppins.variable} ${script.variable} h-full antialiased`}
     >
       <body
         contentEditable={false}
         className="min-h-full flex flex-col bg-cream text-ink font-sans"
       >
-        <CaretGuard />
-        <AnnouncementBanner announcement={settings.announcement} />
-        <CurrencyProvider initialCurrency={currency}>
-          <AuthProvider>
-            <ToastProvider>
-              <WishlistProvider initialIds={wishlistIds}>
-                <ConfirmProvider>{children}</ConfirmProvider>
-              </WishlistProvider>
-            </ToastProvider>
-          </AuthProvider>
-        </CurrencyProvider>
+        <LocaleProvider locale={locale} dictionary={t}>
+          <CaretGuard />
+          <AnnouncementBanner announcement={settings.announcement} />
+          <CurrencyProvider initialCurrency={currency}>
+            <AuthProvider>
+              <ToastProvider>
+                <WishlistProvider initialIds={wishlistIds}>
+                  <ConfirmProvider>{children}</ConfirmProvider>
+                </WishlistProvider>
+              </ToastProvider>
+            </AuthProvider>
+          </CurrencyProvider>
+        </LocaleProvider>
       </body>
     </html>
   );

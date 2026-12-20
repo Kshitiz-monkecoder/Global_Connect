@@ -8,6 +8,8 @@ import { getIcon } from "@/lib/icons";
 import Button from "@/components/ui/Button";
 import ActionButton from "@/components/feedback/ActionButton";
 import CurrencySwitcher from "@/components/navigation/CurrencySwitcher";
+import LanguageSwitcher from "@/components/navigation/LanguageSwitcher";
+import { useLocaleContext } from "@/components/i18n/LocaleProvider";
 import { isActivePath } from "@/components/navigation/NavLinks";
 import UserAvatar from "@/components/auth/UserAvatar";
 import RoleBadge from "@/components/auth/RoleBadge";
@@ -19,11 +21,11 @@ const Menu = getIcon("Menu");
 const X = getIcon("X");
 const Phone = getIcon("Phone");
 
-const accountLinks = [
-  { label: "Profile", href: "/account" },
-  { label: "My bookings", href: "/account/bookings" },
-  { label: "Wishlist", href: "/account/wishlist" },
-];
+const accountLinkDefs = [
+  { key: "profile", href: "/account" },
+  { key: "myBookings", href: "/account/bookings" },
+  { key: "wishlist", href: "/account/wishlist" },
+] as const;
 
 export default function MobileMenu({
   links,
@@ -36,6 +38,11 @@ export default function MobileMenu({
 }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const { t } = useLocaleContext();
+  const accountLinks = accountLinkDefs.map((link) => ({
+    href: link.href,
+    label: t.mobile[link.key],
+  }));
   const { user, profile, role, loading } = useAuth();
   const { signOut, pending: signingOut } = useSignOut();
   const name =
@@ -97,7 +104,7 @@ export default function MobileMenu({
             {!loading && user && (
               <div className="mt-6 flex flex-col gap-1 border-t border-white/10 pt-4">
                 <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white/40">
-                  My account
+                  {t.mobile.myAccount}
                 </p>
                 {accountLinks.map((link) => {
                   const active = pathname === link.href;
@@ -134,11 +141,21 @@ export default function MobileMenu({
               {showSwitcher && (
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-xs font-semibold uppercase tracking-wide text-white/50">
-                    Currency
+                    {t.mobile.currency}
                   </span>
                   <CurrencySwitcher onSelect={() => setOpen(false)} />
                 </div>
               )}
+
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-xs font-semibold uppercase tracking-wide text-white/50">
+                  {t.nav.language}
+                </span>
+                <LanguageSwitcher
+                  variant="dark"
+                  onSelect={() => setOpen(false)}
+                />
+              </div>
 
               {!loading && user && (
                 <div className="flex items-center gap-3">
@@ -161,13 +178,13 @@ export default function MobileMenu({
 
               {!loading && !user && (
                 <Button href="/login" variant="outline-light" className="w-full">
-                  Log In
+                  {t.mobile.logIn}
                 </Button>
               )}
 
               {role === "admin" && (
                 <Button href="/admin" variant="gold" className="w-full">
-                  Admin dashboard
+                  {t.mobile.adminDashboard}
                 </Button>
               )}
 
@@ -183,12 +200,12 @@ export default function MobileMenu({
                     void signOut();
                   }}
                 >
-                  Sign out
+                  {t.mobile.signOut}
                 </ActionButton>
               )}
 
               <Button href="/plan-your-trip" variant="gold" className="w-full">
-                Plan Your Trip
+                {t.nav.planTrip}
               </Button>
             </div>
           </div>

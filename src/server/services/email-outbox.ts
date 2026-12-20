@@ -209,7 +209,8 @@ export async function deliverOutboxRow(id: string): Promise<void> {
 export async function sendEmailNotification(
   template: EmailTemplateId,
   to: string,
-  payload: EmailTemplatePayload
+  payload: EmailTemplatePayload,
+  locale: "en" | "ja" = "en"
 ): Promise<string | null> {
   if (!isDatabaseConfigured()) return null;
   const recipient = to.trim();
@@ -218,7 +219,10 @@ export async function sendEmailNotification(
   try {
     const settings = await getSiteSettings();
     if (!settings.emailTemplates[template]) return null;
-    const id = await insertOutboxRow(recipient, template, payload);
+    const id = await insertOutboxRow(recipient, template, {
+      ...payload,
+      locale,
+    });
     if (!id) return null;
     await deliverOutboxRow(id);
     return id;
@@ -267,25 +271,32 @@ type BookingNotificationRow = {
 
 async function dispatchBookingEmail(
   booking: BookingNotificationRow,
-  template?: "booking_received" | "booking_confirmed" | "booking_cancelled"
+  template?: "booking_received" | "booking_confirmed" | "booking_cancelled",
+  locale: "en" | "ja" = "en"
 ): Promise<void> {
   const chosen = template ?? bookingTemplateForStatus(booking.status);
   if (!chosen) return;
-  await sendEmailNotification(chosen, booking.contactEmail, {
-    bookingRef: booking.ref,
-    contactName: booking.contactName,
-    tripTitle: booking.trip.title,
-    departureDate: booking.departure.startDate.toISOString(),
-    adults: booking.adults,
-    children: booking.children,
-    totalAmount: booking.totalAmount,
-    currency: booking.currency,
-  });
+  await sendEmailNotification(
+    chosen,
+    booking.contactEmail,
+    {
+      bookingRef: booking.ref,
+      contactName: booking.contactName,
+      tripTitle: booking.trip.title,
+      departureDate: booking.departure.startDate.toISOString(),
+      adults: booking.adults,
+      children: booking.children,
+      totalAmount: booking.totalAmount,
+      currency: booking.currency,
+    },
+    locale
+  );
 }
 
 export async function notifyBookingByRef(
   ref: string,
-  template?: "booking_received" | "booking_confirmed" | "booking_cancelled"
+  template?: "booking_received" | "booking_confirmed" | "booking_cancelled",
+  locale: "en" | "ja" = "en"
 ): Promise<void> {
   if (!isDatabaseConfigured()) return;
   try {
@@ -304,7 +315,7 @@ export async function notifyBookingByRef(
         departure: { select: { startDate: true } },
       },
     });
-    if (booking) await dispatchBookingEmail(booking, template);
+    if (booking) await dispatchBookingEmail(booking, template, locale);
   } catch {
     // Email failures are captured in the outbox / never block mutations.
   }
@@ -379,7 +390,10 @@ export async function notifyPaymentById(paymentId: string): Promise<void> {
   }
 }
 
-export async function notifyEnquiryById(enquiryId: string): Promise<void> {
+export async function notifyEnquiryById(
+  enquiryId: string,
+  locale: "en" | "ja" = "en"
+): Promise<void> {
   if (!isDatabaseConfigured()) return;
   try {
     const [enquiry, settings] = await Promise.all([
@@ -400,14 +414,19 @@ export async function notifyEnquiryById(enquiryId: string): Promise<void> {
     const recipient =
       settings.contact.supportEmail || settings.contact.email || "";
     if (!recipient) return;
-    await sendEmailNotification("enquiry_received", recipient, {
-      reference: enquiry.ref ?? "",
-      name: enquiry.name,
-      email: enquiry.email,
-      phone: enquiry.phone ?? "",
-      source: enquiry.source,
-      message: enquiry.message,
-    });
+    await sendEmailNotification(
+      "enquiry_received",
+      recipient,
+      {
+        reference: enquiry.ref ?? "",
+        name: enquiry.name,
+        email: enquiry.email,
+        phone: enquiry.phone ?? "",
+        source: enquiry.source,
+        message: enquiry.message,
+      },
+      locale
+    );
   } catch {
     // Never block the enquiry response.
   }

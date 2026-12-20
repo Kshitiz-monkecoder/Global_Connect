@@ -11,6 +11,7 @@ import {
   normalizeFxSettings,
   normalizeHeroSettings,
   normalizeLegalSettings,
+  normalizeLegalSettingsJa,
   normalizePaymentInstructions,
   normalizeSiteStats,
   normalizeSocialLinks,
@@ -29,6 +30,7 @@ const SETTING_KEYS = [
   "currency",
   "payment_instructions",
   "legal",
+  "legal_ja",
   "email_templates",
 ] as const;
 
@@ -62,6 +64,7 @@ async function loadSiteSettings(): Promise<SiteSettings> {
         map.get("payment_instructions")
       ),
       legal: normalizeLegalSettings(map.get("legal")),
+      legalJa: normalizeLegalSettingsJa(map.get("legal_ja")),
       emailTemplates: normalizeEmailTemplates(map.get("email_templates")),
     };
   } catch {

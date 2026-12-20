@@ -15,6 +15,7 @@ import {
   subscribeNewsletter as subscribeNewsletterService,
 } from "@/server/services/enquiries";
 import { notifyEnquiryById } from "@/server/services/email-outbox";
+import { getLocale } from "@/lib/i18n/server";
 
 async function getClientIpHash(): Promise<string> {
   const store = await headers();
@@ -89,8 +90,9 @@ export async function createEnquiry(
 
   revalidatePath("/admin/enquiries");
   const enquiryId = result.data.id;
+  const locale = await getLocale();
   after(async () => {
-    await notifyEnquiryById(enquiryId);
+    await notifyEnquiryById(enquiryId, locale);
   });
   return result;
 }

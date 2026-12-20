@@ -6,6 +6,7 @@ import Button from "@/components/ui/Button";
 import SocialLinks from "@/components/ui/SocialLinks";
 import NewsletterForm from "@/components/newsletter/NewsletterForm";
 import { footerColumns } from "@/data/site";
+import { useLocaleContext } from "@/components/i18n/LocaleProvider";
 import { getIcon } from "@/lib/icons";
 import type { ContactSettings, SocialLinkSetting } from "@/lib/site-settings";
 
@@ -48,21 +49,22 @@ export default function ContactSection({
   contact: ContactSettings;
   social: SocialLinkSetting[];
 }) {
+  const { t } = useLocaleContext();
   const quickLinks = footerColumns[0];
   const contactBlocks = [
     {
       icon: Phone,
-      title: "Call Us",
+      title: t.home.callUs,
       lines: [contact.phone, contact.whatsapp ? `WhatsApp: ${contact.whatsapp}` : "", contact.hours].filter(Boolean),
     },
     {
       icon: Mail,
-      title: "Email Us",
+      title: t.home.emailUs,
       lines: [contact.email, contact.supportEmail].filter(Boolean),
     },
     {
       icon: MapPin,
-      title: "Visit Us",
+      title: t.home.visitUs,
       lines: [contact.address].filter(Boolean),
     },
   ];
@@ -76,10 +78,10 @@ export default function ContactSection({
           <div>
             <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-brand-gold-dark">
               <Send size={14} />
-              Contact Us
+              {t.home.contactEyebrow}
             </span>
             <h2 className="mt-3 font-display text-3xl font-bold text-ink">
-              Get in Touch
+              {t.home.contactTitle}
             </h2>
             <span className="mt-3 flex items-center gap-1.5" aria-hidden="true">
               <span className="h-px w-8 bg-brand-gold/60" />
@@ -87,8 +89,7 @@ export default function ContactSection({
               <span className="h-px w-8 bg-brand-gold/60" />
             </span>
             <p className="mt-4 text-sm leading-relaxed text-body">
-              We&apos;re here to help you plan the perfect trip. Reach out to
-              us for bookings, custom packages or any travel assistance.
+              {t.home.contactDescription}
             </p>
             <Button
               href="/contact"
@@ -98,7 +99,7 @@ export default function ContactSection({
               icon={<Headphones size={16} />}
               className="mt-6"
             >
-              Talk to Our Travel Expert
+              {t.home.talkToTravelExpert}
             </Button>
           </div>
 
@@ -124,7 +125,7 @@ export default function ContactSection({
 
           <div>
             <h3 className="font-display text-base font-semibold text-ink">
-              {quickLinks.title}
+              {t.footer.links[quickLinks.title as keyof typeof t.footer.links] ?? quickLinks.title}
             </h3>
             <ul className="mt-4 flex flex-col gap-2.5">
               {quickLinks.links.map((link) => (
@@ -136,7 +137,7 @@ export default function ContactSection({
                     <span className="font-semibold text-brand-gold-dark" aria-hidden="true">
                       &raquo;
                     </span>
-                    {link.label}
+                    {t.footer.links[link.label as keyof typeof t.footer.links] ?? link.label}
                   </Link>
                 </li>
               ))}
@@ -145,17 +146,16 @@ export default function ContactSection({
 
           <div>
             <h3 className="font-display text-base font-semibold text-ink">
-              Stay Updated
+              {t.home.stayUpdated}
             </h3>
             <p className="mt-3 text-sm leading-relaxed text-body">
-              Subscribe to our newsletter and get exclusive deals &amp;
-              travel inspiration.
+              {t.home.newsletterDescription}
             </p>
             <NewsletterForm variant="light" className="mt-4" />
 
             <div className="mt-6">
               <h3 className="font-display text-base font-semibold text-ink">
-                Follow Us
+                {t.home.followUs}
               </h3>
               <div className="mt-3">
                 <SocialLinks links={social} variant="light" />

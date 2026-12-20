@@ -248,6 +248,8 @@ export type TourDetail = {
     phone: string;
     hours: string;
   };
+  contentLocale?: "en" | "ja";
+  translationMissing?: boolean;
   price: {
     currency: Currency;
     adult: number;
