@@ -34,27 +34,45 @@ import type {
   TransferType,
 } from "@/types/admin";
 
-/** Sidebar navigation — one entry per implemented admin page. */
+/** Sidebar navigation — one entry per admin module. */
 const allAdminNav: AdminNavGroup[] = [
   {
     title: null,
     items: [{ label: "Dashboard", href: "/admin", icon: "LayoutDashboard" }],
   },
   {
-    title: "Booking & Sales",
+    title: "Catalogue",
     items: [
-      { label: "Bookings", href: "/admin/bookings", icon: "Calendar" },
-      { label: "Packages", href: "/admin/packages", icon: "Package" },
+      { label: "Destinations", href: "/admin/destinations", icon: "Globe" },
+      { label: "Trips", href: "/admin/trips", icon: "Package" },
       { label: "Hotels", href: "/admin/hotels", icon: "BedDouble" },
       { label: "Transfers", href: "/admin/transfers", icon: "Car" },
-      { label: "Payments", href: "/admin/payments", icon: "CreditCard" },
     ],
   },
   {
-    title: "Users & Support",
+    title: "Bookings & Sales",
     items: [
-      { label: "Users", href: "/admin/users", icon: "Users" },
+      {
+        label: "Bookings",
+        href: "/admin/bookings",
+        icon: "Calendar",
+        badgeKey: "pendingBookings",
+      },
+      { label: "Payments", href: "/admin/payments", icon: "CreditCard" },
+      {
+        label: "Enquiries",
+        href: "/admin/enquiries",
+        icon: "MessageSquare",
+        badgeKey: "newEnquiries",
+      },
+    ],
+  },
+  {
+    title: "Customers & Content",
+    items: [
       { label: "Reviews", href: "/admin/reviews", icon: "Star" },
+      { label: "Users", href: "/admin/users", icon: "Users" },
+      { label: "Site content", href: "/admin/content", icon: "Settings" },
     ],
   },
 ];

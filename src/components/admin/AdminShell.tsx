@@ -1,25 +1,26 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import UserAvatar from "@/components/auth/UserAvatar";
 import RoleBadge from "@/components/auth/RoleBadge";
 import ActionButton from "@/components/feedback/ActionButton";
+import AdminSearch from "@/components/admin/AdminSearch";
 import { adminNav } from "@/data/admin";
 import { useSignOut } from "@/lib/hooks/useSignOut";
 import { messages } from "@/lib/messages";
 import { getIcon } from "@/lib/icons";
+import { formatDate } from "@/lib/format";
 import type { AppRole } from "@/types/auth";
+import type { AdminShellCounts } from "@/types/admin";
 
-const Search = getIcon("Search");
 const Bell = getIcon("Bell");
 const Mail = getIcon("Mail");
 const ChevronDown = getIcon("ChevronDown");
 const LogOut = getIcon("LogOut");
 const Menu = getIcon("Menu");
 const X = getIcon("X");
-const Calendar = getIcon("Calendar");
 
 export interface AdminShellUser {
   fullName: string;
@@ -30,9 +31,11 @@ export interface AdminShellUser {
 
 export default function AdminShell({
   user,
+  counts,
   children,
 }: {
   user: AdminShellUser;
+  counts: AdminShellCounts;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -41,6 +44,45 @@ export default function AdminShell({
   });
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const bellRef = useRef<HTMLDivElement>(null);
+
+  const totalAlerts = counts.pendingBookings + counts.newEnquiries;
+  const latestAlerts = [
+    ...counts.latestPendingBookings,
+    ...counts.latestNewEnquiries,
+  ]
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .slice(0, 5);
+
+  useEffect(() => {
+    if (!notificationsOpen) return;
+    const handlePointer = (event: MouseEvent) => {
+      if (!bellRef.current?.contains(event.target as Node)) {
+        setNotificationsOpen(false);
+      }
+    };
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setNotificationsOpen(false);
+    };
+    document.addEventListener("mousedown", handlePointer);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handlePointer);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [notificationsOpen]);
+
+  const isActive = (href: string) =>
+    href === "/admin"
+      ? pathname === "/admin"
+      : pathname === href || pathname.startsWith(`${href}/`);
+
+  const badgeFor = (badgeKey?: "pendingBookings" | "newEnquiries") => {
+    if (badgeKey === "pendingBookings") return counts.pendingBookings;
+    if (badgeKey === "newEnquiries") return counts.newEnquiries;
+    return 0;
+  };
 
   const sidebar = (
     <div className="flex h-full flex-col bg-brand-dark text-white">
@@ -77,7 +119,8 @@ export default function AdminShell({
             <ul className="flex flex-col gap-1">
               {group.items.map((item) => {
                 const Icon = getIcon(item.icon);
-                const active = pathname === item.href;
+                const active = isActive(item.href);
+                const badge = badgeFor(item.badgeKey);
                 return (
                   <li key={item.href}>
                     <Link
@@ -95,7 +138,12 @@ export default function AdminShell({
                         className={active ? "text-brand-gold-light" : undefined}
                       />
                       <span className="flex-1">{item.label}</span>
-                      {active && (
+                      {badge > 0 && (
+                        <span className="rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
+                          {badge}
+                        </span>
+                      )}
+                      {active && badge === 0 && (
                         <span className="h-1.5 w-1.5 rounded-full bg-brand-gold" />
                       )}
                     </Link>
@@ -120,6 +168,9 @@ export default function AdminShell({
               {user.fullName}
             </p>
             <p className="truncate text-xs text-white/50">{user.email}</p>
+            <span className="mt-1 inline-block rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-brand-gold-light">
+              {user.role === "admin" ? "Admin" : "Client"}
+            </span>
           </div>
         </div>
 
@@ -182,49 +233,114 @@ export default function AdminShell({
               <Menu size={20} />
             </button>
 
-            <div className="relative hidden max-w-md flex-1 md:block">
-              <Search
-                size={16}
-                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
-              />
-              <input
-                type="search"
-                placeholder="Search bookings, users, packages..."
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm text-slate-700 placeholder:text-slate-400 focus:border-brand-gold focus:bg-white focus:outline-none"
-              />
-            </div>
+            <AdminSearch />
 
             <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
-              <button
-                type="button"
-                className="hidden items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 lg:flex"
-              >
-                <Calendar size={15} className="text-slate-400" />
-                12 May, 2025 - 18 May, 2025
-                <ChevronDown size={14} className="text-slate-400" />
-              </button>
+              <div ref={bellRef} className="relative">
+                <button
+                  type="button"
+                  aria-label={`Notifications${
+                    totalAlerts > 0 ? ` (${totalAlerts} new)` : ""
+                  }`}
+                  aria-haspopup="menu"
+                  aria-expanded={notificationsOpen}
+                  onClick={() => setNotificationsOpen((value) => !value)}
+                  className="relative flex h-10 w-10 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100"
+                >
+                  <Bell size={18} />
+                  {totalAlerts > 0 && (
+                    <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">
+                      {totalAlerts > 99 ? "99+" : totalAlerts}
+                    </span>
+                  )}
+                </button>
 
-              <button
-                type="button"
-                aria-label="Notifications"
-                className="relative flex h-10 w-10 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100"
-              >
-                <Bell size={18} />
-                <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white">
-                  2
-                </span>
-              </button>
+                {notificationsOpen && (
+                  <div
+                    role="menu"
+                    className="absolute right-0 top-full z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+                  >
+                    <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+                      <p className="text-sm font-bold text-slate-900">
+                        Notifications
+                      </p>
+                      <span className="text-xs text-slate-500">
+                        {counts.pendingBookings} pending · {counts.newEnquiries}{" "}
+                        new enquiries
+                      </span>
+                    </div>
 
-              <button
-                type="button"
-                aria-label="Messages"
+                    <div className="max-h-72 overflow-y-auto p-1.5">
+                      {latestAlerts.length === 0 ? (
+                        <p className="px-3 py-5 text-center text-sm text-slate-500">
+                          You&apos;re all caught up.
+                        </p>
+                      ) : (
+                        latestAlerts.map((alert) => (
+                          <Link
+                            key={`${alert.kind}-${alert.id}`}
+                            href={alert.href}
+                            role="menuitem"
+                            onClick={() => setNotificationsOpen(false)}
+                            className="flex items-start gap-2.5 rounded-xl px-3 py-2.5 transition-colors hover:bg-slate-50"
+                          >
+                            <span
+                              className={`mt-0.5 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                                alert.kind === "booking"
+                                  ? "bg-amber-50 text-amber-700"
+                                  : "bg-blue-50 text-blue-700"
+                              }`}
+                            >
+                              {alert.kind === "booking" ? "Booking" : "Enquiry"}
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-sm font-semibold text-slate-800">
+                                {alert.title}
+                              </span>
+                              <span className="block truncate text-xs text-slate-500">
+                                {alert.subtitle}
+                              </span>
+                            </span>
+                            <span className="shrink-0 text-[11px] text-slate-400">
+                              {formatDate(alert.createdAt)}
+                            </span>
+                          </Link>
+                        ))
+                      )}
+                    </div>
+
+                    <div className="flex border-t border-slate-100 text-xs font-semibold">
+                      <Link
+                        href="/admin/bookings?status=PENDING"
+                        onClick={() => setNotificationsOpen(false)}
+                        className="flex-1 px-4 py-3 text-center text-slate-600 hover:bg-slate-50"
+                      >
+                        Pending bookings
+                      </Link>
+                      <Link
+                        href="/admin/enquiries?status=NEW"
+                        onClick={() => setNotificationsOpen(false)}
+                        className="flex-1 border-l border-slate-100 px-4 py-3 text-center text-slate-600 hover:bg-slate-50"
+                      >
+                        New enquiries
+                      </Link>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <Link
+                href="/admin/enquiries"
+                aria-label={`Enquiries${counts.newEnquiries > 0 ? ` (${counts.newEnquiries} new)` : ""}`}
                 className="relative flex h-10 w-10 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100"
               >
                 <Mail size={18} />
-                <span className="absolute right-1 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white">
-                  9
-                </span>
-              </button>
+                {counts.newEnquiries > 0 && (
+                  <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">
+                    {counts.newEnquiries > 99 ? "99+" : counts.newEnquiries}
+                  </span>
+                )}
+              </Link>
 
               <div className="relative">
                 <button
@@ -245,7 +361,7 @@ export default function AdminShell({
                       {user.fullName}
                     </span>
                     <span className="block text-[10px] text-slate-500">
-                      Super Admin
+                      {user.role === "admin" ? "Admin" : "Client"}
                     </span>
                   </span>
                   <ChevronDown size={14} className="text-slate-400" />

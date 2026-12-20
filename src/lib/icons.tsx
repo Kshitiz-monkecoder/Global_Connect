@@ -83,6 +83,10 @@ import {
   Info,
   Percent,
   Pencil,
+  ArrowUp,
+  ArrowDown,
+  Trash2,
+  Upload,
   type LucideIcon,
   type LucideProps,
 } from "lucide-react";
@@ -251,6 +255,10 @@ export const iconMap: Record<string, LucideIcon> = {
   Info,
   Percent,
   Pencil,
+  ArrowUp,
+  ArrowDown,
+  Trash2,
+  Upload,
 };
 
 export function getIcon(name: string): LucideIcon {

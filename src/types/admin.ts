@@ -254,10 +254,44 @@ export interface PerformanceRow {
   image?: string;
 }
 
+export type AdminBadgeKey = "pendingBookings" | "newEnquiries";
+
 export interface AdminNavItem {
   label: string;
   href: string;
   icon: string;
+  badgeKey?: AdminBadgeKey;
+}
+
+export interface AdminAlertItem {
+  id: string;
+  kind: "booking" | "enquiry";
+  title: string;
+  subtitle: string;
+  href: string;
+  /** ISO timestamp, formatted in the client. */
+  createdAt: string;
+}
+
+export interface AdminShellCounts {
+  pendingBookings: number;
+  newEnquiries: number;
+  latestPendingBookings: AdminAlertItem[];
+  latestNewEnquiries: AdminAlertItem[];
+}
+
+export interface AdminSearchItem {
+  id: string;
+  label: string;
+  sublabel: string;
+  href: string;
+}
+
+export interface AdminSearchResults {
+  bookings: AdminSearchItem[];
+  trips: AdminSearchItem[];
+  users: AdminSearchItem[];
+  enquiries: AdminSearchItem[];
 }
 
 export interface AdminNavGroup {

@@ -424,3 +424,43 @@ Run `supabase/migrations/20261219000003_form_spam_and_enquiry_ref.sql` in the Su
 - Admin enquiries inbox UI is M15; the action revalidates `/admin/enquiries` ready for that page. No emails are sent (M22).
 - Topic/plan fields are composed into the existing `enquiries.message` text because the M3 schema has no extra JSON columns (only `ref`/`ip_hash` were added).
 - `PackageSidebar` traveller summary remains display-only (search still works via `q`/`month` as built in M4).
+
+## M9 — Admin foundation
+
+**Status:** done
+
+### What changed
+
+- **AdminShell clean-up:** removed the hardcoded date-range button, fake notification badges (`2`/`9`) and `Super Admin`; shows real name/email/role (`Admin`/`Client`). Bell notifications come from `admin/layout.tsx` (`getAdminShellCounts`) — pending bookings + new enquiries counts with a dropdown of the latest 5 alerts and links; mail icon links to `/admin/enquiries` with the new-enquiry count.
+- **Global admin search:** debounced (300 ms) `AdminSearch` input calls `adminSearch(q)` (`assertAdmin` + zod) and shows grouped results (Bookings by ref/name/email, Trips by title/slug, Users by name/email, Enquiries), Enter/click navigates, and an empty state `No results for “{q}”`.
+- **Nav:** `adminNav` is now Dashboard · Destinations · Trips · Bookings · Payments · Enquiries · Reviews · Users · Site content (+ Hotels/Transfers only when flags are on). Active state is prefix-aware for nested routes; pending-booking and new-enquiry count badges render from server counts.
+- **Admin kit** (`src/components/admin/kit/`, barrel `index.ts`): `PageHeader`, URL-driven `FilterBar`, `DataTable` (URL sort/pagination, actions menu, empty/loading skeletons, sticky header, mobile cards), `Pagination` (uses `pageList`), `StatusChip` (existing booking/payment/enquiry/user/hotel/transfer badges now delegate to it), `Field`/`TextInput`/`Textarea`/`Select`/`Toggle`/`TagInput`/`Repeater`, `FormShell` (sticky save bar, Unsaved/All changes saved, Save/Discard, `beforeunload` warning), `ImageUploader` + `GalleryUploader` (drag-drop, preview, progress, remove, reorder).
+- **Image upload actions:** `uploadImage(formData)` and `deleteImage(url)` in `src/server/actions/uploads.ts` — `assertAdmin`, JPG/PNG/WebP only, ≤ 5 MB, magic-byte sniffing (`.exe` renamed `.jpg` rejected), random filename under `site-media/<folder>/`, service-role upload/remove, public URL returned, audited.
+- **Audit log:** idempotent migration re-asserts `audit_logs` + admin select policy; `writeAudit()` helper added in `src/server/audit.ts` and used by the new admin mutations (M10+ should pass their Prisma transaction client).
+- **Server export:** `ExportButton` accepts `exportHref` for an authenticated streaming CSV route `GET /api/admin/export?dataset=bookings|trips` (whole filtered set, batched 500, formula-injection escaping); existing client-side `header`/`rows` usage unchanged.
+
+### Files added
+
+- `supabase/migrations/20261219000004_admin_foundation.sql`
+- `src/server/audit.ts`, `src/server/queries/admin.ts`, `src/server/actions/admin.ts`, `src/server/actions/uploads.ts`
+- `src/app/api/admin/export/route.ts`
+- `src/lib/admin/image.ts`, `src/lib/admin/csv.ts`
+- `src/lib/admin/__tests__/image.test.ts`
+- `src/components/admin/AdminSearch.tsx`
+- `src/components/admin/kit/*` (`PageHeader`, `FilterBar`, `DataTable`, `Pagination`, `StatusChip`, `Field`, `TextInput`, `Textarea`, `Select`, `Toggle`, `TagInput`, `Repeater`, `FormShell`, `ImageUploader`, `GalleryUploader`, `fieldStyles`, `index`)
+
+### SQL to run
+
+Run `supabase/migrations/20261219000004_admin_foundation.sql` in the Supabase SQL editor (idempotent; `audit_logs` was already created by M3, this re-asserts it, its indexes and admin-only select policy). No new env vars.
+
+### Verification
+
+- `npm run lint`, `npx tsc --noEmit`, `npm run build` all pass (Prisma client generated, build route list includes `/api/admin/export`); `npm test`: **28 passed** (10 new image/storage helper tests, including `.exe` renamed `.jpg` rejection, truncated magic bytes, SVG/HTML rejection, traversal rejection).
+- Read-only DB check against `.env.local`: 8 trips, 0 bookings/enquiries, `audit_logs` table reachable; admin trip search for `kerala` matched `Kerala Backwaters Bliss`. Booking-by-ref search returned no live sample because the local DB has 0 bookings (same Prisma query shape as trips/users/enquiries; typechecked).
+- Shell greps confirm no `Super Admin`, `12 May, 2025 - 18 May, 2025`, or hardcoded `2`/`9` badges remain in `AdminShell.tsx`.
+
+### Not done / notes
+
+- Live authenticated UI checks (bell dropdown counts, global search dropdown in the browser, real Supabase Storage upload/delete, CSV route with an admin session) were not exercised because no admin session / seeded bookings exist here; unit tests cover magic-byte validation and all server paths guard with `assertAdmin`.
+- Nav links for Destinations/Trips/Enquiries/Site content are in place per M9; those pages are built in M10–M17. Existing `/admin/packages` demo page remains on disk (removed from nav) and existing `*View` demo components still use demo data, as instructed.
+- Did not apply the migration to any remote Supabase project. `docs/BUILD_PROMPTS.md` had a pre-existing modified state and was not part of this module.
