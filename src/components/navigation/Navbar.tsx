@@ -37,8 +37,8 @@ export default async function Navbar() {
   }));
 
   return (
-    <div className="flex items-center justify-between py-6">
-      <Link href="/" className="flex items-center gap-2.5">
+    <div className="flex items-center justify-between gap-3 py-6">
+      <Link href="/" className="flex shrink-0 items-center gap-2">
         <svg
           width="34"
           height="30"
@@ -55,7 +55,7 @@ export default async function Navbar() {
           <path d="M17 9L26 26H21L17 18.5L13 26H8L17 9Z" fill="var(--color-brand-gold)" />
         </svg>
         <span className="flex flex-col leading-none">
-          <span className="whitespace-nowrap font-sans text-lg font-bold tracking-wide text-white">
+          <span className="whitespace-nowrap font-sans text-base font-bold tracking-wide text-white 2xl:text-lg">
             MGR GLOBAL CONNECT
           </span>
           <span className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.2em] text-white/70">
@@ -66,9 +66,9 @@ export default async function Navbar() {
 
       <NavLinks links={translatedLinks} />
 
-      <div className="hidden items-center gap-4 lg:flex">
+      <div className="hidden shrink-0 items-center gap-2.5 xl:flex 2xl:gap-4">
         {phone && (
-          <div className="group relative">
+          <div className="group relative hidden 2xl:block">
             <a
               href={`tel:${phoneHref}`}
               aria-label={`Call us on ${phone}`}
