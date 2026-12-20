@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { fail, parseInput, type ActionResult } from "@/lib/action";
 import { assertAdmin } from "@/lib/auth/guards";
 import {
@@ -24,6 +25,7 @@ import {
   type BookingStatusMutationResult,
 } from "@/server/services/admin-bookings";
 import type { AdminBookingClient } from "@/types/admin-bookings";
+import { notifyBookingById } from "@/server/services/email-outbox";
 
 function revalidateBookingPaths(result: {
   id?: string;
@@ -90,6 +92,10 @@ export async function createAdminBooking(
   if (!result.ok) return result;
 
   revalidateBookingPaths(result.data);
+  const bookingId = result.data.id;
+  after(async () => {
+    await notifyBookingById(bookingId);
+  });
   return result;
 }
 
@@ -106,6 +112,10 @@ export async function updateBookingStatus(
   if (!result.ok) return result;
 
   revalidateBookingPaths(result.data);
+  const bookingId = result.data.id;
+  after(async () => {
+    await notifyBookingById(bookingId);
+  });
   return result;
 }
 

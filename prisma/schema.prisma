@@ -461,6 +461,22 @@ model SiteSetting {
   @@map("site_settings")
 }
 
+model EmailOutbox {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  to        String
+  template  String
+  payload   Json     @default("{}")
+  status    String   @default("PENDING")
+  attempts  Int      @default(0)
+  lastError String?  @map("last_error")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+  @@map("email_outbox")
+}
+
 model NewsletterSubscriber {
   id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   email     String   @unique

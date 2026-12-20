@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import {
   MAX_ADULTS,
@@ -14,6 +15,7 @@ import { parseInput } from "@/lib/action";
 import { messages } from "@/lib/messages";
 import { assertUser } from "@/lib/auth/guards";
 import { createBookingRequest } from "@/server/services/bookings";
+import { notifyBookingByRef } from "@/server/services/email-outbox";
 
 const travellerSchema = z.object({
   fullName: z
@@ -152,6 +154,11 @@ export async function createBooking(
   revalidatePath("/account/bookings");
   revalidatePath("/admin/bookings");
   revalidatePath("/admin");
+
+  const ref = result.data.ref;
+  after(async () => {
+    await notifyBookingByRef(ref, "booking_received");
+  });
 
   return result;
 }

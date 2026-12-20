@@ -6,6 +6,7 @@ import {
   normalizeAnnouncement,
   normalizeContactSettings,
   normalizeCurrencySettings,
+  normalizeEmailTemplates,
   normalizeFxSettings,
   normalizeHeroSettings,
   normalizeLegalSettings,
@@ -27,6 +28,7 @@ const SETTING_KEYS = [
   "currency",
   "payment_instructions",
   "legal",
+  "email_templates",
 ] as const;
 
 export async function getSiteSettings(): Promise<SiteSettings> {
@@ -59,6 +61,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
         map.get("payment_instructions")
       ),
       legal: normalizeLegalSettings(map.get("legal")),
+      emailTemplates: normalizeEmailTemplates(map.get("email_templates")),
     };
   } catch {
     return defaultSiteSettings;

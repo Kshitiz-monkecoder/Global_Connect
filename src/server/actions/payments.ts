@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { fail, parseInput, type ActionResult } from "@/lib/action";
 import { assertAdmin } from "@/lib/auth/guards";
 import {
@@ -15,6 +16,7 @@ import {
   type PaymentMutationResult,
 } from "@/server/services/payments";
 import type { AdminPaymentBookingLookup } from "@/types/admin-payments";
+import { notifyPaymentById } from "@/server/services/email-outbox";
 
 function revalidatePaymentPaths(result: PaymentMutationResult): void {
   revalidatePath("/admin");
@@ -53,6 +55,10 @@ export async function recordPayment(
   if (!result.ok) return result;
 
   revalidatePaymentPaths(result.data);
+  const paymentId = result.data.id;
+  after(async () => {
+    await notifyPaymentById(paymentId);
+  });
   return result;
 }
 

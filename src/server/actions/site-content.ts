@@ -338,6 +338,40 @@ export async function updateLegalPages(
   return ok({ saved: true });
 }
 
+const emailTemplatesSchema = z.object({
+  booking_received: z.boolean(),
+  booking_confirmed: z.boolean(),
+  booking_cancelled: z.boolean(),
+  payment_recorded: z.boolean(),
+  enquiry_received: z.boolean(),
+  review_approved: z.boolean(),
+});
+
+export async function updateEmailTemplates(
+  rawInput: unknown
+): Promise<ActionResult<{ saved: true }>> {
+  const guard = await assertAdmin();
+  if (!guard.ok) return fail(guard.error, guard.fieldErrors);
+  const parsed = parseInput(emailTemplatesSchema, rawInput);
+  if (!parsed.success) return fail(parsed.error, parsed.fieldErrors);
+
+  await getPrisma().$transaction(async (tx) => {
+    await upsertSetting(tx, "email_templates", parsed.data, guard.data.id);
+    await writeAudit(
+      {
+        actorId: guard.data.id,
+        action: "content.email_templates",
+        entity: "site_setting",
+        entityId: "email_templates",
+        meta: parsed.data,
+      },
+      tx
+    );
+  });
+  revalidateSite();
+  return ok({ saved: true });
+}
+
 const optionalUuid = z.preprocess(
   (value) => (value === "" || value === null || value === undefined ? null : value),
   z.string().uuid().nullable()

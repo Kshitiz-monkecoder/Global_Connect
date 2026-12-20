@@ -175,6 +175,12 @@ export const messages = {
     connecting: () => "Connecting",
     offline: () => "Offline",
   },
+  email: {
+    templatesSaved: () => "Email templates updated",
+    resendQueued: () => "Resend queued — refresh to see the result",
+    resendBusy: () => "Resending\u2026",
+    resendFailed: () => "Couldn't queue that email",
+  },
   content: {
     loading: () => "Saving content\u2026",
     saved: () => "Content saved",

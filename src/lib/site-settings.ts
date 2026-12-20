@@ -1,4 +1,8 @@
 import type { HeroSettings, SiteStats } from "@/types/catalog";
+import {
+  EMAIL_TEMPLATE_IDS,
+  type EmailTemplateId,
+} from "@/lib/email/templates";
 import { normalizePaymentInstructions } from "@/lib/payments/instructions";
 
 export interface ContactSettings {
@@ -56,6 +60,8 @@ export interface LegalSettings {
   cancellation: string;
 }
 
+export type EmailTemplatesSetting = Record<EmailTemplateId, boolean>;
+
 export interface SiteSettings {
   hero: HeroSettings;
   stats: SiteStats;
@@ -67,6 +73,7 @@ export interface SiteSettings {
   currency: CurrencySetting;
   paymentInstructions: PaymentInstructionsSetting;
   legal: LegalSettings;
+  emailTemplates: EmailTemplatesSetting;
 }
 
 export const defaultHeroSettings: HeroSettings = {
@@ -106,6 +113,15 @@ export const defaultLegalSettings: LegalSettings = {
     "Cancellation requests must be submitted from your bookings page. Seats are released once a booking is cancelled. Refunds are reviewed by our team and recorded against the booking.",
 };
 
+export const defaultEmailTemplates: EmailTemplatesSetting = {
+  booking_received: true,
+  booking_confirmed: true,
+  booking_cancelled: true,
+  payment_recorded: true,
+  enquiry_received: true,
+  review_approved: true,
+};
+
 export const defaultSiteSettings: SiteSettings = {
   hero: defaultHeroSettings,
   stats: {},
@@ -123,6 +139,7 @@ export const defaultSiteSettings: SiteSettings = {
   currency: { defaultCurrency: "INR", showSwitcher: true },
   paymentInstructions: { INR: "", JPY: "" },
   legal: defaultLegalSettings,
+  emailTemplates: defaultEmailTemplates,
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -262,6 +279,17 @@ export function normalizeLegalSettings(value: unknown): LegalSettings {
     privacy: text(value.privacy, defaultLegalSettings.privacy),
     cancellation: text(value.cancellation, defaultLegalSettings.cancellation),
   };
+}
+
+export function normalizeEmailTemplates(
+  value: unknown
+): EmailTemplatesSetting {
+  if (!isRecord(value)) return defaultEmailTemplates;
+  const templates = { ...defaultEmailTemplates };
+  for (const id of EMAIL_TEMPLATE_IDS) {
+    if (value[id] === false) templates[id] = false;
+  }
+  return templates;
 }
 
 export function isFxStale(fx: FxSetting): boolean {

@@ -23,6 +23,8 @@ export const publicEnvSchema = z.object({
 export const serverEnvSchema = z.object({
   DATABASE_URL: optionalNonEmpty,
   SUPABASE_SERVICE_ROLE_KEY: optionalNonEmpty,
+  RESEND_API_KEY: optionalNonEmpty,
+  EMAIL_FROM: optionalNonEmpty,
 });
 
 export interface PublicEnv {
@@ -36,6 +38,8 @@ export interface PublicEnv {
 export interface ServerEnv {
   databaseUrl: string | null;
   supabaseServiceRoleKey: string | null;
+  resendApiKey: string | null;
+  emailFrom: string | null;
 }
 
 export function getPublicEnv(): PublicEnv {
@@ -66,6 +70,8 @@ export function getServerEnv(): ServerEnv {
   const parsed = serverEnvSchema.safeParse({
     DATABASE_URL: process.env.DATABASE_URL,
     SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
+    RESEND_API_KEY: process.env.RESEND_API_KEY,
+    EMAIL_FROM: process.env.EMAIL_FROM,
   });
 
   const data = parsed.success ? parsed.data : {};
@@ -73,6 +79,8 @@ export function getServerEnv(): ServerEnv {
   return {
     databaseUrl: data.DATABASE_URL ?? null,
     supabaseServiceRoleKey: data.SUPABASE_SERVICE_ROLE_KEY ?? null,
+    resendApiKey: data.RESEND_API_KEY ?? null,
+    emailFrom: data.EMAIL_FROM ?? null,
   };
 }
 

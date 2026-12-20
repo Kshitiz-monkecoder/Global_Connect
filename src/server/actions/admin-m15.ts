@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { fail, parseInput, type ActionResult } from "@/lib/action";
 import { assertAdmin } from "@/lib/auth/guards";
 import {
@@ -18,6 +19,7 @@ import {
   type ReviewMutationResult,
   type UserMutationResult,
 } from "@/server/services/admin-m15";
+import { notifyReviewApprovedById } from "@/server/services/email-outbox";
 
 export async function setUserRole(
   rawInput: unknown
@@ -80,5 +82,11 @@ export async function setReviewStatus(
   revalidatePath("/destinations");
   revalidatePath(`/destinations/${result.data.countrySlug}`);
   revalidatePath("/destinations/[country]", "page");
+  if (result.data.status === "APPROVED") {
+    const reviewId = result.data.id;
+    after(async () => {
+      await notifyReviewApprovedById(reviewId);
+    });
+  }
   return result;
 }

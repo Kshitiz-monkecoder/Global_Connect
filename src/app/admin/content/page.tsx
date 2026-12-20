@@ -10,6 +10,10 @@ import {
   OffersManager,
   PaymentInstructionsForm,
 } from "@/components/admin/content/ContentForms";
+import {
+  EmailOutboxManager,
+  EmailTemplatesForm,
+} from "@/components/admin/content/EmailForms";
 import { requireAdmin } from "@/lib/auth/guards";
 import { getSiteSettings } from "@/server/queries/site-settings";
 import {
@@ -17,6 +21,7 @@ import {
   getAdminOffers,
   getAdminTripOptions,
 } from "@/server/queries/site-content";
+import { listEmailOutboxRows } from "@/server/services/email-outbox";
 
 export const metadata: Metadata = {
   title: "Site Content | Admin | Global Connect",
@@ -32,6 +37,8 @@ const tabs = [
   { id: "announcement", label: "Announcement banner" },
   { id: "payment", label: "Payment instructions" },
   { id: "legal", label: "Legal & info pages" },
+  { id: "emails", label: "Email templates" },
+  { id: "outbox", label: "Email outbox" },
 ] as const;
 
 type TabId = (typeof tabs)[number]["id"];
@@ -49,11 +56,12 @@ export default async function AdminContentPage({
   await requireAdmin();
   const params = await searchParams;
   const tab = resolveTab(params.tab);
-  const [settings, offers, faqs, trips] = await Promise.all([
+  const [settings, offers, faqs, trips, outbox] = await Promise.all([
     getSiteSettings(),
     getAdminOffers(),
     getAdminFaqs(),
     getAdminTripOptions(),
+    tab === "outbox" ? listEmailOutboxRows(50) : Promise.resolve([]),
   ]);
 
   return (
@@ -108,6 +116,17 @@ export default async function AdminContentPage({
         <PaymentInstructionsForm settings={settings.paymentInstructions} />
       )}
       {tab === "legal" && <LegalContentForm legal={settings.legal} />}
+      {tab === "emails" && (
+        <EmailTemplatesForm templates={settings.emailTemplates} />
+      )}
+      {tab === "outbox" && (
+        <EmailOutboxManager
+          rows={outbox}
+          providerConfigured={Boolean(
+            process.env.RESEND_API_KEY && process.env.EMAIL_FROM
+          )}
+        />
+      )}
     </div>
   );
 }

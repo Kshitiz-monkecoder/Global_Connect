@@ -3,6 +3,7 @@
 import { createHash } from "node:crypto";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { fail, parseInput, type ActionResult } from "@/lib/action";
 import { getCurrentUser } from "@/lib/auth/guards";
 import {
@@ -13,6 +14,7 @@ import {
   submitEnquiry,
   subscribeNewsletter as subscribeNewsletterService,
 } from "@/server/services/enquiries";
+import { notifyEnquiryById } from "@/server/services/email-outbox";
 
 async function getClientIpHash(): Promise<string> {
   const store = await headers();
@@ -86,6 +88,10 @@ export async function createEnquiry(
   if (!result.ok) return result;
 
   revalidatePath("/admin/enquiries");
+  const enquiryId = result.data.id;
+  after(async () => {
+    await notifyEnquiryById(enquiryId);
+  });
   return result;
 }
 

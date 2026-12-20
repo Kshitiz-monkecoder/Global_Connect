@@ -2,6 +2,7 @@
 
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import { DISPLAY_CURRENCY_COOKIE } from "@/config/currency";
 import { fail, parseInput, type ActionResult } from "@/lib/action";
@@ -17,6 +18,7 @@ import {
   toggleWishlistForUser,
   updateProfileForUser,
 } from "@/server/services/account";
+import { notifyBookingByRef } from "@/server/services/email-outbox";
 
 export async function updateProfile(
   rawInput: unknown
@@ -97,6 +99,10 @@ export async function cancelBooking(
   revalidatePath("/admin/bookings");
   revalidatePath("/admin");
   revalidatePath(`/tours/${result.data.slug}`);
+  const bookingRef = result.data.ref;
+  after(async () => {
+    await notifyBookingByRef(bookingRef, "booking_cancelled");
+  });
   return result;
 }
 

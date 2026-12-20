@@ -849,3 +849,43 @@ None — no database changes in M19.
 
 - Authenticated checkout/account/admin responsive pages and keyboard-only end-to-end booking were not driven in a browser in this sweep; they were covered by code/layout audit and existing flows.
 - CI workflow uses `npm ci`; production env secrets are not required for build/tests. Vercel/Supabase deployment steps remain M20.
+
+## M22 — Email notifications (optional)
+
+**Status:** done
+
+### What changed
+
+- **Resend + durable outbox:** added `email_outbox` (`id, to, template, payload, status, attempts, last_error, created_at, updated_at`) via Prisma model and `supabase/migrations/20261220000002_email_outbox.sql` (RLS enabled, admin-select policy). Email sends call the Resend REST API with `RESEND_API_KEY` / `EMAIL_FROM`; every attempt updates status, attempt count and `lastError` so failures can be retried. Emails are dispatched from Next.js `after()` so mutations return without waiting for the provider.
+- **Branded plain templates:** six escaped HTML + plain-text templates in `src/lib/email/templates.ts`: booking received, booking confirmed, booking cancelled, payment recorded, enquiry received (to admin support email) and review approved. Payloads/selects intentionally exclude travellers and passport data.
+- **Event hooks (all via `after()`):** new client booking (`createBooking`), admin-created booking and status changes (`createAdminBooking`, `updateBookingStatus`), client cancellation (`cancelBooking`), payment recorded (`recordPayment`), new enquiry (`createEnquiry`, to support email), and review approval (`setReviewStatus`).
+- **Admin controls in `/admin/content`:** new “Email templates” tab with per-template toggles stored in `site_settings.email_templates` (`updateEmailTemplates`, audited); new “Email outbox” tab showing recent rows, provider-configuration status, last errors and a **Resend** button on FAILED rows (`resendOutboxEmail`, audited, dispatched via `after()`).
+- **Env:** optional server-only `RESEND_API_KEY` and `EMAIL_FROM` added to env validation and `.env.example`; not required for the site to boot.
+
+### Files added
+
+- `src/lib/email/templates.ts`, `src/types/email.ts`
+- `src/server/services/email-outbox.ts`, `src/server/actions/email.ts`
+- `src/components/admin/content/EmailForms.tsx`
+- `supabase/migrations/20261220000002_email_outbox.sql`
+- Tests: `src/lib/email/__tests__/templates.test.ts`, `src/server/services/__tests__/email-outbox.integration.test.ts`
+
+### SQL to run
+
+- `supabase/migrations/20261220000002_email_outbox.sql` (already applied to the local database during verification).
+
+### Environment variables
+
+- `RESEND_API_KEY` (server only) and `EMAIL_FROM` (e.g. `Global Connect <bookings@yourdomain.com>`). Sends attempted without them are recorded as FAILED with a clear error and can be resent after configuration.
+
+### Verification
+
+- `npm run lint`, `npx tsc --noEmit`, `node scripts/check-guards.mjs` (**56/56** actions guarded), `npm test`: **90 passed**; `npx next build` passes.
+- Local-DB integration suite **2/2 passed**: a queued booking email with provider env missing is stored as FAILED with `attempts = 1` and a `RESEND_API_KEY` error; `resendFailedOutboxRow` resets it to PENDING with cleared error; invalid recipients are skipped. Temp rows cleaned up.
+- Unit tests cover all six templates, HTML escaping and absence of passport data.
+- Not verified live: actual Resend delivery (no API key/sender configured in this environment) and authenticated browser interaction with the admin template toggles/outbox tab. Provider failure, retry state and admin resend queueing are verified against the local DB; build passes with the raw-SQL outbox while an existing dev server holds the Prisma schema engine (run `prisma generate`/`npm run build` once no dev server is running to refresh the local generated client).
+
+### Not done / notes
+
+- Automatic background retries (cron) are not included; failed rows are retried manually from the admin outbox tab.
+- Refunds do not send an email (template list specifies payment recorded only).
