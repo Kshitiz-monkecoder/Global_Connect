@@ -1,146 +1,271 @@
 import type { Metadata } from "next";
-import DonutChart from "@/components/admin/charts/DonutChart";
-import MultiLineChart from "@/components/admin/charts/MultiLineChart";
-import ExportButton from "@/components/admin/ExportButton";
-import StatCard from "@/components/admin/StatCard";
-import UsersView from "@/components/admin/UsersView";
+import Link from "next/link";
+import FilterBar from "@/components/admin/kit/FilterBar";
+import PageHeader from "@/components/admin/kit/PageHeader";
+import StatusChip from "@/components/admin/kit/StatusChip";
+import UserAvatar from "@/components/auth/UserAvatar";
+import AdminUsersTable from "@/components/admin/users/AdminUsersTable";
+import UserActions from "@/components/admin/users/UserActions";
+import { requireAdmin } from "@/lib/auth/guards";
 import {
-  adminUsers,
-  userRoleSlices,
-  userSeries,
-  userStats,
-} from "@/data/admin";
+  ADMIN_PAGE_SIZE,
+  firstQueryParam,
+  parseUsersListParams,
+} from "@/lib/admin/management";
+import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
 import { getIcon } from "@/lib/icons";
+import {
+  getAdminUserDetail,
+  getAdminUsers,
+  getAdminUserStats,
+} from "@/server/queries/admin-m15";
 
 export const metadata: Metadata = {
   title: "Users | Global Connect Admin",
   robots: { index: false, follow: false },
 };
 
-const Plus = getIcon("Plus");
-const TrendingUp = getIcon("TrendingUp");
+const X = getIcon("X");
+const sectionClass = "rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6";
 
-export default function AdminUsersPage() {
-  const roleTotal = userRoleSlices.reduce((sum, slice) => sum + slice.value, 0);
+export default async function AdminUsersPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const currentAdmin = await requireAdmin();
+  const raw = await searchParams;
+  const params = parseUsersListParams(raw);
+  const selectedId = firstQueryParam(raw.user) ?? null;
+
+  const [stats, list, detail] = await Promise.all([
+    getAdminUserStats(),
+    getAdminUsers(params),
+    selectedId ? getAdminUserDetail(selectedId) : Promise.resolve(null),
+  ]);
+
+  const closeParams = new URLSearchParams();
+  for (const key of ["q", "role", "status", "page"] as const) {
+    if (params[key]) closeParams.set(key, String(params[key]));
+  }
+  const closeHref = closeParams.toString()
+    ? `/admin/users?${closeParams.toString()}`
+    : "/admin/users";
+
+  const cardLabel =
+    "text-xs font-semibold uppercase tracking-wider text-slate-500";
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-sans text-2xl font-bold text-slate-900">Users</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Manage your platform users, roles and permissions.
-          </p>
-        </div>
+      <PageHeader
+        title="Users"
+        subtitle="Manage client and admin accounts, roles and access."
+      />
 
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            disabled
-            title="Coming soon"
-            className="flex items-center gap-2 rounded-xl bg-brand-dark px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark-2 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <Plus size={16} />
-            Add New User
-          </button>
-          <ExportButton
-            filename="users.csv"
-            header={["User ID", "Name", "Email", "Role", "Status", "Joined On"]}
-            rows={adminUsers.map((user) => [
-              user.id,
-              user.name,
-              user.email,
-              user.role,
-              user.status,
-              user.joinedOn,
-            ])}
-          />
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        {userStats.map((stat) => (
-          <StatCard key={stat.id} stat={stat} />
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {[
+          { label: "Total users", value: stats.total },
+          { label: "Clients", value: stats.clients },
+          { label: "Admins", value: stats.admins },
+          { label: "Disabled", value: stats.disabled },
+        ].map((card) => (
+          <div key={card.label} className={sectionClass}>
+            <p className={cardLabel}>{card.label}</p>
+            <p className="mt-2 font-sans text-2xl font-bold text-slate-900">
+              {card.value}
+            </p>
+          </div>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
-        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 xl:col-span-2">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-sans text-base font-bold text-slate-900">
-              User Growth Overview
-            </h2>
-            <div className="flex items-center gap-4">
-              {userSeries.series.map((line) => (
-                <span
-                  key={line.label}
-                  className="flex items-center gap-1.5 text-xs text-slate-500"
+      <FilterBar
+        filters={[
+          {
+            key: "q",
+            label: "Search users",
+            type: "search",
+            placeholder: "Name, email or phone…",
+          },
+          {
+            key: "role",
+            label: "Role",
+            type: "select",
+            allLabel: "All roles",
+            options: [
+              { value: "user", label: "Client" },
+              { value: "admin", label: "Admin" },
+            ],
+          },
+          {
+            key: "status",
+            label: "Status",
+            type: "select",
+            allLabel: "All statuses",
+            options: [
+              { value: "active", label: "Active" },
+              { value: "disabled", label: "Disabled" },
+            ],
+          },
+        ]}
+      />
+
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="min-w-0">
+          <AdminUsersTable
+            rows={list.rows}
+            total={list.total}
+            page={list.page}
+            pageSize={ADMIN_PAGE_SIZE}
+            totalPages={list.totalPages}
+          />
+        </div>
+
+        {detail && (
+          <aside className="min-w-0">
+            <div className={sectionClass}>
+              <div className="flex items-start justify-between gap-2">
+                <h2 className="font-sans text-base font-bold text-slate-900">
+                  User details
+                </h2>
+                <Link
+                  href={closeHref}
+                  aria-label="Close details"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                 >
-                  <span
-                    className="h-2 w-2 rounded-full"
-                    style={{ background: line.color }}
-                  />
-                  {line.label}
-                </span>
-              ))}
-              <button
-                type="button"
-                disabled
-                className="hidden cursor-not-allowed rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-400 sm:block"
-              >
-                This Week
-              </button>
+                  <X size={16} />
+                </Link>
+              </div>
+              <div className="mt-4 flex items-center gap-3">
+                <UserAvatar
+                  name={detail.fullName}
+                  email={detail.email}
+                  src={detail.avatarUrl}
+                  size={44}
+                />
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-slate-900">
+                    {detail.fullName || "Unnamed user"}
+                  </p>
+                  <p className="truncate text-xs text-slate-500">
+                    {detail.email}
+                  </p>
+                  {detail.phone && (
+                    <p className="text-xs text-slate-500">{detail.phone}</p>
+                  )}
+                </div>
+              </div>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <StatusChip
+                  status={detail.role}
+                  label={detail.role === "admin" ? "Admin" : "Client"}
+                />
+                <StatusChip
+                  status={detail.isActive ? "active" : "inactive"}
+                  label={detail.isActive ? "Active" : "Disabled"}
+                  tone={detail.isActive ? "success" : "danger"}
+                />
+              </div>
+              <dl className="mt-4 grid grid-cols-2 gap-3 text-xs">
+                <div>
+                  <dt className="text-slate-500">Joined</dt>
+                  <dd className="font-medium text-slate-800">
+                    {formatDateTime(detail.createdAt)}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-slate-500">Last sign-in</dt>
+                  <dd className="font-medium text-slate-800">
+                    {detail.lastSignInAt
+                      ? formatDateTime(detail.lastSignInAt)
+                      : "Never"}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-slate-500">Bookings</dt>
+                  <dd className="font-medium text-slate-800">
+                    {detail.bookingsCount}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-slate-500">Spend</dt>
+                  <dd className="font-medium text-slate-800">
+                    {formatMoney(detail.spend.INR, "INR")} /{" "}
+                    {formatMoney(detail.spend.JPY, "JPY")}
+                  </dd>
+                </div>
+              </dl>
+
+              <div className="mt-4 border-t border-slate-100 pt-4">
+                <UserActions
+                  userId={detail.id}
+                  name={detail.fullName || detail.email}
+                  role={detail.role}
+                  isActive={detail.isActive}
+                  isSelf={detail.id === currentAdmin.id}
+                />
+              </div>
+
+              <div className="mt-5">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  Bookings
+                </h3>
+                {detail.bookings.length === 0 ? (
+                  <p className="mt-2 text-xs text-slate-500">No bookings yet.</p>
+                ) : (
+                  <ul className="mt-2 flex flex-col divide-y divide-slate-100">
+                    {detail.bookings.map((booking) => (
+                      <li key={booking.id} className="py-2 text-xs">
+                        <Link
+                          href={`/admin/bookings/${booking.id}`}
+                          className="font-semibold text-slate-900 hover:underline"
+                        >
+                          {booking.ref}
+                        </Link>
+                        <p className="text-slate-500">
+                          {booking.tripTitle} · {formatDate(booking.departureDate)}
+                        </p>
+                        <p className="text-slate-500">
+                          {booking.status} · {booking.paymentStatus} ·{" "}
+                          {formatMoney(booking.totalAmount, booking.currency)}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <div className="mt-4">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  Enquiries
+                </h3>
+                {detail.enquiries.length === 0 ? (
+                  <p className="mt-2 text-xs text-slate-500">No enquiries yet.</p>
+                ) : (
+                  <ul className="mt-2 flex flex-col divide-y divide-slate-100">
+                    {detail.enquiries.map((enquiry) => (
+                      <li key={enquiry.id} className="py-2 text-xs">
+                        <Link
+                          href={`/admin/enquiries?enquiry=${enquiry.id}`}
+                          className="font-semibold text-slate-900 hover:underline"
+                        >
+                          {enquiry.ref ?? "Enquiry"}
+                        </Link>
+                        <p className="text-slate-500">
+                          {enquiry.source} · {enquiry.status} ·{" "}
+                          {formatDate(enquiry.createdAt)}
+                        </p>
+                        <p className="line-clamp-2 text-slate-500">
+                          {enquiry.message}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
             </div>
-          </div>
-
-          <div className="mt-4">
-            <MultiLineChart
-              labels={userSeries.labels}
-              series={userSeries.series}
-              max={10000}
-            />
-          </div>
-
-          <p className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
-            <TrendingUp size={14} />
-            12.5% new users this week
-          </p>
-        </div>
-
-        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-          <h2 className="font-sans text-base font-bold text-slate-900">
-            Users by Role
-          </h2>
-          <div className="mt-4 flex flex-col items-center gap-5">
-            <DonutChart
-              slices={userRoleSlices}
-              centerValue={roleTotal.toLocaleString("en-IN")}
-              centerLabel="Total"
-            />
-            <ul className="flex w-full flex-col gap-2.5">
-              {userRoleSlices.map((slice) => (
-                <li key={slice.label} className="flex items-center gap-2 text-sm">
-                  <span
-                    className="h-2.5 w-2.5 shrink-0 rounded-full"
-                    style={{ background: slice.color }}
-                  />
-                  <span className="min-w-0 flex-1 truncate text-slate-600">
-                    {slice.label}
-                  </span>
-                  <span className="shrink-0 font-semibold text-slate-900">
-                    {slice.value.toLocaleString("en-IN")}
-                  </span>
-                  <span className="w-11 shrink-0 text-right text-xs text-slate-400">
-                    {((slice.value / roleTotal) * 100).toFixed(1)}%
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+          </aside>
+        )}
       </div>
-
-      <UsersView />
     </div>
   );
 }

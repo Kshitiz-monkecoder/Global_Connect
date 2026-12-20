@@ -148,6 +148,18 @@ export const messages = {
     clientNotFound: () => "No client account found for this email",
     clientExists: () => "A client account with this email already exists",
     clientCreateFailure: () => "Couldn't create the client account",
+    userLoading: () => "Saving user\u2026",
+    userRoleChanged: (name: string, role: string) =>
+      `${name} is now ${role}`,
+    userDisabled: (name: string) => `${name} is now disabled`,
+    userEnabled: (name: string) => `${name} is now active`,
+    enquiryLoading: () => "Updating enquiry\u2026",
+    enquiryUpdated: () => "Enquiry updated",
+    enquiryReply: () => "Reply by email",
+    reviewLoading: () => "Updating review\u2026",
+    reviewApproved: () => "Review approved",
+    reviewHidden: () => "Review hidden",
+    reviewRestored: () => "Review restored to pending",
   },
   upload: {
     loading: () => "Uploading image\u2026",

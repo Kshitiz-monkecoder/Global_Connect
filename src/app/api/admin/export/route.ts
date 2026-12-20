@@ -250,6 +250,32 @@ export async function GET(request: NextRequest): Promise<Response> {
     );
   }
 
+  if (dataset === "newsletter") {
+    const q = params.get("q")?.trim();
+    const where: Prisma.NewsletterSubscriberWhereInput = q
+      ? { email: { contains: q, mode: "insensitive" } }
+      : {};
+    async function* subscriberRows() {
+      let cursor: string | undefined;
+      for (;;) {
+        const batch = await getPrisma().newsletterSubscriber.findMany({
+          where,
+          orderBy: { createdAt: "desc" },
+          take: 500,
+          ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+          select: { id: true, email: true, createdAt: true },
+        });
+        if (batch.length === 0) break;
+        for (const row of batch) {
+          yield [row.email, formatDate(row.createdAt)];
+        }
+        if (batch.length < 500) break;
+        cursor = batch[batch.length - 1].id;
+      }
+    }
+    return createCsvStream(["Email", "Subscribed"], subscriberRows(), "newsletter.csv");
+  }
+
   if (dataset === "trips") {
     const q = params.get("q")?.trim();
     const status = params.get("status");

@@ -624,3 +624,42 @@ None — no schema changes in M13 (uses existing bookings, travellers, payments,
 - Authenticated browser clicks (filters, dialogs, status/notes/move forms, new booking form) were not driven; server paths are integration-tested and all actions call `assertAdmin`.
 - Payment recording/refund pages are M14; M13 links to `/admin/payments?booking=<ref>` and prompts after cancellation.
 - Realtime updates remain M18.
+
+## M14 — Admin Payments
+
+**Status:** done
+
+### What changed
+
+- **Ledger domain** `src/server/domain/payments.ts`: `computeNetPaid` (Σ PAYMENT − Σ REFUND), `derivePaymentStatus` (`UNPAID`/`PARTIAL`/`PAID`/`REFUNDED`), `balanceDue`, `excessOverBalance`; payment status recomputed inside the same transaction as every payment/refund with a `SELECT … FOR UPDATE` lock on the booking row.
+- **Record payment:** `RecordPaymentDialog` (from `/admin/payments` or `?booking=<ref>` prefilled): booking search by ref, fixed booking currency (server rejects mismatched currency), amount defaulting to balance due, method, reference, date/time (future rejected), note, amber excess warning `This is {amount} more than the balance due.` (does not block). Service transaction creates the Payment row in the booking currency, derives status, updates booking, audits `payment.record`.
+- **Refunds:** `RecordRefundDialog` on booking detail (offered automatically after cancellation via `?refund=1`) and when net paid > 0: amount ≤ net paid, reason list + free-text Other, method, reference; creates opposite ledger entry, derives status, audits `payment.refund`. Payments are immutable — no edit/delete, no paymentStatus editing.
+- **Payments page `/admin/payments`** now DB-backed: stat cards per currency (collected this month, refunds, outstanding on confirmed bookings, unpaid confirmed count), monthly collected-vs-refunded chart with ₹/¥ toggle, method-split donut, recent refunds, `FilterBar` (q, method, kind, paid date range), paginated table, and server CSV export (`/api/admin/export?dataset=payments`). Charts use SQL aggregates and never mix currencies.
+- **Receipt** `/admin/payments/[id]/receipt` printable page with company details from `SiteSetting 'contact'`, booking/customer/trip/departure, payment details and booking summary.
+- **Client view `/bookings/[ref]`:** shows `Paid {amount} · Balance {amount}` in booking currency, read-only payment history, and `How to pay` text from `SiteSetting 'payment_instructions'` (separate INR / JPY texts; accepts `INR/JPY` or `inr/jpy` keys).
+- **Cleanup:** removed old demo payments page components/data (`PaymentsView`, `PaymentSummaryCard`, `RecentRefundsCard`, `TopRefundReasonsCard`, `PaymentMethodBadge`, `PaymentStatusBadge`) and their admin demo data/types.
+
+### Files added
+
+- `src/server/domain/payments.ts`, `src/lib/admin/payments.ts`, `src/lib/payments/instructions.ts`
+- `src/types/admin-payments.ts`
+- `src/server/queries/admin-payments.ts`, `src/server/services/payments.ts`, `src/server/actions/payments.ts`
+- `src/components/admin/payments/RecordPaymentDialog.tsx`, `RecordRefundDialog.tsx`, `AdminPaymentsTable.tsx`, `ReceiptPrintButton.tsx`
+- `src/app/admin/payments/page.tsx`, `src/app/admin/payments/[id]/receipt/page.tsx`
+- tests: `src/server/domain/__tests__/payments.test.ts`, `payments.service.integration.test.ts`, `src/lib/admin/__tests__/payments.test.ts`
+
+### SQL to run
+
+None — no schema changes in M14. `payment_instructions` is an optional `SiteSetting` key (editable in M17); the client “How to pay” block appears once set.
+
+### Verification
+
+- `npm run lint`, `npx tsc --noEmit`, `npm run build` pass (routes `/admin/payments`, `/admin/payments/[id]/receipt` build). `npm test`: **74 passed**.
+- Local-DB integration suite **4/4 passed**: INR ₹10,000 of ₹30,000 → PARTIAL, +₹20,000 → PAID, refund ₹30,000 → REFUNDED (audit rows, client view payments + REFUNDED, receipt, lookup); JPY ¥50,000 of ¥150,000 → PARTIAL, +¥100,000 → PAID, refund ¥150,000 → REFUNDED, over-refund rejected, INR payment on JPY booking rejected, future date rejected; two concurrent ₹15,000 payments on a ₹30,000 booking both succeed and final status is PAID with net ₹30,000 (row-lock serialization); list filters and per-currency stats. DB cleaned up (8 trips / 0 bookings / 48 departures / 2 profiles / 0 payments).
+- Production-server live check **5/5 passed**: logged-out `/admin/payments`, filtered chartCurrency URL, receipt route and booking `?refund=1` redirect to login; anonymous payments CSV export returns 401.
+
+### Not done / notes
+
+- Authenticated browser interactions (dialogs, charts, receipt print, client payment history/How to pay) were not driven; server paths are integration-tested and all actions call `assertAdmin`.
+- `SiteSetting payment_instructions` is not seeded (avoids fabricated bank details); M17 adds the editor.
+- Realtime updates remain M18.

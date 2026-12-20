@@ -1,147 +1,148 @@
 import type { Metadata } from "next";
-import DonutChart from "@/components/admin/charts/DonutChart";
-import MultiLineChart from "@/components/admin/charts/MultiLineChart";
-import RecentEnquiriesTable from "@/components/admin/RecentEnquiriesTable";
-import RecentReviewsTable from "@/components/admin/RecentReviewsTable";
-import StatCard from "@/components/admin/StatCard";
-import TopEnquiredPackagesTable from "@/components/admin/TopEnquiredPackagesTable";
-import TopRatedPackagesTable from "@/components/admin/TopRatedPackagesTable";
+import Link from "next/link";
+import FilterBar from "@/components/admin/kit/FilterBar";
+import PageHeader from "@/components/admin/kit/PageHeader";
+import AdminReviewsTable from "@/components/admin/reviews/AdminReviewsTable";
+import { requireAdmin } from "@/lib/auth/guards";
+import { ADMIN_PAGE_SIZE, parseReviewsListParams } from "@/lib/admin/management";
 import {
-  enquiryTypeSlices,
-  reviewSeries,
-  reviewStats,
-} from "@/data/admin";
-import { getIcon } from "@/lib/icons";
+  getAdminReviews,
+  getAdminReviewStats,
+  getAdminTripRatingTables,
+} from "@/server/queries/admin-m15";
+import type { AdminTripRatingRow } from "@/types/admin-m15";
 
 export const metadata: Metadata = {
-  title: "Reviews & Enquiries | Global Connect Admin",
+  title: "Reviews | Global Connect Admin",
   robots: { index: false, follow: false },
 };
 
-const TrendingUp = getIcon("TrendingUp");
+const sectionClass = "rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6";
 
-export default function AdminReviewsPage() {
-  const enquiryTotal = enquiryTypeSlices.reduce(
-    (sum, slice) => sum + slice.value,
-    0
+function TripRatingTable({
+  title,
+  rows,
+}: {
+  title: string;
+  rows: AdminTripRatingRow[];
+}) {
+  return (
+    <section className={sectionClass}>
+      <h2 className="font-sans text-base font-bold text-slate-900">{title}</h2>
+      {rows.length === 0 ? (
+        <p className="mt-3 text-sm text-slate-500">
+          No approved reviews yet.
+        </p>
+      ) : (
+        <ol className="mt-3 flex flex-col divide-y divide-slate-100">
+          {rows.map((trip, index) => (
+            <li
+              key={trip.id}
+              className="flex items-center justify-between gap-3 py-2.5 text-sm"
+            >
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="w-5 shrink-0 text-xs font-semibold text-slate-400">
+                  {index + 1}
+                </span>
+                <Link
+                  href={`/admin/trips/${trip.id}`}
+                  className="min-w-0 truncate font-medium text-slate-800 hover:text-brand-dark hover:underline"
+                >
+                  {trip.title}
+                </Link>
+              </div>
+              <div className="shrink-0 text-right text-xs text-slate-500">
+                <p className="font-semibold text-slate-800">
+                  {trip.ratingAvg.toFixed(1)} / 5
+                </p>
+                <p>{trip.reviewCount} reviews</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
   );
+}
+
+export default async function AdminReviewsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  await requireAdmin();
+  const params = parseReviewsListParams(await searchParams);
+
+  const [stats, list, tables] = await Promise.all([
+    getAdminReviewStats(),
+    getAdminReviews(params),
+    getAdminTripRatingTables(),
+  ]);
+
+  const statCards = [
+    { label: "Total reviews", value: String(stats.total) },
+    { label: "Pending", value: String(stats.pending) },
+    { label: "Approved", value: String(stats.approved) },
+    { label: "Hidden", value: String(stats.hidden) },
+    {
+      label: "Average approved rating",
+      value: stats.averageRating > 0 ? stats.averageRating.toFixed(1) : "—",
+    },
+  ];
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-sans text-2xl font-bold text-slate-900">
-            Reviews &amp; Enquiries
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Track customer feedback and manage all enquiries in one place.
-          </p>
-        </div>
+      <PageHeader
+        title="Reviews"
+        subtitle="Moderate trip reviews; approving or hiding updates the trip rating."
+      />
 
-        <button
-          type="button"
-          disabled
-          title="Coming soon"
-          className="cursor-not-allowed rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 opacity-70"
-        >
-          View All
-        </button>
-      </div>
-
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        {reviewStats.map((stat) => (
-          <StatCard key={stat.id} stat={stat} />
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+        {statCards.map((card) => (
+          <div key={card.label} className={sectionClass}>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              {card.label}
+            </p>
+            <p className="mt-2 font-sans text-2xl font-bold text-slate-900">
+              {card.value}
+            </p>
+          </div>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
-        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 xl:col-span-2">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-sans text-base font-bold text-slate-900">
-              Reviews Overview
-            </h2>
-            <div className="flex items-center gap-4">
-              {reviewSeries.series.map((line) => (
-                <span
-                  key={line.label}
-                  className="flex items-center gap-1.5 text-xs text-slate-500"
-                >
-                  <span
-                    className="h-2 w-2 rounded-full"
-                    style={{ background: line.color }}
-                  />
-                  {line.label}
-                </span>
-              ))}
-              <button
-                type="button"
-                disabled
-                className="hidden cursor-not-allowed rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-400 sm:block"
-              >
-                This Week
-              </button>
-            </div>
-          </div>
+      <FilterBar
+        filters={[
+          {
+            key: "q",
+            label: "Search reviews",
+            type: "search",
+            placeholder: "Customer, trip or review text…",
+          },
+          {
+            key: "status",
+            label: "Status",
+            type: "select",
+            allLabel: "All statuses",
+            options: [
+              { value: "PENDING", label: "Pending" },
+              { value: "APPROVED", label: "Approved" },
+              { value: "HIDDEN", label: "Hidden" },
+            ],
+          },
+        ]}
+      />
 
-          <div className="mt-4">
-            <MultiLineChart
-              labels={reviewSeries.labels}
-              series={reviewSeries.series}
-              max={250}
-            />
-          </div>
+      <AdminReviewsTable
+        rows={list.rows}
+        total={list.total}
+        page={list.page}
+        pageSize={ADMIN_PAGE_SIZE}
+        totalPages={list.totalPages}
+      />
 
-          <p className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
-            <TrendingUp size={14} />
-            22.4% more positive reviews this week
-          </p>
-        </div>
-
-        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-          <h2 className="font-sans text-base font-bold text-slate-900">
-            Enquiries Overview
-          </h2>
-          <div className="mt-4 flex flex-col items-center gap-5">
-            <DonutChart
-              slices={enquiryTypeSlices}
-              centerValue={enquiryTotal.toLocaleString("en-IN")}
-              centerLabel="Total"
-            />
-            <ul className="flex w-full flex-col gap-2.5">
-              {enquiryTypeSlices.map((slice) => (
-                <li key={slice.label} className="flex items-center gap-2 text-sm">
-                  <span
-                    className="h-2.5 w-2.5 shrink-0 rounded-full"
-                    style={{ background: slice.color }}
-                  />
-                  <span className="min-w-0 flex-1 truncate text-slate-600">
-                    {slice.label}
-                  </span>
-                  <span className="shrink-0 font-semibold text-slate-900">
-                    {slice.value}
-                  </span>
-                  <span className="w-11 shrink-0 text-right text-xs text-slate-400">
-                    {((slice.value / enquiryTotal) * 100).toFixed(1)}%
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
-        <div className="min-w-0 xl:col-span-2">
-          <RecentReviewsTable />
-        </div>
-        <div className="min-w-0">
-          <RecentEnquiriesTable />
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-        <TopRatedPackagesTable />
-        <TopEnquiredPackagesTable />
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <TripRatingTable title="Top rated trips" rows={tables.topRated} />
+        <TripRatingTable title="Most reviewed trips" rows={tables.mostReviewed} />
       </div>
     </div>
   );
