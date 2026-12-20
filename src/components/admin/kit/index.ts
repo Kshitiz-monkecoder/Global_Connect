@@ -13,6 +13,7 @@ export { default as Repeater } from "./Repeater";
 export { default as FormShell } from "./FormShell";
 export { default as ImageUploader } from "./ImageUploader";
 export { default as GalleryUploader } from "./GalleryUploader";
+export { default as PdfUploader } from "./PdfUploader";
 
 export type { PageHeaderProps } from "./PageHeader";
 export type { FilterBarProps, FilterDefinition, FilterOption } from "./FilterBar";
@@ -33,3 +34,4 @@ export type { RepeaterProps, RepeaterItemHelpers } from "./Repeater";
 export type { FormShellProps } from "./FormShell";
 export type { ImageUploaderProps } from "./ImageUploader";
 export type { GalleryUploaderProps } from "./GalleryUploader";
+export type { PdfUploaderProps } from "./PdfUploader";

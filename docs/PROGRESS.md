@@ -501,3 +501,49 @@ None — no schema changes in M10.
 
 - "Add destination" / "Delete" are intentionally absent (the `addCountries` flag is off).
 - Did not add a realtime refresh yet (M18).
+
+## M11 — Admin Trips (full CRUD)
+
+**Status:** done
+
+### What changed
+
+- **List `/admin/trips`:** DB stat cards (total, published, drafts, no open departures), URL-driven `FilterBar` (q on title/route/slug, country, status), sortable `DataTable` (thumbnail, title/slug, country, status chip, INR + JPY prices, next departure + seats left, bookings count, featured star, updated date), mobile cards, pagination, row actions menu and bulk selection bar (Publish / Unpublish / Archive with confirmation). Header has **Add new trip** and server **Export CSV** (`/api/admin/export?dataset=trips` with the active filters).
+- **Editor `/admin/trips/new` and `/admin/trips/[id]`** (`TripEditor` + `FormShell` + sticky section anchors), using the M9 kit:
+  - **Basics:** title, auto-slug while untouched, editable slug with on-blur `checkSlug` ("Slug available" / "Slug is already used"), country, route tag input joined with `•`, 160-char summary counter, about, badge, featured toggle, themes (fixed suggestions + custom), best-month chips.
+  - **Pricing & duration:** nights (days auto = nights + 1, editable), INR and JPY price blocks side by side with adult/child/original, child auto-filled at 75% until edited, live `% OFF` preview and original-below-sale error, FX auto-fill buttons both ways (rounded ¥ to 100 / ₹ to 10 using `SiteSetting fx`), optional offer end date/time.
+  - **Media:** hero `ImageUploader`, reorderable `GalleryUploader` (max 12), `PdfUploader` brochure (PDF magic-byte check, ≤ 10 MB, new `uploadBrochure` action).
+  - **Highlights:** `{icon,label}` repeater with fixed icon allow-list + preview.
+  - **Itinerary:** `{day,title,description,overnight,image}` repeater with add/remove/reorder and **Create {days} day cards from duration**.
+  - **Inclusions / exclusions:** `TagInput` with suggestions. **FAQs:** repeater.
+  - **Departures:** placeholder **Save the trip first** for M12.
+  - **Publishing panel:** status chip, live publish-rule checklist (blockers + no-departures warning), Preview (new tab, `?preview=1`), Publish / Unpublish / Restore to drafts / Archive / Duplicate / Delete with confirms; Save disabled-state uses full form dirty comparison (including image removal/toggles).
+- **Server layer:** `lib/admin/trips.ts` zod schemas + helpers (`slugify`, `convertPriceBlock`, list params), `lib/trips/publishRules.ts` (rules + lifecycle transitions), `server/queries/admin-trips.ts` (stats, list, edit data, country options, FX), `server/services/trips.ts` (transactional mutations with audit + stale-update rejection + slug uniqueness), `server/actions/trips.ts` (`createTrip`, `updateTrip`, `publishTrip`, `unpublishTrip`, `archiveTrip`, `duplicateTrip`, `deleteTrip` with bookings guard, `bulkSetStatus`, `checkSlug` — all `assertAdmin` + zod + audit + revalidate old/new slug, country, tours, trip pages and admin paths).
+- **Cleanup:** removed the old `/admin/packages` demo route, `FeaturedPackage`, `PackagesBrowser`, admin `PackageCard`, and the `adminPackages`/`packageStats`/`packageCategories`/`featuredPackage` demo data + now-unused admin package types.
+
+### Files added
+
+- `src/types/admin-trips.ts`
+- `src/lib/admin/trips.ts`, `src/lib/trips/publishRules.ts`
+- `src/server/queries/admin-trips.ts`, `src/server/services/trips.ts`, `src/server/actions/trips.ts`
+- `src/components/admin/trips/TripEditor.tsx`, `src/components/admin/trips/TripsTable.tsx`
+- `src/components/admin/kit/PdfUploader.tsx`
+- `src/app/admin/trips/page.tsx`, `src/app/admin/trips/new/page.tsx`, `src/app/admin/trips/[id]/page.tsx`
+- `src/lib/admin/__tests__/trips.test.ts`, `src/lib/trips/__tests__/publishRules.test.ts`
+- `src/server/domain/__tests__/trips.service.integration.test.ts`
+
+### SQL to run
+
+None — no schema changes in M11. Existing M3 schema already has `trips`, `trip_prices`, `departures`, `bookings`, `audit_logs`.
+
+### Verification
+
+- `npm run lint`, `npx tsc --noEmit`, `npm run build` pass (routes `/admin/trips`, `/admin/trips/new`, `/admin/trips/[id]` built; old `/admin/packages` gone). `npm test`: **48 passed** (new publish-rule/schema/PDF tests).
+- Local-DB integration suite **7/7 passed**: list/stats/detail queries; create DRAFT with both prices + audit + slug check; stale `updatedAt` rejected then fresh update including slug rename (old slug gone); publish rules block incomplete trips and lifecycle DRAFT→PUBLISHED→DRAFT→ARCHIVED→DRAFT enforced; duplicate as `<slug>-copy` DRAFT with no departures; bulk publish/unpublish/archive with archived-publish rejection; delete blocked when a booking exists and succeeds otherwise. Cleanup restored DB to 8 seeded trips / 0 bookings / 48 departures / 0 test trips.
+- Production-server live check **12/12 passed** on a temporary Japan trip + departure: appears on `/destinations/japan` with price/image; trip page renders price; price edit updates public page; slug rename makes old slug 404 and new slug 200; unpublished/archived trips disappear publicly and 404; logged-out admin trip routes redirect to `/login?next=…`; anonymous export 401; temp trip cleaned up.
+
+### Not done / notes
+
+- Authenticated admin browser interactions (form typing, publish button disabled state, confirm dialogs, unsaved-changes `beforeunload`, image/PDF upload UI) were not driven in a real browser session; server rules/services are integration-tested and all actions call `assertAdmin`.
+- Built as one cohesive M11 commit rather than the suggested three commits.
+- Departures tab is intentionally the M12 placeholder; realtime update is M18.

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildBrochurePath,
   buildObjectPath,
   detectImageType,
+  isPdfBytes,
   sanitizeFolder,
   storagePathFromPublicUrl,
 } from "../image";
@@ -39,6 +41,19 @@ describe("detectImageType", () => {
 
   it("rejects truncated magic bytes", () => {
     expect(detectImageType(new Uint8Array([0xff, 0xd8]))).toBeNull();
+  });
+});
+
+describe("PDF validation", () => {
+  it("recognises the %PDF- signature", () => {
+    const pdf = new TextEncoder().encode("%PDF-1.7\n");
+    expect(isPdfBytes(pdf)).toBe(true);
+    expect(buildBrochurePath("abc")).toBe("brochures/abc.pdf");
+  });
+
+  it("rejects an executable renamed to .pdf", () => {
+    const exe = new Uint8Array([0x4d, 0x5a, 0x90, 0x00]);
+    expect(isPdfBytes(exe)).toBe(false);
   });
 });
 

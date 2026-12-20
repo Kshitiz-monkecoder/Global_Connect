@@ -4,10 +4,13 @@ import { z } from "zod";
 import { fail, ok, parseInput, type ActionResult } from "@/lib/action";
 import { assertAdmin } from "@/lib/auth/guards";
 import {
+  buildBrochurePath,
   buildObjectPath,
   detectImageType,
+  DOCUMENT_MAX_BYTES,
   IMAGE_BUCKET,
   IMAGE_MAX_BYTES,
+  isPdfBytes,
   storagePathFromPublicUrl,
 } from "@/lib/admin/image";
 import { messages } from "@/lib/messages";
@@ -65,6 +68,56 @@ export async function uploadImage(
     return ok({ url: data.publicUrl, path: objectPath });
   } catch {
     return fail(messages.upload.failure());
+  }
+}
+
+export async function uploadBrochure(
+  formData: FormData
+): Promise<ActionResult<{ url: string; path: string }>> {
+  const guard = await assertAdmin();
+  if (!guard.ok) return fail(guard.error, guard.fieldErrors);
+
+  const file = formData.get("file");
+  if (
+    !(file instanceof File) ||
+    file.size === 0 ||
+    file.size > DOCUMENT_MAX_BYTES
+  ) {
+    return fail(messages.upload.brochureFailure());
+  }
+
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (!isPdfBytes(bytes)) return fail(messages.upload.brochureFailure());
+
+  const objectPath = buildBrochurePath();
+
+  try {
+    const storage = createAdminClient().storage.from(IMAGE_BUCKET);
+    const { error } = await storage.upload(objectPath, bytes, {
+      contentType: "application/pdf",
+      cacheControl: "31536000",
+      upsert: false,
+    });
+    if (error) return fail(messages.upload.brochureFailure());
+
+    const { data } = storage.getPublicUrl(objectPath);
+
+    await writeAudit({
+      actorId: guard.data.id,
+      action: "media.upload",
+      entity: "media",
+      entityId: objectPath,
+      meta: {
+        url: data.publicUrl,
+        folder: "brochures",
+        size: bytes.byteLength,
+        mime: "application/pdf",
+      },
+    });
+
+    return ok({ url: data.publicUrl, path: objectPath });
+  } catch {
+    return fail(messages.upload.brochureFailure());
   }
 }
 

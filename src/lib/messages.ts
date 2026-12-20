@@ -124,6 +124,28 @@ export const messages = {
     loading: () => "Uploading image\u2026",
     success: () => "Image uploaded",
     failure: () => "Image must be JPG/PNG/WebP under 5 MB",
+    brochureLoading: () => "Uploading brochure\u2026",
+    brochureSuccess: () => "Brochure uploaded",
+    brochureFailure: () => "Brochure must be a PDF under 10 MB",
+  },
+  trips: {
+    loading: () => "Saving trip\u2026",
+    saved: () => "Trip saved",
+    created: () => "Trip created",
+    published: () => "Trip published \u2014 it's live on the site",
+    movedToDrafts: () => "Moved to drafts",
+    archived: () => "Trip archived",
+    deleted: () => "Trip deleted",
+    duplicated: () => "Trip duplicated as draft",
+    deleteBlocked: () =>
+      "This trip has bookings, so it can't be deleted. Archive it instead.",
+    publishBlocked: (labels: string) =>
+      `Can't publish yet: ${labels}`,
+    slugTaken: () => "Slug is already used",
+    slugAvailable: () => "Slug available",
+    stale: () => "This trip was changed by someone else. Reload to continue.",
+    archivedPublish: () => "Restore this trip to drafts before publishing it.",
+    notFound: () => "Trip not found",
   },
   destinations: {
     loading: () => "Saving destination\u2026",

@@ -14,6 +14,7 @@ const Ellipsis = getIcon("Ellipsis");
 export interface DataTableAction {
   label: string;
   href?: string;
+  external?: boolean;
   onClick?: () => void;
   tone?: "default" | "danger";
   disabled?: boolean;
@@ -103,6 +104,21 @@ function RowActionsMenu({
                   : "text-slate-700 hover:bg-slate-50"
             }`;
             if (action.href && !action.disabled) {
+              if (action.external) {
+                return (
+                  <a
+                    key={action.label}
+                    href={action.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    role="menuitem"
+                    onClick={() => setOpen(false)}
+                    className={classes}
+                  >
+                    {action.label}
+                  </a>
+                );
+              }
               return (
                 <Link
                   key={action.label}

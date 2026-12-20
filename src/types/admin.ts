@@ -53,43 +53,6 @@ export interface EnquiryStat {
   tone: StatTone;
 }
 
-export type PackageCategory =
-  | "International"
-  | "Domestic"
-  | "Honeymoon"
-  | "Adventure"
-  | "Group";
-
-export type PackageStatus = "Active" | "Inactive";
-
-/** A package card in the admin Packages grid. */
-export interface AdminPackage {
-  id: string;
-  title: string;
-  destination: string;
-  country: string;
-  duration: string;
-  inclusions: string;
-  price: string;
-  priceValue: number;
-  originalPrice: string;
-  status: PackageStatus;
-  rating: number;
-  reviews: number;
-  category: PackageCategory;
-  image: string;
-}
-
-export interface FeaturedPackage {
-  title: string;
-  location: string;
-  inclusions: string[];
-  price: string;
-  originalPrice: string;
-  discount: string;
-  image: string;
-}
-
 export type HotelType = "Luxury" | "Premium" | "Mid-range" | "Budget";
 export type HotelStatus = "Active" | "Pending" | "Inactive";
 
