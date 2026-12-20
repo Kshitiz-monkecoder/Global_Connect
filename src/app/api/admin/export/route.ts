@@ -2,16 +2,17 @@ import type { NextRequest } from "next/server";
 import { Prisma } from "@prisma/client";
 import { assertAdmin } from "@/lib/auth/guards";
 import { createCsvStream } from "@/lib/admin/csv";
+import {
+  buildAdminBookingWhere,
+  parseAdminBookingListParams,
+} from "@/lib/admin/bookings";
 import { formatDate, formatMoney } from "@/lib/format";
 import { messages } from "@/lib/messages";
 import { getPrisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
-const BOOKING_STATUSES = new Set(["PENDING", "CONFIRMED", "COMPLETED", "CANCELLED"]);
-const PAYMENT_STATUSES = new Set(["UNPAID", "PARTIAL", "PAID", "REFUNDED"]);
 const TRIP_STATUSES = new Set(["DRAFT", "PUBLISHED", "ARCHIVED"]);
-const CURRENCIES = new Set(["INR", "JPY"]);
 
 function unauthorizedResponse(error: string): Response {
   const unauthenticated =
@@ -138,30 +139,12 @@ export async function GET(request: NextRequest): Promise<Response> {
   const dataset = params.get("dataset");
 
   if (dataset === "bookings") {
-    const q = params.get("q")?.trim();
-    const status = params.get("status");
-    const paymentStatus = params.get("paymentStatus");
-    const currency = params.get("currency");
-
-    const where: Prisma.BookingWhereInput = {};
-    if (q) {
-      where.OR = [
-        { ref: { contains: q, mode: "insensitive" } },
-        { contactName: { contains: q, mode: "insensitive" } },
-        { contactEmail: { contains: q, mode: "insensitive" } },
-        { contactPhone: { contains: q, mode: "insensitive" } },
-      ];
-    }
-    if (status && BOOKING_STATUSES.has(status)) {
-      where.status = status as Prisma.BookingWhereInput["status"];
-    }
-    if (paymentStatus && PAYMENT_STATUSES.has(paymentStatus)) {
-      where.paymentStatus =
-        paymentStatus as Prisma.BookingWhereInput["paymentStatus"];
-    }
-    if (currency && CURRENCIES.has(currency)) {
-      where.currency = currency as Prisma.BookingWhereInput["currency"];
-    }
+    const raw: Record<string, string> = {};
+    params.forEach((value, key) => {
+      raw[key] = value;
+    });
+    const listParams = parseAdminBookingListParams(raw);
+    const where = buildAdminBookingWhere(listParams);
 
     return createCsvStream(
       [

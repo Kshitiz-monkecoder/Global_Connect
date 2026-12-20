@@ -27,22 +27,6 @@ export interface AdminBooking {
 
 export type PaymentStatus = "Paid" | "Pending" | "Failed";
 
-/** A full row in the admin Bookings table. */
-export interface BookingRow {
-  id: string;
-  customerName: string;
-  customerEmail: string;
-  packageTitle: string;
-  image: string;
-  destination: string;
-  travelDate: string;
-  nights: number;
-  amount: string;
-  status: BookingStatus;
-  payment: PaymentStatus;
-  type: string;
-}
-
 export interface EnquiryStat {
   id: string;
   label: string;

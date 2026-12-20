@@ -119,6 +119,20 @@ export const messages = {
     paymentSuccess: (amount: string) =>
       `Payment of ${amount} recorded`,
     paymentFailure: () => "Couldn't record payment",
+    bookingCreated: (ref: string) => `Booking ${ref} created`,
+    bookingCreating: () => "Creating booking\u2026",
+    bookingMoved: (ref: string, date: string) =>
+      `Booking ${ref} moved to ${date}`,
+    noteLoading: () => "Adding note\u2026",
+    noteSaved: () => "Note added",
+    noteRequired: () => "Add a note before saving",
+    clientLookupLoading: () => "Looking up client\u2026",
+    clientFound: (name: string) => `Client found: ${name}`,
+    clientCreating: () => "Creating client account\u2026",
+    clientCreated: (name: string) => `Client account created for ${name}`,
+    clientNotFound: () => "No client account found for this email",
+    clientExists: () => "A client account with this email already exists",
+    clientCreateFailure: () => "Couldn't create the client account",
   },
   upload: {
     loading: () => "Uploading image\u2026",

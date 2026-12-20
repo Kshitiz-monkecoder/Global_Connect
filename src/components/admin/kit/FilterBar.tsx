@@ -23,7 +23,7 @@ export interface FilterOption {
 export interface FilterDefinition {
   key: string;
   label: string;
-  type: "search" | "select";
+  type: "search" | "select" | "date";
   placeholder?: string;
   options?: FilterOption[];
   /** Select option shown for an empty value (default "All"). */
@@ -183,6 +183,26 @@ export default function FilterBar({
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm text-slate-700 placeholder:text-slate-400 focus:border-brand-gold focus:bg-white focus:outline-none"
               />
             </div>
+          );
+        }
+
+        if (filter.type === "date") {
+          return (
+            <label
+              key={filter.key}
+              className={`flex flex-col gap-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500 ${filter.className ?? ""}`}
+            >
+              {filter.label}
+              <input
+                type="date"
+                aria-label={filter.label}
+                value={searchParams.get(filter.key) ?? ""}
+                onChange={(event) =>
+                  applyParams({ [filter.key]: event.target.value })
+                }
+                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium normal-case tracking-normal text-slate-700 focus:border-brand-gold focus:outline-none"
+              />
+            </label>
           );
         }
 
