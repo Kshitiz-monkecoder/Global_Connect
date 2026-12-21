@@ -1,8 +1,14 @@
 import "server-only";
+import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { Prisma } from "@prisma/client";
 import { CURRENCIES, type Currency } from "@/config/currency";
 import { isDatabaseConfigured } from "@/lib/env";
 import { getPrisma } from "@/lib/prisma";
+import {
+  CATALOG_REVALIDATE_SECONDS,
+  CATALOG_TAG,
+} from "@/server/queries/cache-tags";
 import { formatDuration } from "@/lib/format";
 import {
   DURATION_BANDS,
@@ -29,6 +35,12 @@ import type { TripDetailRow } from "@/server/queries/_select";
 type TripCardRow = Prisma.TripGetPayload<{
   select: typeof tripCardSelect;
 }>;
+
+/** Shared options for cross-request cached public reads. */
+const catalogCacheOptions = {
+  tags: [CATALOG_TAG],
+  revalidate: CATALOG_REVALIDATE_SECONDS,
+};
 
 export interface GetTripsArgs {
   currency: Currency;
@@ -92,7 +104,7 @@ export function toTripCardView(
   };
 }
 
-export async function getActiveCountries(
+async function loadActiveCountries(
   currency: Currency
 ): Promise<CountryView[]> {
   if (!isDatabaseConfigured()) return [];
@@ -139,7 +151,7 @@ export async function getActiveCountries(
   });
 }
 
-export async function getCountryBySlug(
+async function loadCountryBySlug(
   slug: string
 ): Promise<CountryBase | null> {
   if (!isDatabaseConfigured()) return null;
@@ -152,7 +164,7 @@ export async function getCountryBySlug(
   return country ?? null;
 }
 
-export async function getFeaturedTrips(
+async function loadFeaturedTrips(
   limit: number,
   currency: Currency
 ): Promise<TripCardView[]> {
@@ -175,7 +187,7 @@ export async function getFeaturedTrips(
     .filter((trip): trip is TripCardView => trip !== null);
 }
 
-export async function getTopTrips(
+async function loadTopTrips(
   limit: number,
   currency: Currency
 ): Promise<Array<{ slug: string; title: string }>> {
@@ -198,6 +210,70 @@ export interface TripDetailResult {
   similarTrips: TripCardView[];
 }
 
+/**
+ * Trip detail is fetched by both `generateMetadata` and the page. React's
+ * `cache` memoizes by primitive args so they share one query per request, and
+ * `unstable_cache` keeps the result warm across requests (invalidated by trip,
+ * departure, review and booking mutations via the catalog tag).
+ */
+async function loadTripCoreBySlug(
+  slug: string,
+  includeUnpublished: boolean
+): Promise<TripDetailRow | null> {
+  if (!isDatabaseConfigured()) return null;
+
+  const trip = await getPrisma().trip.findUnique({
+    where: { slug },
+    select: tripDetailSelect,
+  });
+
+  if (!trip) return null;
+  if (
+    !includeUnpublished &&
+    (trip.status !== "PUBLISHED" || !trip.country.isActive)
+  ) {
+    return null;
+  }
+
+  return trip;
+}
+
+const getTripCoreBySlug = cache(
+  unstable_cache(
+    loadTripCoreBySlug,
+    ["catalog:trip-core"],
+    catalogCacheOptions
+  )
+);
+
+const getSimilarTrips = unstable_cache(
+  async (
+    tripId: string,
+    countrySlug: string,
+    currency: Currency
+  ): Promise<TripCardView[]> => {
+    if (!isDatabaseConfigured()) return [];
+
+    const rows = await getPrisma().trip.findMany({
+      where: {
+        status: "PUBLISHED",
+        country: { isActive: true, slug: countrySlug },
+        prices: { some: { currency } },
+        id: { not: tripId },
+      },
+      orderBy: [{ featured: "desc" }, { sortOrder: "asc" }, { title: "asc" }],
+      take: 3,
+      select: tripCardSelect,
+    });
+
+    return rows
+      .map((row) => toTripCardView(row, currency))
+      .filter((item): item is TripCardView => item !== null);
+  },
+  ["catalog:similar-trips"],
+  catalogCacheOptions
+);
+
 export async function getTripBySlug(
   slug: string,
   options: {
@@ -206,47 +282,22 @@ export async function getTripBySlug(
     includeSimilar?: boolean;
   } = {}
 ): Promise<TripDetailResult | null> {
-  if (!isDatabaseConfigured()) return null;
-
-  const prisma = getPrisma();
-  const currency = options.currency ?? "INR";
-
-  const trip = await prisma.trip.findUnique({
-    where: { slug },
-    select: tripDetailSelect,
-  });
-
+  const trip = await getTripCoreBySlug(slug, Boolean(options.includeUnpublished));
   if (!trip) return null;
-  if (
-    !options.includeUnpublished &&
-    (trip.status !== "PUBLISHED" || !trip.country.isActive)
-  ) {
-    return null;
-  }
 
   let similarTrips: TripCardView[] = [];
   if (options.includeSimilar !== false) {
-    const rows = await prisma.trip.findMany({
-      where: {
-        status: "PUBLISHED",
-        country: { isActive: true, slug: trip.country.slug },
-        prices: { some: { currency } },
-        id: { not: trip.id },
-      },
-      orderBy: [{ featured: "desc" }, { sortOrder: "asc" }, { title: "asc" }],
-      take: 3,
-      select: tripCardSelect,
-    });
-
-    similarTrips = rows
-      .map((row) => toTripCardView(row, currency))
-      .filter((item): item is TripCardView => item !== null);
+    similarTrips = await getSimilarTrips(
+      trip.id,
+      trip.country.slug,
+      options.currency ?? "INR"
+    );
   }
 
   return { trip, similarTrips };
 }
 
-export async function getTrips(args: GetTripsArgs): Promise<TripListResult> {
+async function loadTrips(args: GetTripsArgs): Promise<TripListResult> {
   const empty: TripListResult = {
     trips: [],
     total: 0,
@@ -379,7 +430,7 @@ export async function getTrips(args: GetTripsArgs): Promise<TripListResult> {
   };
 }
 
-export async function getThemesWithCounts(
+async function loadThemesWithCounts(
   countrySlug?: string
 ): Promise<TourTheme[]> {
   if (!isDatabaseConfigured()) return [];
@@ -410,7 +461,7 @@ export async function getThemesWithCounts(
   }));
 }
 
-export async function getActiveOffers(
+async function loadActiveOffers(
   kind: "OFFER" | "DEAL",
   currency: Currency
 ): Promise<OfferView[]> {
@@ -466,7 +517,7 @@ export async function getActiveOffers(
   return views;
 }
 
-export async function getFaqs(): Promise<Faq[]> {
+async function loadFaqs(): Promise<Faq[]> {
   if (!isDatabaseConfigured()) return [];
 
   const rows = await getPrisma().faq.findMany({
@@ -482,9 +533,7 @@ export async function getFaqs(): Promise<Faq[]> {
   }));
 }
 
-export async function getSiteSetting<T = unknown>(
-  key: string
-): Promise<T | null> {
+async function loadSiteSetting(key: string): Promise<unknown> {
   if (!isDatabaseConfigured()) return null;
 
   const row = await getPrisma().siteSetting.findUnique({
@@ -492,5 +541,71 @@ export async function getSiteSetting<T = unknown>(
     select: { value: true },
   });
 
-  return (row?.value ?? null) as T | null;
+  return row?.value ?? null;
+}
+
+/**
+ * Public catalog reads are cached across requests (keyed by their arguments,
+ * which include the display currency). Remote Postgres round trips are ~200ms
+ * here, and the shared Navbar/Footer/listing components call these on every
+ * page, so caching removes that cost from repeat views.
+ */
+export const getActiveCountries = unstable_cache(
+  loadActiveCountries,
+  ["catalog:active-countries"],
+  catalogCacheOptions
+);
+
+export const getCountryBySlug = unstable_cache(
+  loadCountryBySlug,
+  ["catalog:country-by-slug"],
+  catalogCacheOptions
+);
+
+export const getFeaturedTrips = unstable_cache(
+  loadFeaturedTrips,
+  ["catalog:featured-trips"],
+  catalogCacheOptions
+);
+
+export const getTopTrips = unstable_cache(
+  loadTopTrips,
+  ["catalog:top-trips"],
+  catalogCacheOptions
+);
+
+export const getTrips = unstable_cache(
+  loadTrips,
+  ["catalog:trips"],
+  catalogCacheOptions
+);
+
+export const getThemesWithCounts = unstable_cache(
+  loadThemesWithCounts,
+  ["catalog:themes"],
+  catalogCacheOptions
+);
+
+export const getActiveOffers = unstable_cache(
+  loadActiveOffers,
+  ["catalog:offers"],
+  catalogCacheOptions
+);
+
+export const getFaqs = unstable_cache(
+  loadFaqs,
+  ["catalog:faqs"],
+  catalogCacheOptions
+);
+
+const cachedSiteSetting = unstable_cache(
+  loadSiteSetting,
+  ["catalog:site-setting"],
+  catalogCacheOptions
+);
+
+export async function getSiteSetting<T = unknown>(
+  key: string
+): Promise<T | null> {
+  return (await cachedSiteSetting(key)) as T | null;
 }

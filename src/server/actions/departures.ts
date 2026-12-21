@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { fail, parseInput, type ActionResult } from "@/lib/action";
 import { assertAdmin } from "@/lib/auth/guards";
+import { revalidateCatalog } from "@/server/queries/cache-tags";
 import {
   departureBulkCreateSchema,
   departureCreateSchema,
@@ -37,6 +38,7 @@ function revalidateDeparturePaths(result: {
   revalidatePath("/admin/trips");
   revalidatePath(`/admin/trips/${result.tripId}`);
   revalidatePath("/admin/bookings");
+  revalidateCatalog();
 }
 
 export async function createDeparture(

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { fail, parseInput, type ActionResult } from "@/lib/action";
 import { assertAdmin } from "@/lib/auth/guards";
+import { revalidateCatalog } from "@/server/queries/cache-tags";
 import {
   countryActiveSchema,
   countryUpdateSchema,
@@ -22,6 +23,7 @@ function revalidateCountryPaths(slug: string): void {
   revalidatePath("/tours/[slug]", "page");
   revalidatePath("/admin/destinations");
   revalidatePath(`/admin/destinations/${slug}`);
+  revalidateCatalog();
 }
 
 export async function updateCountry(

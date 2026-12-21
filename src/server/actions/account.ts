@@ -6,6 +6,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { DISPLAY_CURRENCY_COOKIE } from "@/config/currency";
 import { fail, parseInput, type ActionResult } from "@/lib/action";
+import { revalidateCatalog } from "@/server/queries/cache-tags";
 import {
   cancelBookingSchema,
   profileUpdateSchema,
@@ -100,6 +101,7 @@ export async function cancelBooking(
   revalidatePath("/admin/bookings");
   revalidatePath("/admin");
   revalidatePath(`/tours/${result.data.slug}`);
+  revalidateCatalog();
   const bookingRef = result.data.ref;
   const locale = await getLocale();
   after(async () => {

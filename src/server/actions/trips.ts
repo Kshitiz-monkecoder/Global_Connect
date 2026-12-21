@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { fail, parseInput, type ActionResult } from "@/lib/action";
 import { assertAdmin } from "@/lib/auth/guards";
+import { revalidateCatalog } from "@/server/queries/cache-tags";
 import {
   bulkSetStatusSchema,
   slugCheckSchema,
@@ -56,6 +57,8 @@ function revalidateTripPaths(options: {
   for (const id of options.adminIds ?? []) {
     revalidatePath(`/admin/trips/${id}`);
   }
+
+  revalidateCatalog();
 }
 
 export async function createTrip(

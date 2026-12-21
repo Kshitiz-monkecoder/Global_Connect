@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { fail, parseInput, type ActionResult } from "@/lib/action";
 import { assertAdmin } from "@/lib/auth/guards";
+import { revalidateCatalog } from "@/server/queries/cache-tags";
 import {
   bookingRefLookupSchema,
   recordPaymentSchema,
@@ -28,6 +29,7 @@ function revalidatePaymentPaths(result: PaymentMutationResult): void {
   revalidatePath("/account/bookings");
   revalidatePath(`/admin/trips/${result.tripId}`);
   revalidatePath(`/tours/${result.tripSlug}`);
+  revalidateCatalog();
 }
 
 export async function lookupBookingForPayment(

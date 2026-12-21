@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
+import { revalidateCatalog } from "@/server/queries/cache-tags";
 import {
   MAX_ADULTS,
   MAX_CHILDREN,
@@ -155,6 +156,7 @@ export async function createBooking(
   revalidatePath("/account/bookings");
   revalidatePath("/admin/bookings");
   revalidatePath("/admin");
+  revalidateCatalog();
 
   const ref = result.data.ref;
   const locale = await getLocale();

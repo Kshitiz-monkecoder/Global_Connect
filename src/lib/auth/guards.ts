@@ -1,5 +1,6 @@
 import "server-only";
-import { headers } from "next/headers";
+import { cache } from "react";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { AppRole, Profile } from "@/types/auth";
 import { getPrisma } from "@/lib/prisma";
@@ -27,8 +28,28 @@ function asString(value: unknown): string | null {
   return typeof value === "string" && value.length > 0 ? value : null;
 }
 
-export async function getAccountState(): Promise<AccountState> {
+/** Supabase SSR stores the session in `sb-<project-ref>-auth-token`,
+ * optionally chunked with a `.0`, `.1`, ... suffix. */
+const AUTH_COOKIE_PATTERN = /^sb-.*-auth-token(?:\.\d+)?$/;
+
+async function hasAuthSessionCookie(): Promise<boolean> {
+  const store = await cookies();
+  return store
+    .getAll()
+    .some(
+      (cookie) =>
+        cookie.value.length > 0 && AUTH_COOKIE_PATTERN.test(cookie.name)
+    );
+}
+
+async function loadAccountState(): Promise<AccountState> {
   if (!isSupabaseConfigured()) return { user: null, disabled: false };
+
+  // No session cookie means anonymous — skip constructing a Supabase client
+  // and the auth round trip entirely.
+  if (!(await hasAuthSessionCookie())) {
+    return { user: null, disabled: false };
+  }
 
   const supabase = await createClient();
   const {
@@ -90,6 +111,9 @@ export async function getAccountState(): Promise<AccountState> {
 
   return { user: currentUser, disabled: false };
 }
+
+/** Memoized per request so layout/page/actions reuse a single auth lookup. */
+export const getAccountState = cache(loadAccountState);
 
 export async function getCurrentUser(): Promise<CurrentUser | null> {
   const state = await getAccountState();

@@ -5,6 +5,7 @@ import { z } from "zod";
 import { fail, ok, parseInput, type ActionResult } from "@/lib/action";
 import { assertAdmin } from "@/lib/auth/guards";
 import { getPrisma } from "@/lib/prisma";
+import { revalidateCatalog } from "@/server/queries/cache-tags";
 import { writeAudit } from "@/server/audit";
 
 const payloadSchema = z.object({
@@ -92,6 +93,7 @@ export async function saveTripTranslation(
     revalidatePath(`/tours/${result.slug}`);
     revalidatePath(`/ja/tours/${result.slug}`);
     revalidatePath(`/admin/trips/${tripId}`);
+    revalidateCatalog();
     return ok({ saved: true });
   } catch {
     return fail("Couldn't save the translation. Run the M24 migration first.");

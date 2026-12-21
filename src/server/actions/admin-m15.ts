@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { fail, parseInput, type ActionResult } from "@/lib/action";
 import { assertAdmin } from "@/lib/auth/guards";
+import { revalidateCatalog } from "@/server/queries/cache-tags";
 import {
   enquiryUpdateSchema,
   reviewStatusSchema,
@@ -82,6 +83,7 @@ export async function setReviewStatus(
   revalidatePath("/destinations");
   revalidatePath(`/destinations/${result.data.countrySlug}`);
   revalidatePath("/destinations/[country]", "page");
+  revalidateCatalog();
   if (result.data.status === "APPROVED") {
     const reviewId = result.data.id;
     after(async () => {

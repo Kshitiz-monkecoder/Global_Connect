@@ -37,6 +37,9 @@ yarn-error.log*
 # command code tooling (local settings + taste profile)
 .commandcode/
 
+# local credential notes (never commit)
+docs/creds.md
+
 # vercel
 .vercel
 

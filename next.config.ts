@@ -20,6 +20,11 @@ const storagePattern = supabaseStoragePattern();
 
 const nextConfig: NextConfig = {
   images: {
+    // Serve one optimized format and keep optimized variants warm: catalog
+    // photography changes rarely, so the 4h default causes needless
+    // re-encoding (and slow first paints) on busy-to-idle traffic patterns.
+    formats: ["image/webp"],
+    minimumCacheTTL: 604800,
     // Local placeholder destination images are SVGs; allow them to be
     // served/optimized safely. Swap in real photos (jpg/png) any time —
     // this config is not required for raster images.

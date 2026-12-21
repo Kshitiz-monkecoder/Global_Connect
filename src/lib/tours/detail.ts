@@ -210,7 +210,7 @@ export function toTourDetail(
     about,
     highlights: parseHighlights(rawHighlights),
     itinerary: parseItinerary(rawItinerary),
-    offerEndsAt: trip.offerEndsAt ? trip.offerEndsAt.toISOString() : null,
+    offerEndsAt: trip.offerEndsAt ? new Date(trip.offerEndsAt).toISOString() : null,
     brochureUrl: trip.brochureUrl,
     inclusions,
     exclusions,

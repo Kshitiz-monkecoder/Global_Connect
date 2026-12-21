@@ -13,7 +13,7 @@ Roles: **Client** (`user`) and **Admin** (`admin`) · Countries: **India** and *
 
    ```
    Read docs/BUILD_PROMPTS.md sections 3 (Workflow), 4 (Shared preamble) and the
-   section for MODULE M<n>. Execute that module only. Follow its acceptance
+   section for MODULE M9. Execute that module only. Follow its acceptance
    criteria and run its verification steps before you say you are done.
    ```
 

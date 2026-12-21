@@ -1,7 +1,12 @@
 import "server-only";
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { isDatabaseConfigured } from "@/lib/env";
 import { getPrisma } from "@/lib/prisma";
+import {
+  CATALOG_REVALIDATE_SECONDS,
+  SITE_SETTINGS_TAG,
+} from "@/server/queries/cache-tags";
 import {
   defaultSiteSettings,
   normalizeAnnouncement,
@@ -72,4 +77,9 @@ async function loadSiteSettings(): Promise<SiteSettings> {
   }
 }
 
-export const getSiteSettings = cache(loadSiteSettings);
+const cachedSiteSettings = unstable_cache(loadSiteSettings, ["site-settings"], {
+  tags: [SITE_SETTINGS_TAG],
+  revalidate: CATALOG_REVALIDATE_SECONDS,
+});
+
+export const getSiteSettings = cache(cachedSiteSettings);

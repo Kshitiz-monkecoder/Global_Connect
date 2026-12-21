@@ -9,9 +9,17 @@ import {
   useState,
 } from "react";
 import type { User } from "@supabase/supabase-js";
-import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import type { AppRole, Profile } from "@/types/auth";
+
+/**
+ * Loaded on demand so the Supabase SDK stays out of the shared layout bundle
+ * that every public page downloads before hydration.
+ */
+async function getSupabaseClient() {
+  const { createClient } = await import("@/lib/supabase/client");
+  return createClient();
+}
 
 interface AuthContextValue {
   user: User | null;
@@ -50,62 +58,75 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // signed out (loading already started as false).
     if (!isSupabaseConfigured()) return;
 
-    const supabase = createClient();
     let active = true;
+    let subscription: { unsubscribe: () => void } | null = null;
 
-    const loadProfile = async (current: User | null) => {
-      if (!current) {
-        if (active) setProfile(null);
+    const boot = async () => {
+      let supabase;
+      try {
+        supabase = await getSupabaseClient();
+      } catch {
+        if (active) setLoading(false);
         return;
       }
-
-      const fallback = profileFromUser(current);
-      const { data } = await supabase
-        .from("profiles")
-        .select(
-          "id, email, full_name, avatar_url, phone, provider, role, is_active, preferred_currency"
-        )
-        .eq("id", current.id)
-        .maybeSingle();
-
       if (!active) return;
 
-      const profile = (data as Profile | null) ?? fallback;
-      if (profile.is_active === false) {
-        await supabase.auth.signOut();
-        if (active) {
-          setUser(null);
-          setProfile(null);
+      const loadProfile = async (current: User | null) => {
+        if (!current) {
+          if (active) setProfile(null);
+          return;
         }
-        return;
-      }
 
-      setProfile(profile);
-    };
+        const fallback = profileFromUser(current);
+        const { data } = await supabase
+          .from("profiles")
+          .select(
+            "id, email, full_name, avatar_url, phone, provider, role, is_active, preferred_currency"
+          )
+          .eq("id", current.id)
+          .maybeSingle();
 
-    supabase.auth.getSession().then(({ data }) => {
+        if (!active) return;
+
+        const profile = (data as Profile | null) ?? fallback;
+        if (profile.is_active === false) {
+          await supabase.auth.signOut();
+          if (active) {
+            setUser(null);
+            setProfile(null);
+          }
+          return;
+        }
+
+        setProfile(profile);
+      };
+
+      const { data: listener } = supabase.auth.onAuthStateChange(
+        (_event, session) => {
+          setUser(session?.user ?? null);
+          void loadProfile(session?.user ?? null);
+        }
+      );
+      subscription = listener.subscription;
+
+      const { data } = await supabase.auth.getSession();
       if (!active) return;
       setUser(data.session?.user ?? null);
       setLoading(false);
       void loadProfile(data.session?.user ?? null);
-    });
+    };
 
-    const { data: listener } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
-        setUser(session?.user ?? null);
-        void loadProfile(session?.user ?? null);
-      }
-    );
+    void boot();
 
     return () => {
       active = false;
-      listener.subscription.unsubscribe();
+      subscription?.unsubscribe();
     };
   }, []);
 
   const signOut = useCallback(async () => {
     try {
-      const supabase = createClient();
+      const supabase = await getSupabaseClient();
       await supabase.auth.signOut();
     } finally {
       setUser(null);

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { fail, parseInput, type ActionResult } from "@/lib/action";
 import { assertAdmin } from "@/lib/auth/guards";
+import { revalidateCatalog } from "@/server/queries/cache-tags";
 import {
   bookingNoteSchema,
   bookingStatusActionSchema,
@@ -47,6 +48,7 @@ function revalidateBookingPaths(result: {
   revalidatePath(`/destinations/${result.countrySlug}`);
   revalidatePath("/destinations/[country]", "page");
   if (result.tripId) revalidatePath(`/admin/trips/${result.tripId}`);
+  revalidateCatalog();
 }
 
 export async function findClientByEmail(

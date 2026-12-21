@@ -7,6 +7,10 @@ import { fail, ok, parseInput, type ActionResult } from "@/lib/action";
 import { assertAdmin } from "@/lib/auth/guards";
 import { messages } from "@/lib/messages";
 import { getPrisma } from "@/lib/prisma";
+import {
+  revalidateCatalog,
+  revalidateSiteSettings,
+} from "@/server/queries/cache-tags";
 import { writeAudit } from "@/server/audit";
 
 const imagePath = z
@@ -43,6 +47,8 @@ const optionalLink = z
 
 function revalidateSite(): void {
   revalidatePath("/", "layout");
+  revalidateSiteSettings();
+  revalidateCatalog();
 }
 
 async function upsertSetting(
